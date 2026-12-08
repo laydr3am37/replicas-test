@@ -624,6 +624,14 @@
   function notesCount() { return Object.keys(NOTES).length; }
   function noteHeaders() { return { "Content-Type": "application/json", "X-Notes-Key": NOTES_KEY }; }
 
+  /* 所有写请求排队执行：KV 是读-改-写，并发写会互相覆盖 */
+  var NOTE_QUEUE = Promise.resolve();
+  function enqueueWrite(fn) {
+    var p = NOTE_QUEUE.then(fn, fn);
+    NOTE_QUEUE = p.then(function () {}, function () {});
+    return p;
+  }
+
   function loadNotes() {
     NOTES_STATE = "loading";
     if (typeof fetch !== "function") { NOTES_STATE = "error"; NOTES_ERR = "浏览器不支持 fetch"; return Promise.resolve(); }
@@ -639,26 +647,30 @@
   }
 
   function apiSave(id, text, status) {
-    return fetch(NOTES_API + "/notes", {
-      method: "POST",
-      headers: noteHeaders(),
-      body: JSON.stringify({ itemId: id, text: text, status: status })
-    }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
-      .then(function (res) {
-        if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-        if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
-        return res.o;
-      });
+    return enqueueWrite(function () {
+      return fetch(NOTES_API + "/notes", {
+        method: "POST",
+        headers: noteHeaders(),
+        body: JSON.stringify({ itemId: id, text: text, status: status })
+      }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
+        .then(function (res) {
+          if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
+          if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
+          return res.o;
+        });
+    });
   }
 
   function apiDelete(id) {
-    return fetch(NOTES_API + "/notes?itemId=" + encodeURIComponent(id), { method: "DELETE", headers: { "X-Notes-Key": NOTES_KEY, "Content-Type": "application/json" } })
-      .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
-      .then(function (res) {
-        if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-        delete NOTES[id];
-        return res.o;
-      });
+    return enqueueWrite(function () {
+      return fetch(NOTES_API + "/notes?itemId=" + encodeURIComponent(id), { method: "DELETE", headers: { "X-Notes-Key": NOTES_KEY, "Content-Type": "application/json" } })
+        .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
+        .then(function (res) {
+          if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
+          delete NOTES[id];
+          return res.o;
+        });
+    });
   }
 
   function apiSetAction(id, choice) {
@@ -666,16 +678,18 @@
     var text = cur.text || "";
     var status = cur.status || "todo";
     if (!choice && !text.trim()) return apiDelete(id);
-    return fetch(NOTES_API + "/notes", {
-      method: "POST",
-      headers: noteHeaders(),
-      body: JSON.stringify({ itemId: id, text: text, status: status, actionChoice: choice })
-    }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
-      .then(function (res) {
-        if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-        if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
-        return res.o;
-      });
+    return enqueueWrite(function () {
+      return fetch(NOTES_API + "/notes", {
+        method: "POST",
+        headers: noteHeaders(),
+        body: JSON.stringify({ itemId: id, text: text, status: status, actionChoice: choice })
+      }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
+        .then(function (res) {
+          if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
+          if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
+          return res.o;
+        });
+    });
   }
 
   function noteZone(id) {
