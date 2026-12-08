@@ -649,7 +649,8 @@
     var g = NOTES["_global"];
     b.classList.toggle("has-note", !!g);
     b.title = g ? "全局待办 / 新想法（已有 1 条）" : "全局待办 / 新想法（写给 P7）";
-    fillGlobalPanel();
+    var ta = document.getElementById("globalText");
+    if (!ta || document.activeElement !== ta) fillGlobalPanel();
   }
 
   function fillGlobalPanel() {
@@ -1118,7 +1119,10 @@
         apiSave(id, text, status).then(function () {
           btn.disabled = false;
           if (msg) { msg.className = "nz-msg"; msg.textContent = "已保存 ✓"; }
-          setTimeout(function () { refreshNotesUI(); }, 320);
+          setTimeout(function () {
+            edit.hidden = true; wrap.hidden = false; edit.innerHTML = "";
+            refreshNotesUI();
+          }, 320);
         }).catch(function (err) {
           btn.disabled = false;
           if (msg) { msg.className = "nz-msg err"; msg.textContent = "保存失败：" + err.message; }
