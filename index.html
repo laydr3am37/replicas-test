@@ -901,6 +901,7 @@
     var catLabel = CAT[state.cat] ? CAT[state.cat].label : (state.cat === "actionA" ? "待P7执行" : "有备注");
     document.getElementById("feedCount").innerHTML = "共 <b>" + list.length + "</b> 条" +
       (state.cat === "all" ? "" : "（" + catLabel + "）") +
+      (state.tier !== "all" ? "（初筛：" + TIER[state.tier].label + "）" : "") +
       (state.q ? "，关键词「" + esc(state.q) + "」" : "");
     document.getElementById("feedHint").textContent = state.cat === "notes"
       ? "只看写过备注的条目，按备注更新时间排"
