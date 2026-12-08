@@ -1,0 +1,129 @@
+    <section id="view-calendar" hidden>
+      <div class="cal-subnav">
+        <div class="cal-views">
+          <button class="cal-vbtn on" data-cal-view="month">🗓 月历</button>
+          <button class="cal-vbtn" data-cal-view="list">☰ 清单 <span class="num" id="cCalList">–</span></button>
+          <button class="cal-vbtn" data-cal-view="history">🕘 历史 <span class="num" id="cCalHist">–</span></button>
+        </div>
+        <span class="cal-sync" id="calSync">同步中…</span>
+      </div>
+
+      <div class="card card-pad cal-editor" id="calEditor" hidden>
+        <div class="cal-eh">
+          <div>
+            <h3 id="calEditorTitle">新建任务</h3>
+            <div class="cal-fdesc" id="calFormDesc">—</div>
+          </div>
+          <button class="gx" id="calEditorClose" aria-label="关闭">×</button>
+        </div>
+        <div class="cal-frow">
+          <input id="calTitle" type="text" placeholder="任务标题，例如：抢谭咏麟厦门站票 / 续签 VPS" maxlength="80" autocomplete="off">
+        </div>
+        <div class="cal-frow">
+          <input id="calDate" type="date" aria-label="日期">
+          <input id="calTime" type="time" aria-label="时间（可选）" title="时间（可选，留空表示全天）">
+          <span class="cal-quick">
+            <button type="button" class="nz-btn" data-cal-quick="today">今天</button>
+            <button type="button" class="nz-btn" data-cal-quick="tomorrow">明天</button>
+            <button type="button" class="nz-btn" data-cal-quick="nextweek">下周</button>
+          </span>
+        </div>
+        <div class="cal-frow">
+          <span class="cal-flbl">优先级</span>
+          <span class="cal-seg" id="calPrio">
+            <button type="button" data-cal-prio="high">🔴 高</button>
+            <button type="button" data-cal-prio="normal" class="on">🟡 普通</button>
+            <button type="button" data-cal-prio="low">⚪ 低</button>
+          </span>
+          <span class="cal-flbl">项目</span>
+          <select id="calProject" aria-label="项目分类"></select>
+          <span class="cal-flbl">分派给</span>
+          <select id="calOwner" aria-label="分派给">
+            <option value="">未分派</option>
+            <option value="B">B · 我自己</option>
+            <option value="A">A · P7 跟进</option>
+          </select>
+        </div>
+        <div class="cal-frow">
+          <label class="cal-switch"><input type="checkbox" id="calRemind" checked><span class="sw"></span>🔔 需要提醒（到点由 P7 提醒）</label>
+        </div>
+        <textarea id="calNote" placeholder="补充说明（可选）：地点、链接、要带的东西…" maxlength="500"></textarea>
+        <div class="cal-frow" style="margin-top:8px">
+          <button class="nz-btn pri" type="button" id="calSaveBtn">保存任务</button>
+          <button class="nz-btn" type="button" id="calCancelBtn">取消</button>
+          <span class="nz-msg" id="calMsg"></span>
+        </div>
+        <div class="cal-frow cal-danger" id="calExtraOps" hidden>
+          <span class="cal-flbl">一键延后</span>
+          <button class="nz-btn" type="button" data-cal-snooze="1">延到明天</button>
+          <button class="nz-btn" type="button" data-cal-snooze="3">延后 3 天</button>
+          <button class="nz-btn" type="button" data-cal-snooze="7">延后 1 周</button>
+          <button class="nz-btn" type="button" data-cal-snooze="0">不排期</button>
+          <span class="cal-spacer"></span>
+          <button class="nz-btn danger" type="button" id="calDropBtn">放弃任务</button>
+          <button class="nz-btn danger" type="button" id="calDelBtn">彻底删除</button>
+        </div>
+      </div>
+
+      <div class="cal-pane" id="calPaneMonth">
+        <div class="cal-wrap">
+          <div class="card cal-month">
+            <div class="cal-mhead">
+              <div class="cal-mtitle"><span id="calMonthLabel">—</span><span class="cal-mmeta" id="calMonthMeta"></span></div>
+              <div class="cal-mnav">
+                <button class="nz-btn" data-cal-nav="-1" aria-label="上个月">‹ 上月</button>
+                <button class="nz-btn" data-cal-nav="0" aria-label="回到今天">今天</button>
+                <button class="nz-btn" data-cal-nav="1" aria-label="下个月">下月 ›</button>
+              </div>
+            </div>
+            <div class="cal-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-legend">
+              <span><i class="lg lg-p7"></i>P7 跟进</span>
+              <span><i class="lg lg-done"></i>已完成</span>
+              <span><i class="lg lg-fixed"></i>已知档期 / 大促窗口</span>
+              <span>项目用彩色任务条区分 · 红点＝当天有未完成</span>
+            </div>
+          </div>
+
+          <div class="cal-side">
+            <div class="card card-pad">
+              <div class="cal-dayhead">
+                <div>
+                  <h3 id="calDayTitle">—</h3>
+                  <div class="cal-daysub" id="calDaySub">—</div>
+                </div>
+                <button class="nz-btn pri" id="calNewBtn">+ 新建任务</button>
+              </div>
+              <div class="cal-list" id="calDayList"></div>
+            </div>
+
+            <div class="card card-pad">
+              <div class="card-h"><h3>近期与全部未完成</h3><span class="hint" id="calUpHint">—</span></div>
+              <div class="cal-up" id="calUpcoming"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cal-pane" id="calPaneList" hidden>
+        <div class="card card-pad">
+          <div class="cal-tools">
+            <div class="cal-search">
+              <span class="ic">🔍</span>
+              <input id="calSearch" type="search" placeholder="搜索任务标题 / 说明 / 项目" autocomplete="off">
+            </div>
+            <button class="nz-btn pri" id="calNewBtn2">+ 新建任务</button>
+          </div>
+          <div class="chips" id="calProjChips" style="margin-bottom:14px"></div>
+          <div id="calListBox"></div>
+        </div>
+      </div>
+
+      <div class="cal-pane" id="calPaneHistory" hidden>
+        <div class="card card-pad">
+          <div class="card-h"><h3>历史记录</h3><span class="hint">已完成 / 已放弃，可一键重新启动</span></div>
+          <div id="calHistoryBox"></div>
+        </div>
+      </div>
+    </section>

@@ -444,6 +444,66 @@
   .cal-uprow .tm{font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums}
   .cal-uprow span.t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+  /* ---------- 📅 日历清单 v2：子视图 / 编辑器 / 项目色 / 优先级 ---------- */
+  .cal-subnav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .cal-views{display:flex;gap:6px;padding:5px;border:1px solid var(--line);background:var(--panel);border-radius:12px}
+  .cal-vbtn{display:flex;align-items:center;gap:7px;cursor:pointer;border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;font-size:13px;font-weight:550;font-family:inherit;transition:.15s}
+  .cal-vbtn:hover{color:var(--text)}
+  .cal-vbtn.on{background:linear-gradient(145deg,rgba(79,140,255,.22),rgba(124,92,255,.16));color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+  .cal-vbtn .num{font-size:11px;padding:0 6px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--muted);font-variant-numeric:tabular-nums}
+  html[data-theme="light"] .cal-vbtn .num{background:rgba(16,32,56,.07)}
+  .cal-pane[hidden]{display:none}
+  .cal-editor{margin-bottom:14px}
+  .cal-editor[hidden]{display:none}
+  .cal-eh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .cal-eh h3{margin:0;font-size:15.5px;font-weight:650}
+  .cal-flbl{font-size:11.5px;color:var(--muted2);letter-spacing:.3px;align-self:center}
+  .cal-seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel2)}
+  .cal-seg button{font-family:inherit;font-size:12.5px;color:var(--muted);background:transparent;border:0;padding:7px 11px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .cal-seg button + button{border-left:1px solid var(--line)}
+  .cal-seg button.on{color:var(--text);background:rgba(79,140,255,.18);font-weight:650}
+  .cal-quick{display:inline-flex;gap:6px;flex-wrap:wrap}
+  .cal-switch{display:inline-flex;align-items:center;gap:8px;font-size:12.8px;color:var(--text);cursor:pointer;user-select:none;position:relative}
+  .cal-switch input{position:absolute;opacity:0;width:0;height:0}
+  .cal-switch .sw{width:38px;height:22px;border-radius:20px;background:var(--panel3);border:1px solid var(--line2);position:relative;transition:.18s;flex-shrink:0}
+  .cal-switch .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:.18s}
+  .cal-switch input:checked + .sw{background:linear-gradient(145deg,#14b8a6,#0a8f68);border-color:transparent}
+  .cal-switch input:checked + .sw::after{left:18px;background:#fff}
+  .cal-danger{border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
+  .cal-spacer{flex:1}
+  .cal-editor input[type=text],.cal-editor input[type=date],.cal-editor input[type=time],.cal-editor select,.cal-editor textarea{
+    font-family:inherit;font-size:13px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;outline:none;min-width:0;transition:.15s;
+  }
+  .cal-editor input[type=text]{flex:1 1 220px}
+  .cal-editor input[type=date]{flex:0 0 145px}
+  .cal-editor input[type=time]{flex:0 0 110px}
+  .cal-editor textarea{width:100%;min-height:56px;resize:vertical;line-height:1.55}
+  .cal-editor input:focus,.cal-editor select:focus,.cal-editor textarea:focus{border-color:rgba(79,140,255,.55);box-shadow:0 0 0 3px rgba(79,140,255,.13)}
+  .cal-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .cal-search{position:relative;flex:1 1 220px}
+  .cal-search input{width:100%;font-family:inherit;font-size:13px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 32px 9px 32px;outline:none;transition:.15s}
+  .cal-search input:focus{border-color:rgba(79,140,255,.55);box-shadow:0 0 0 3px rgba(79,140,255,.13)}
+  .cal-search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--muted2);pointer-events:none}
+  .cal-grp{margin-bottom:16px}
+  .cal-grp-h{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted2);letter-spacing:.4px;margin:0 2px 8px;font-weight:600}
+  .cal-grp-h .ln{flex:1;height:1px;background:var(--line)}
+  .cal-grp-h.late{color:#f87171}
+  .cal-grp-h.now{color:var(--accent)}
+  .cal-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+  .cal-proj{display:inline-flex;align-items:center;gap:5px}
+  .cal-pri{font-weight:650}
+  .cal-pri.high{color:#f87171}
+  .cal-pri.low{color:var(--muted2);font-weight:400}
+  .cal-own.ok{color:#b7f5e0;background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.3)}
+  html[data-theme="light"] .cal-own.ok{color:#06624a}
+  .cal-bell{font-size:10.5px}
+  .cal-reddot{width:5px;height:5px;border-radius:50%;background:#ef4444;display:inline-block;margin-left:3px;vertical-align:1px}
+  .cal-pdot{width:5px;height:5px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:1px}
+  .cal-ck.static{cursor:default}
+  .cal-ck.static.on{background:linear-gradient(145deg,#14b8a6,#0a8f68);border-color:transparent;color:#fff}
+  .cal-body[role=button]{cursor:pointer}
+  .cal-body[role=button]:hover .cal-ttl{color:var(--accent)}
+
   @media (max-width:1120px){
     .kpis{grid-template-columns:repeat(2,1fr)}
     .taskbar{grid-template-columns:repeat(3,1fr)}
@@ -476,6 +536,17 @@
     .cal-sync{margin-left:0;width:100%}
     .cal-ops{width:100%;justify-content:flex-start;margin-left:31px}
     .cal-dayhead h3{font-size:15px}
+  }
+  @media (max-width:720px){
+    .cal-subnav{gap:8px}
+    .cal-views{width:100%}
+    .cal-vbtn{flex:1;justify-content:center;padding:8px 8px;font-size:12.5px}
+    .cal-sync{margin-left:0}
+    .cal-eh h3{font-size:14.5px}
+    .cal-editor input[type=date]{flex:1 1 130px}
+    .cal-editor input[type=time]{flex:0 0 96px}
+    .cal-danger .cal-spacer{display:none}
+    .cal-ops{width:100%;justify-content:flex-start;margin-left:31px}
   }
 </style>
 </head>
@@ -582,67 +653,131 @@
     </section>
 
     <section id="view-calendar" hidden>
-      <div class="cal-wrap">
-        <div class="card cal-month">
-          <div class="cal-mhead">
-            <div class="cal-mtitle"><span id="calMonthLabel">—</span><span class="cal-mmeta" id="calMonthMeta"></span></div>
-            <div class="cal-mnav">
-              <button class="nz-btn" data-cal-nav="-1" aria-label="上个月">‹ 上月</button>
-              <button class="nz-btn" data-cal-nav="0" aria-label="回到今天">今天</button>
-              <button class="nz-btn" data-cal-nav="1" aria-label="下个月">下月 ›</button>
+      <div class="cal-subnav">
+        <div class="cal-views">
+          <button class="cal-vbtn on" data-cal-view="month">🗓 月历</button>
+          <button class="cal-vbtn" data-cal-view="list">☰ 清单 <span class="num" id="cCalList">–</span></button>
+          <button class="cal-vbtn" data-cal-view="history">🕘 历史 <span class="num" id="cCalHist">–</span></button>
+        </div>
+        <span class="cal-sync" id="calSync">同步中…</span>
+      </div>
+
+      <div class="card card-pad cal-editor" id="calEditor" hidden>
+        <div class="cal-eh">
+          <div>
+            <h3 id="calEditorTitle">新建任务</h3>
+            <div class="cal-fdesc" id="calFormDesc">—</div>
+          </div>
+          <button class="gx" id="calEditorClose" aria-label="关闭">×</button>
+        </div>
+        <div class="cal-frow">
+          <input id="calTitle" type="text" placeholder="任务标题，例如：抢谭咏麟厦门站票 / 续签 VPS" maxlength="80" autocomplete="off">
+        </div>
+        <div class="cal-frow">
+          <input id="calDate" type="date" aria-label="日期">
+          <input id="calTime" type="time" aria-label="时间（可选）" title="时间（可选，留空表示全天）">
+          <span class="cal-quick">
+            <button type="button" class="nz-btn" data-cal-quick="today">今天</button>
+            <button type="button" class="nz-btn" data-cal-quick="tomorrow">明天</button>
+            <button type="button" class="nz-btn" data-cal-quick="nextweek">下周</button>
+          </span>
+        </div>
+        <div class="cal-frow">
+          <span class="cal-flbl">优先级</span>
+          <span class="cal-seg" id="calPrio">
+            <button type="button" data-cal-prio="high">🔴 高</button>
+            <button type="button" data-cal-prio="normal" class="on">🟡 普通</button>
+            <button type="button" data-cal-prio="low">⚪ 低</button>
+          </span>
+          <span class="cal-flbl">项目</span>
+          <select id="calProject" aria-label="项目分类"></select>
+          <span class="cal-flbl">分派给</span>
+          <select id="calOwner" aria-label="分派给">
+            <option value="">未分派</option>
+            <option value="B">B · 我自己</option>
+            <option value="A">A · P7 跟进</option>
+          </select>
+        </div>
+        <div class="cal-frow">
+          <label class="cal-switch"><input type="checkbox" id="calRemind" checked><span class="sw"></span>🔔 需要提醒（到点由 P7 提醒）</label>
+        </div>
+        <textarea id="calNote" placeholder="补充说明（可选）：地点、链接、要带的东西…" maxlength="500"></textarea>
+        <div class="cal-frow" style="margin-top:8px">
+          <button class="nz-btn pri" type="button" id="calSaveBtn">保存任务</button>
+          <button class="nz-btn" type="button" id="calCancelBtn">取消</button>
+          <span class="nz-msg" id="calMsg"></span>
+        </div>
+        <div class="cal-frow cal-danger" id="calExtraOps" hidden>
+          <span class="cal-flbl">一键延后</span>
+          <button class="nz-btn" type="button" data-cal-snooze="1">延到明天</button>
+          <button class="nz-btn" type="button" data-cal-snooze="3">延后 3 天</button>
+          <button class="nz-btn" type="button" data-cal-snooze="7">延后 1 周</button>
+          <button class="nz-btn" type="button" data-cal-snooze="0">不排期</button>
+          <span class="cal-spacer"></span>
+          <button class="nz-btn danger" type="button" id="calDropBtn">放弃任务</button>
+          <button class="nz-btn danger" type="button" id="calDelBtn">彻底删除</button>
+        </div>
+      </div>
+
+      <div class="cal-pane" id="calPaneMonth">
+        <div class="cal-wrap">
+          <div class="card cal-month">
+            <div class="cal-mhead">
+              <div class="cal-mtitle"><span id="calMonthLabel">—</span><span class="cal-mmeta" id="calMonthMeta"></span></div>
+              <div class="cal-mnav">
+                <button class="nz-btn" data-cal-nav="-1" aria-label="上个月">‹ 上月</button>
+                <button class="nz-btn" data-cal-nav="0" aria-label="回到今天">今天</button>
+                <button class="nz-btn" data-cal-nav="1" aria-label="下个月">下月 ›</button>
+              </div>
+            </div>
+            <div class="cal-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-legend">
+              <span><i class="lg lg-p7"></i>P7 跟进</span>
+              <span><i class="lg lg-done"></i>已完成</span>
+              <span><i class="lg lg-fixed"></i>已知档期 / 大促窗口</span>
+              <span>项目用彩色任务条区分 · 红点＝当天有未完成</span>
             </div>
           </div>
-          <div class="cal-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
-          <div class="cal-grid" id="calGrid"></div>
-          <div class="cal-legend">
-            <span><i class="lg lg-p7"></i>P7 跟进</span>
-            <span><i class="lg lg-done"></i>已完成</span>
-            <span><i class="lg lg-fixed"></i>已知档期 / 大促窗口</span>
-            <span class="cal-sync" id="calSync">同步中…</span>
+
+          <div class="cal-side">
+            <div class="card card-pad">
+              <div class="cal-dayhead">
+                <div>
+                  <h3 id="calDayTitle">—</h3>
+                  <div class="cal-daysub" id="calDaySub">—</div>
+                </div>
+                <button class="nz-btn pri" id="calNewBtn">+ 新建任务</button>
+              </div>
+              <div class="cal-list" id="calDayList"></div>
+            </div>
+
+            <div class="card card-pad">
+              <div class="card-h"><h3>近期与全部未完成</h3><span class="hint" id="calUpHint">—</span></div>
+              <div class="cal-up" id="calUpcoming"></div>
+            </div>
           </div>
         </div>
+      </div>
 
-        <div class="cal-side">
-          <div class="card card-pad">
-            <div class="cal-dayhead">
-              <div>
-                <h3 id="calDayTitle">—</h3>
-                <div class="cal-daysub" id="calDaySub">—</div>
-              </div>
-              <button class="nz-btn pri" id="calNewBtn">+ 新建任务</button>
+      <div class="cal-pane" id="calPaneList" hidden>
+        <div class="card card-pad">
+          <div class="cal-tools">
+            <div class="cal-search">
+              <span class="ic">🔍</span>
+              <input id="calSearch" type="search" placeholder="搜索任务标题 / 说明 / 项目" autocomplete="off">
             </div>
-            <form class="cal-form" id="calForm" hidden>
-              <div class="cal-fdesc" id="calFormDesc">—</div>
-              <div class="cal-frow">
-                <input id="calTitle" type="text" placeholder="任务标题，例如：抢谭咏麟厦门站票" maxlength="80" autocomplete="off">
-              </div>
-              <div class="cal-frow">
-                <input id="calTime" type="time" aria-label="时间（可选）" title="时间（可选，留空表示全天）">
-                <select id="calTag" aria-label="分类">
-                  <option value="个人">个人</option>
-                  <option value="工作">工作</option>
-                  <option value="盯梢">盯梢</option>
-                  <option value="生活">生活</option>
-                </select>
-                <select id="calOwner" aria-label="执行人">
-                  <option value="B">B · 我自己</option>
-                  <option value="A">A · P7 跟进</option>
-                </select>
-              </div>
-              <textarea id="calNote" placeholder="补充说明（可选）：地点、链接、要带的东西…" maxlength="500"></textarea>
-              <div class="cal-frow">
-                <button class="nz-btn pri" type="submit" id="calSaveBtn">保存任务</button>
-                <button class="nz-btn" type="button" id="calCancelBtn">取消</button>
-                <span class="nz-msg" id="calMsg"></span>
-              </div>
-            </form>
-            <div class="cal-list" id="calDayList"></div>
+            <button class="nz-btn pri" id="calNewBtn2">+ 新建任务</button>
           </div>
+          <div class="chips" id="calProjChips" style="margin-bottom:14px"></div>
+          <div id="calListBox"></div>
+        </div>
+      </div>
 
-          <div class="card card-pad">
-            <div class="card-h"><h3>近期与全部未完成</h3><span class="hint" id="calUpHint">—</span></div>
-            <div class="cal-up" id="calUpcoming"></div>
-          </div>
+      <div class="cal-pane" id="calPaneHistory" hidden>
+        <div class="card card-pad">
+          <div class="card-h"><h3>历史记录</h3><span class="hint">已完成 / 已放弃，可一键重新启动</span></div>
+          <div id="calHistoryBox"></div>
         </div>
       </div>
     </section>
@@ -1369,8 +1504,17 @@
   }
 
   /* ---------------- 📅 日历清单（cal: 前缀复用 /notes，零后端改动） ---------------- */
-  var CAL_TAGS = ["个人", "工作", "盯梢", "生活"];
-  var CAL = { y: 0, m: 0, sel: "", editing: null, formDate: "" };
+  var CAL_PROJ = {
+    "收集箱": "#94a3b8",
+    "VPS与网络": "#38bdf8",
+    "账号与证件": "#a855f7",
+    "手机与设备": "#f97316",
+    "生活与杂项": "#10b981"
+  };
+  var CAL_PALETTE = ["#f472b6", "#facc15", "#2dd4bf", "#818cf8", "#fb7185", "#4ade80", "#c084fc", "#f59e0b"];
+  var CAL_PRIO = { high: { label: "高" }, normal: { label: "普通" }, low: { label: "低" } };
+  var CAL = { y: 0, m: 0, sel: "", editing: null, formDate: "", view: "month", q: "", proj: "all" };
+  var CAL_FORM_PRIO = "normal";
 
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function mkKey(y, m, d) { return y + "-" + pad2(m) + "-" + pad2(d); }
@@ -1385,8 +1529,20 @@
     return { y: Number(p[0]) || 1970, m: Number(p[1]) || 1, d: Number(p[2]) || 1 };
   }
   function isDayKey(k) { return /^\d{4}-\d{2}-\d{2}$/.test(String(k || "")); }
+  function addDays(k, n) {
+    var p = keyParts(k || shToday());
+    var d = new Date(p.y, p.m - 1, p.d + n);
+    return mkKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+  function projColor(p) {
+    if (!p) return "#94a3b8";
+    if (CAL_PROJ[p]) return CAL_PROJ[p];
+    var h = 0;
+    for (var i = 0; i < p.length; i++) h = (h * 31 + p.charCodeAt(i)) % 9973;
+    return CAL_PALETTE[h % CAL_PALETTE.length];
+  }
 
-  /* 一条 cal: 备注 => {title,date,time,tag,note,status,actionChoice}；text 不是 JSON 也不丢，原文当标题 */
+  /* 一条 cal: 备注 => 任务对象；text 不是 JSON 也不丢，原文当标题 */
   function calParse(id) {
     var n = NOTES[id] || {};
     var raw = String(n.text == null ? "" : n.text);
@@ -1399,7 +1555,10 @@
       title: (ok && String(o.title || "").trim()) || (raw ? raw.slice(0, 80) : "（未命名任务）"),
       date: ok && isDayKey(o.date) ? String(o.date) : "",
       time: ok ? String(o.time || "").slice(0, 5) : "",
-      tag: ok ? String(o.tag || "") : "",
+      project: ok ? String(o.project || o.tag || "") : "",
+      priority: ok && (o.priority === "high" || o.priority === "low") ? o.priority : "normal",
+      remind: ok ? o.remind !== false : true,
+      dropped: ok ? o.dropped === true : false,
       note: ok ? String(o.note || "") : "",
       status: n.status === "done" ? "done" : "todo",
       actionChoice: String(n.actionChoice || ""),
@@ -1412,16 +1571,27 @@
     Object.keys(NOTES).forEach(function (id) { if (id.indexOf("cal:") === 0) out.push(calParse(id)); });
     return out;
   }
-  function calPending() { return calItems().filter(function (t) { return t.status !== "done"; }); }
-  function cmpTask(a, b) {
-    if (a.status !== b.status) return a.status === "done" ? 1 : -1;
-    var ta = a.time || "99:99", tb = b.time || "99:99";
-    return ta < tb ? -1 : (ta > tb ? 1 : (a.title < b.title ? -1 : 1));
+  function calPending() {
+    return calItems().filter(function (t) { return t.status !== "done" && !t.dropped; });
   }
+  function calHistory() {
+    return calItems().filter(function (t) { return t.status === "done" || t.dropped; })
+      .sort(function (a, b) { return (toTime(b.updatedAt) || 0) - (toTime(a.updatedAt) || 0); });
+  }
+  function cmpTask(a, b) {
+    var ta = a.time || "99:99", tb = b.time || "99:99";
+    if (ta !== tb) return ta < tb ? -1 : 1;
+    return a.title < b.title ? -1 : (a.title > b.title ? 1 : 0);
+  }
+
   function updateCalBadge() {
-    var el = document.getElementById("cCal");
-    if (!el) return;
-    el.textContent = NOTES_STATE === "loading" ? "–" : String(calPending().length);
+    var loading = NOTES_STATE === "loading";
+    var p = loading ? "–" : String(calPending().length);
+    var h = loading ? "–" : String(calHistory().length);
+    [["cCal", p], ["cCalList", p], ["cCalHist", h]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) el.textContent = pair[1];
+    });
   }
 
   /* data.json 里的固定档期 / 大促窗口（只读淡色标签） */
@@ -1451,6 +1621,19 @@
     return map;
   }
 
+  function setCalView(v) {
+    CAL.view = (v === "list" || v === "history") ? v : "month";
+    var map = { month: "calPaneMonth", list: "calPaneList", history: "calPaneHistory" };
+    Object.keys(map).forEach(function (k) {
+      var el = document.getElementById(map[k]);
+      if (el) el.hidden = (k !== CAL.view);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cal-view]"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-cal-view") === CAL.view);
+    });
+    try { localStorage.setItem("mr7-cal-view", CAL.view); } catch (e) {}
+  }
+
   function renderCalGrid() {
     var grid = document.getElementById("calGrid");
     if (!grid) return;
@@ -1470,18 +1653,24 @@
       var k = mkKey(cd.getFullYear(), cd.getMonth() + 1, cd.getDate());
       var out = cd.getMonth() !== (CAL.m - 1);
       var list = (byDay[k] || []).slice().sort(cmpTask);
-      if (!out) { list.forEach(function (t) { if (t.status === "done") monthDone++; else monthPending++; }); }
+      var openCnt = 0;
+      if (!out) list.forEach(function (t) { if (t.status === "done" || t.dropped) monthDone++; else { monthPending++; openCnt++; } });
+      else list.forEach(function (t) { if (t.status !== "done" && !t.dropped) openCnt++; });
       var cls = "cal-cell" + (out ? " out" : "") + (k === today ? " today" : "") + (k === CAL.sel ? " sel" : "");
       html += '<div class="' + cls + '" data-cal-day="' + k + '" role="button" tabindex="0" aria-label="' + k + (list.length ? "，" + list.length + " 项" : "") + '">' +
-        '<div class="cal-d"><span>' + cd.getDate() + "</span>" +
-        (list.length ? '<span class="cnt">' + list.length + (list.every(function (t) { return t.status === "done"; }) ? " ✓" : "") + "</span>" : "") + "</div>";
+        '<div class="cal-d"><span>' + cd.getDate() + (openCnt ? '<i class="cal-reddot"></i>' : "") + "</span>" +
+        (list.length ? '<span class="cnt">' + list.length + (list.every(function (t) { return t.status === "done" || t.dropped; }) ? " ✓" : "") + "</span>" : "") + "</div>";
       (fm[k] || []).slice(0, 2).forEach(function (lbl) {
         html += '<div class="cal-fixed" title="' + esc(lbl) + '">' + esc(lbl) + "</div>";
       });
       list.slice(0, maxShow).forEach(function (t) {
-        var c = "cal-t" + (t.actionChoice === "A" ? " a" : "") + (t.status === "done" ? " done" : "");
-        html += '<div class="' + c + '" title="' + esc((t.time ? t.time + " " : "") + t.title) + '">' +
-          (t.time ? '<span class="tm">' + esc(t.time) + "</span>" : "") + (t.actionChoice === "A" ? "⚡" : "") + esc(t.title) + "</div>";
+        var col = projColor(t.project);
+        var c = "cal-t" + (t.actionChoice === "A" ? " a" : "") + (t.status === "done" || t.dropped ? " done" : "");
+        html += '<div class="' + c + '" style="border-left-color:' + col + ";background:" + col + '26" title="' +
+          esc((t.time ? t.time + " " : "") + t.title + (t.project ? " · " + t.project : "")) + '">' +
+          (t.time ? '<span class="tm">' + esc(t.time) + "</span>" : "") +
+          (t.priority === "high" ? '<i class="cal-pdot" style="background:#ef4444"></i>' : "") +
+          (t.actionChoice === "A" ? "⚡" : "") + esc(t.title) + "</div>";
       });
       if (list.length > maxShow) html += '<div class="cal-more">+' + (list.length - maxShow) + " 项</div>";
       html += "</div>";
@@ -1491,33 +1680,50 @@
     document.getElementById("calMonthMeta").textContent = "未完成 " + monthPending + " · 已完成 " + monthDone;
   }
 
-  function calItemHtml(t) {
+  function calRowHtml(t, mode) {
+    var col = projColor(t.project);
+    var isDone = t.status === "done";
     var meta = [];
+    if (mode !== "day" && t.date) meta.push('<span class="cal-tm">📆 ' + esc(t.date) + " " + weekday(t.date + "T12:00:00+08:00") + "</span>");
     if (t.time) meta.push('<span class="cal-tm">🕒 ' + esc(t.time) + "</span>");
+    if (t.project) meta.push('<span class="cal-proj"><i class="cal-dot" style="background:' + col + '"></i>' + esc(t.project) + "</span>");
+    if (t.priority === "high") meta.push('<span class="cal-pri high">高优先</span>');
+    else if (t.priority === "low") meta.push('<span class="cal-pri low">低优先</span>');
     if (t.actionChoice === "A") meta.push('<span class="cal-own a">⚡ P7 跟进</span>');
     else if (t.actionChoice === "B") meta.push('<span class="cal-own b">🙋 我自己</span>');
-    if (t.tag) meta.push('<span class="cal-tg">#' + esc(t.tag) + "</span>");
+    if (t.remind) meta.push('<span class="cal-bell" title="已开提醒">🔔</span>');
     if (!t.ok) meta.push('<span class="cal-own warn">格式异常</span>');
-    return '<div class="cal-item' + (t.status === "done" ? " done" : "") + '" data-cal-item="' + esc(t.id) + '">' +
-      '<button class="cal-ck' + (t.status === "done" ? " on" : "") + '" data-cal-toggle="' + esc(t.id) + '" aria-label="' +
-      (t.status === "done" ? "标为未完成" : "标为已完成") + '" title="' + (t.status === "done" ? "点一下改回未完成" : "点一下标为已完成") + '">✓</button>' +
-      '<div class="cal-body"><div class="cal-ttl">' + esc(t.title) + "</div>" +
-      (meta.length ? '<div class="cal-meta2">' + meta.join("") + "</div>" : "") +
-      (t.note ? '<div class="cal-note">' + esc(t.note) + "</div>" : "") + "</div>" +
-      '<div class="cal-ops"><button class="nz-btn" data-cal-edit="' + esc(t.id) + '">编辑</button>' +
-      '<button class="nz-btn danger" data-cal-del="' + esc(t.id) + '">删除</button></div></div>';
+    if (mode === "history") meta.push(t.dropped ? '<span class="cal-own warn">已放弃</span>' : '<span class="cal-own ok">已完成</span>');
+
+    var circle = (mode === "history")
+      ? '<span class="cal-ck static' + (isDone ? " on" : "") + '" aria-hidden="true">' + (t.dropped ? "×" : "✓") + "</span>"
+      : '<button class="cal-ck' + (isDone ? " on" : "") + '" data-cal-toggle="' + esc(t.id) + '" aria-label="' + (isDone ? "标为未完成" : "标为已完成") + '" title="点一下打勾完成">✓</button>';
+
+    var ops = (mode === "history")
+      ? '<button class="nz-btn" data-cal-restart="' + esc(t.id) + '">↺ 重新启动</button>' +
+        '<button class="nz-btn danger" data-cal-del="' + esc(t.id) + '">删除</button>'
+      : '<button class="nz-btn" data-cal-edit="' + esc(t.id) + '">编辑</button>';
+
+    return '<div class="cal-item' + (isDone ? " done" : "") + '" data-cal-item="' + esc(t.id) + '">' +
+      circle +
+      '<div class="cal-body" role="button" tabindex="0" data-cal-edit="' + esc(t.id) + '">' +
+        '<div class="cal-ttl">' + esc(t.title) + "</div>" +
+        (meta.length ? '<div class="cal-meta2">' + meta.join("") + "</div>" : "") +
+        (t.note ? '<div class="cal-note">' + esc(t.note) + "</div>" : "") +
+      "</div>" +
+      '<div class="cal-ops">' + ops + "</div></div>";
   }
 
   function renderCalDay() {
     var k = CAL.sel || shToday();
     document.getElementById("calDayTitle").textContent = k + " " + weekday(k + "T12:00:00+08:00");
     var items = calItems().filter(function (t) { return t.date === k; }).sort(cmpTask);
-    var done = items.filter(function (t) { return t.status === "done"; }).length;
+    var done = items.filter(function (t) { return t.status === "done" || t.dropped; }).length;
     document.getElementById("calDaySub").textContent = items.length
       ? "共 " + items.length + " 项 · 未完成 " + (items.length - done) + " · 已完成 " + done
       : "这一天还没安排，点右上角「+ 新建任务」。";
     document.getElementById("calDayList").innerHTML = items.length
-      ? items.map(calItemHtml).join("")
+      ? items.map(function (t) { return calRowHtml(t, "day"); }).join("")
       : '<div class="cal-empty">空档日 · 加个提醒或留白都行</div>';
   }
 
@@ -1532,20 +1738,76 @@
     document.getElementById("calUpHint").textContent = "共 " + pend.length + " 项未完成";
     if (!pend.length) { box.innerHTML = '<div class="cal-empty" style="padding:18px 10px">全部完成，没有待办。</div>'; return; }
     var html = "", last = "";
-    pend.slice(0, 30).forEach(function (t) {
+    pend.slice(0, 40).forEach(function (t) {
       var dk = t.date || "nodate";
       if (dk !== last) {
         last = dk;
-        var lbl = !t.date ? "未写日期" : (t.date + " " + weekday(t.date + "T12:00:00+08:00") +
-          (t.date < today ? " · 已过期" : (t.date === today ? " · 今天" : "")));
+        var lbl = !t.date ? "未排期" : (t.date + " " + weekday(t.date + "T12:00:00+08:00") +
+          (t.date < today ? " · 已逾期" : (t.date === today ? " · 今天" : "")));
         html += '<div class="cal-upday">' + esc(lbl) + "</div>";
       }
       html += '<div class="cal-uprow" data-cal-day="' + esc(t.date) + '" title="' + esc(t.title) + '">' +
-        '<span class="cal-updot' + (t.actionChoice === "A" ? " a" : "") + '"></span>' +
+        '<span class="cal-updot' + (t.actionChoice === "A" ? " a" : "") + '" style="background:' + projColor(t.project) + '"></span>' +
         (t.time ? '<span class="tm">' + esc(t.time) + "</span>" : "") +
         '<span class="t">' + esc(t.title) + "</span></div>";
     });
     box.innerHTML = html;
+  }
+
+  function renderProjChips() {
+    var el = document.getElementById("calProjChips");
+    if (!el) return;
+    var all = calPending();
+    var counts = {};
+    all.forEach(function (t) { var p = t.project || "未分类"; counts[p] = (counts[p] || 0) + 1; });
+    var keys = Object.keys(counts).sort();
+    el.innerHTML = '<button class="chip' + (CAL.proj === "all" ? " on" : "") + '" data-cal-proj="all">全部 <span class="c">' + all.length + "</span></button>" +
+      keys.map(function (p) {
+        return '<button class="chip' + (CAL.proj === p ? " on" : "") + '" data-cal-proj="' + esc(p) + '">' +
+          '<i class="cal-dot" style="background:' + projColor(p) + '"></i>' + esc(p) + ' <span class="c">' + counts[p] + "</span></button>";
+      }).join("");
+  }
+
+  function renderCalList() {
+    var box = document.getElementById("calListBox");
+    if (!box) return;
+    var today = shToday();
+    var q = String(CAL.q || "").trim().toLowerCase();
+    var all = calPending().filter(function (t) {
+      if (CAL.proj !== "all" && (t.project || "未分类") !== CAL.proj) return false;
+      if (!q) return true;
+      return (t.title + " " + t.note + " " + t.project).toLowerCase().indexOf(q) >= 0;
+    });
+    renderProjChips();
+    var overdue = [], todayL = [], soon = [], nodate = [];
+    all.forEach(function (t) {
+      if (!t.date) nodate.push(t);
+      else if (t.date < today) overdue.push(t);
+      else if (t.date === today) todayL.push(t);
+      else soon.push(t);
+    });
+    overdue.sort(cmpTask); todayL.sort(cmpTask); nodate.sort(cmpTask);
+    soon.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : cmpTask(a, b)); });
+
+    function group(title, arr, cls) {
+      if (!arr.length) return "";
+      return '<div class="cal-grp"><div class="cal-grp-h ' + (cls || "") + '"><span>' + title + " · " + arr.length + '</span><span class="ln"></span></div>' +
+        arr.map(function (t) { return calRowHtml(t, "list"); }).join("") + "</div>";
+    }
+    box.innerHTML = all.length
+      ? (group("已逾期", overdue, "late") + group("今天", todayL, "now") + group("即将到来", soon) + group("未排期", nodate))
+      : '<div class="cal-empty">' + (q || CAL.proj !== "all"
+        ? "没有匹配的未完成任务，换个关键词或点「全部」。"
+        : "没有未完成任务。点右上角「+ 新建任务」加一条。") + "</div>";
+  }
+
+  function renderCalHistory() {
+    var box = document.getElementById("calHistoryBox");
+    if (!box) return;
+    var list = calHistory();
+    box.innerHTML = list.length
+      ? list.map(function (t) { return calRowHtml(t, "history"); }).join("")
+      : '<div class="cal-empty">还没有已完成或已放弃的任务。</div>';
   }
 
   function calSyncLabel() {
@@ -1561,13 +1823,17 @@
     if (!document.getElementById("calGrid")) return;
     if (!isDayKey(CAL.sel)) CAL.sel = shToday();
     if (!CAL.y) { var p = keyParts(CAL.sel); CAL.y = p.y; CAL.m = p.m; }
-    renderCalGrid(); renderCalDay(); renderCalUpcoming(); updateCalBadge(); calSyncLabel();
+    setCalView(CAL.view);
+    renderCalGrid(); renderCalDay(); renderCalUpcoming();
+    renderCalList(); renderCalHistory();
+    updateCalBadge(); calSyncLabel();
   }
 
   function selectDay(k) {
-    if (!isDayKey(k)) return;
+    if (!isDayKey(k)) { k = shToday(); }
     CAL.sel = k;
     var p = keyParts(k); CAL.y = p.y; CAL.m = p.m;
+    setCalView("month");
     renderCalendar();
   }
 
@@ -1583,48 +1849,101 @@
     renderCalendar();
   }
 
+  /* ---------- 编辑器 ---------- */
   function calFormEls() {
     return {
-      form: document.getElementById("calForm"), title: document.getElementById("calTitle"),
-      time: document.getElementById("calTime"), tag: document.getElementById("calTag"),
-      owner: document.getElementById("calOwner"), note: document.getElementById("calNote"),
-      msg: document.getElementById("calMsg"), desc: document.getElementById("calFormDesc"),
-      save: document.getElementById("calSaveBtn")
+      box: document.getElementById("calEditor"),
+      eTitle: document.getElementById("calEditorTitle"),
+      title: document.getElementById("calTitle"),
+      date: document.getElementById("calDate"),
+      time: document.getElementById("calTime"),
+      project: document.getElementById("calProject"),
+      owner: document.getElementById("calOwner"),
+      remind: document.getElementById("calRemind"),
+      note: document.getElementById("calNote"),
+      msg: document.getElementById("calMsg"),
+      desc: document.getElementById("calFormDesc"),
+      save: document.getElementById("calSaveBtn"),
+      extra: document.getElementById("calExtraOps"),
+      prioBox: document.getElementById("calPrio")
     };
   }
 
-  function calOpenNew() {
-    var f = calFormEls();
+  function fillProjectOptions() {
+    var sel = document.getElementById("calProject");
+    if (!sel) return;
+    sel.innerHTML = Object.keys(CAL_PROJ).map(function (p) {
+      return '<option value="' + esc(p) + '">' + esc(p) + "</option>";
+    }).join("") + '<option value="__custom">＋ 自定义项目…</option>';
+  }
+  function ensureProjectOption(name) {
+    var sel = document.getElementById("calProject");
+    if (!sel || !name) return;
+    var found = Array.prototype.some.call(sel.options, function (o) { return o.value === name; });
+    if (found) return;
+    var o = document.createElement("option");
+    o.value = name; o.textContent = name;
+    sel.insertBefore(o, sel.querySelector('option[value="__custom"]'));
+  }
+
+  function setFormPrio(p) {
+    CAL_FORM_PRIO = (p === "high" || p === "low") ? p : "normal";
+    Array.prototype.forEach.call(document.querySelectorAll("#calPrio [data-cal-prio]"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-cal-prio") === CAL_FORM_PRIO);
+    });
+  }
+
+  function calOpenNew(k) {
+    var els = calFormEls();
+    if (!els.box) return;
     CAL.editing = null;
-    CAL.formDate = CAL.sel || shToday();
-    f.title.value = ""; f.time.value = ""; f.tag.value = CAL_TAGS[0]; f.owner.value = "B"; f.note.value = "";
-    f.msg.className = "nz-msg"; f.msg.textContent = "";
-    f.desc.textContent = "新建到 " + CAL.formDate + " " + weekday(CAL.formDate + "T12:00:00+08:00");
-    f.save.textContent = "保存任务";
-    f.form.hidden = false;
-    setTimeout(function () { f.title.focus(); }, 30);
+    CAL.formDate = isDayKey(k) ? k : (CAL.sel || shToday());
+    els.title.value = "";
+    els.date.value = CAL.formDate;
+    els.time.value = "";
+    ensureProjectOption("收集箱");
+    els.project.value = "收集箱";
+    els.owner.value = "B";
+    els.remind.checked = true;
+    els.note.value = "";
+    setFormPrio("normal");
+    els.msg.className = "nz-msg"; els.msg.textContent = "";
+    els.eTitle.textContent = "新建任务";
+    els.desc.textContent = CAL.formDate + " " + weekday(CAL.formDate + "T12:00:00+08:00") + " · 日期/时间可改，也可用快捷按钮";
+    els.save.textContent = "保存任务";
+    els.extra.hidden = true;
+    els.box.hidden = false;
+    try { els.box.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+    setTimeout(function () { els.title.focus(); }, 40);
   }
 
   function calOpenEdit(id) {
-    var t = calParse(id), f = calFormEls();
+    var t = calParse(id), els = calFormEls();
+    if (!els.box) return;
     CAL.editing = id;
     CAL.formDate = t.date || CAL.sel || shToday();
-    f.title.value = t.title; f.time.value = t.time || ""; f.note.value = t.note;
-    if (t.tag && CAL_TAGS.indexOf(t.tag) < 0 && !f.tag.querySelector('option[value="' + t.tag.replace(/"/g, "") + '"]')) {
-      var o = document.createElement("option"); o.value = t.tag; o.textContent = t.tag; f.tag.appendChild(o);
-    }
-    f.tag.value = t.tag || CAL_TAGS[0];
-    f.owner.value = t.actionChoice === "A" ? "A" : "B";
-    f.msg.className = "nz-msg"; f.msg.textContent = "";
-    f.desc.textContent = "编辑 " + CAL.formDate + " " + weekday(CAL.formDate + "T12:00:00+08:00") + " 的任务";
-    f.save.textContent = "保存修改";
-    f.form.hidden = false;
-    setTimeout(function () { f.title.focus(); try { f.title.select(); } catch (x) {} }, 30);
+    ensureProjectOption(t.project);
+    els.title.value = t.title;
+    els.date.value = t.date || "";
+    els.time.value = t.time || "";
+    els.project.value = t.project && t.project !== "__custom" ? t.project : "收集箱";
+    els.owner.value = t.actionChoice === "A" ? "A" : (t.actionChoice === "B" ? "B" : "");
+    els.remind.checked = !!t.remind;
+    els.note.value = t.note;
+    setFormPrio(t.priority || "normal");
+    els.msg.className = "nz-msg"; els.msg.textContent = "";
+    els.eTitle.textContent = "编辑任务";
+    els.desc.textContent = (t.date ? t.date + " " + weekday(t.date + "T12:00:00+08:00") : "未排期") + " · 更新于 " + (t.updatedAt ? stamp(t.updatedAt) : "—");
+    els.save.textContent = "保存修改";
+    els.extra.hidden = false;
+    els.box.hidden = false;
+    try { els.box.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+    setTimeout(function () { els.title.focus(); try { els.title.select(); } catch (x) {} }, 40);
   }
 
-  function calCloseForm() {
-    var f = calFormEls();
-    if (f.form) f.form.hidden = true;
+  function calCloseEditor() {
+    var box = document.getElementById("calEditor");
+    if (box) box.hidden = true;
     CAL.editing = null;
   }
 
@@ -1647,35 +1966,80 @@
     });
   }
 
-  function calSubmit(e) {
-    if (e) e.preventDefault();
-    var f = calFormEls();
-    var title = f.title.value.trim();
-    if (!title) { f.msg.className = "nz-msg err"; f.msg.textContent = "先写个标题"; f.title.focus(); return; }
-    var payload = {
-      title: title.slice(0, 80),
-      date: isDayKey(CAL.formDate) ? CAL.formDate : (CAL.sel || shToday()),
-      time: f.time.value ? String(f.time.value).slice(0, 5) : "",
-      tag: f.tag.value || "",
-      note: f.note.value.trim().slice(0, 500)
+  function calPayload(t) {
+    var o = {
+      title: String(t.title || "").slice(0, 80),
+      date: isDayKey(t.date) ? t.date : "",
+      time: t.time ? String(t.time).slice(0, 5) : "",
+      project: t.project || "",
+      priority: (t.priority === "high" || t.priority === "low") ? t.priority : "normal",
+      remind: t.remind !== false,
+      note: String(t.note || "").slice(0, 500)
     };
-    var owner = f.owner.value === "A" ? "A" : "B";
+    if (t.dropped) o.dropped = true;
+    return o;
+  }
+
+  function calSubmit() {
+    var els = calFormEls();
+    var title = els.title.value.trim();
+    if (!title) { els.msg.className = "nz-msg err"; els.msg.textContent = "先写个标题"; els.title.focus(); return; }
+    var payload = calPayload({
+      title: title,
+      date: isDayKey(els.date.value) ? els.date.value : "",
+      time: els.time.value,
+      project: els.project.value === "__custom" ? "" : els.project.value,
+      priority: CAL_FORM_PRIO,
+      remind: !!els.remind.checked,
+      note: els.note.value.trim(),
+      dropped: false
+    });
+    if (!payload.project) { payload.project = "收集箱"; }
+    var owner = (els.owner.value === "A" || els.owner.value === "B") ? els.owner.value : "";
     var isNew = !CAL.editing;
     var id = CAL.editing || ("cal:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
     var cur = NOTES[id] || {};
-    f.save.disabled = true; f.msg.className = "nz-msg"; f.msg.textContent = "保存中…";
+    els.save.disabled = true; els.msg.className = "nz-msg"; els.msg.textContent = "保存中…";
     apiCalPatch(id, { text: JSON.stringify(payload), status: isNew ? "todo" : (cur.status === "done" ? "done" : "todo"), actionChoice: owner })
       .then(function () {
-        f.save.disabled = false;
-        CAL.sel = payload.date;
-        var p = keyParts(payload.date); CAL.y = p.y; CAL.m = p.m;
-        calCloseForm();
+        els.save.disabled = false;
+        if (payload.date) { CAL.sel = payload.date; var p = keyParts(payload.date); CAL.y = p.y; CAL.m = p.m; }
+        calCloseEditor();
         refreshNotesUI();
         renderCalendar();
       })
       .catch(function (err) {
-        f.save.disabled = false; f.msg.className = "nz-msg err"; f.msg.textContent = "保存失败：" + err.message;
+        els.save.disabled = false; els.msg.className = "nz-msg err"; els.msg.textContent = "保存失败：" + err.message;
       });
+  }
+
+  function calToggle(id) {
+    var n = NOTES[id];
+    if (!n) return Promise.resolve();
+    return apiCalPatch(id, { status: n.status === "done" ? "todo" : "done" });
+  }
+
+  function calSnooze(id, n) {
+    var t = calParse(id);
+    var o = calPayload(t);
+    o.date = Number(n) === 0 ? "" : addDays(t.date || shToday(), Number(n));
+    o.dropped = false;
+    return apiCalPatch(id, { text: JSON.stringify(o), status: "todo" });
+  }
+
+  function calDrop(id) {
+    var t = calParse(id);
+    var o = calPayload(t);
+    o.dropped = true;
+    return apiCalPatch(id, { text: JSON.stringify(o), status: "done" });
+  }
+
+  function calRestart(id) {
+    var t = calParse(id);
+    var o = calPayload(t);
+    o.dropped = false;
+    if (!o.date) o.date = shToday();
+    return apiCalPatch(id, { text: JSON.stringify(o), status: "todo" });
   }
 
   function wireCalendar() {
@@ -1683,58 +2047,143 @@
     if (!view) return;
 
     view.addEventListener("click", function (e) {
-      var nav = e.target.closest ? e.target.closest("[data-cal-nav]") : null;
+      var t = e.target;
+      var vb = t.closest ? t.closest("[data-cal-view]") : null;
+      if (vb) { setCalView(vb.getAttribute("data-cal-view")); renderCalendar(); return; }
+
+      var nav = t.closest ? t.closest("[data-cal-nav]") : null;
       if (nav) { calNav(nav.getAttribute("data-cal-nav")); return; }
 
-      var tg = e.target.closest ? e.target.closest("[data-cal-toggle]") : null;
+      var pj = t.closest ? t.closest("[data-cal-proj]") : null;
+      if (pj) { CAL.proj = pj.getAttribute("data-cal-proj"); renderCalList(); return; }
+
+      var qk = t.closest ? t.closest("[data-cal-quick]") : null;
+      if (qk) {
+        var kind = qk.getAttribute("data-cal-quick");
+        var base = shToday();
+        var d = kind === "tomorrow" ? addDays(base, 1) : (kind === "nextweek" ? addDays(base, 7) : base);
+        var de = document.getElementById("calDate");
+        if (de) de.value = d;
+        return;
+      }
+
+      var pr = t.closest ? t.closest("[data-cal-prio]") : null;
+      if (pr) { setFormPrio(pr.getAttribute("data-cal-prio")); return; }
+
+      var sn = t.closest ? t.closest("[data-cal-snooze]") : null;
+      if (sn && CAL.editing) {
+        var sid = CAL.editing;
+        sn.disabled = true;
+        calSnooze(sid, sn.getAttribute("data-cal-snooze")).then(function () {
+          sn.disabled = false; calCloseEditor(); refreshNotesUI(); renderCalendar();
+        }).catch(function (err) { sn.disabled = false; alert("操作失败：" + err.message); });
+        return;
+      }
+
+      var rs = t.closest ? t.closest("[data-cal-restart]") : null;
+      if (rs) {
+        rs.disabled = true;
+        calRestart(rs.getAttribute("data-cal-restart")).then(function () {
+          refreshNotesUI(); renderCalendar();
+        }).catch(function (err) { rs.disabled = false; alert("重新启动失败：" + err.message); });
+        return;
+      }
+
+      var tg = t.closest ? t.closest("[data-cal-toggle]") : null;
       if (tg) {
         var tid = tg.getAttribute("data-cal-toggle");
-        var cur = NOTES[tid];
-        if (!cur) return;
+        if (!NOTES[tid]) return;
         tg.disabled = true;
-        apiCalPatch(tid, { status: cur.status === "done" ? "todo" : "done" })
-          .then(function () { refreshNotesUI(); })
+        calToggle(tid).then(function () { refreshNotesUI(); renderCalendar(); })
           .catch(function (err) { tg.disabled = false; alert("更新失败：" + err.message); });
         return;
       }
 
-      var ed = e.target.closest ? e.target.closest("[data-cal-edit]") : null;
+      var ed = t.closest ? t.closest("[data-cal-edit]") : null;
       if (ed) { calOpenEdit(ed.getAttribute("data-cal-edit")); return; }
 
-      var del = e.target.closest ? e.target.closest("[data-cal-del]") : null;
+      var del = t.closest ? t.closest("[data-cal-del]") : null;
       if (del) {
         var did = del.getAttribute("data-cal-del");
-        if (!confirm("删除这条日程？")) return;
+        if (!confirm("彻底删除这条任务？（不可恢复，历史里也会消失）")) return;
         del.disabled = true;
         apiDelete(did).then(function () {
-          if (CAL.editing === did) calCloseForm();
-          refreshNotesUI();
+          if (CAL.editing === did) calCloseEditor();
+          refreshNotesUI(); renderCalendar();
         }).catch(function (err) { del.disabled = false; alert("删除失败：" + err.message); });
         return;
       }
 
-      var day = e.target.closest ? e.target.closest("[data-cal-day]") : null;
+      var day = t.closest ? t.closest("[data-cal-day]") : null;
       if (day) { selectDay(day.getAttribute("data-cal-day")); }
     });
 
     view.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
-      var c = e.target.closest ? e.target.closest("[data-cal-day]") : null;
-      if (!c || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+      var c = e.target.closest ? e.target.closest("[data-cal-day],[data-cal-edit]") : null;
+      if (!c) return;
       e.preventDefault();
-      selectDay(c.getAttribute("data-cal-day"));
+      if (c.hasAttribute("data-cal-day")) selectDay(c.getAttribute("data-cal-day"));
+      else calOpenEdit(c.getAttribute("data-cal-edit"));
     });
 
-    var f = calFormEls();
-    if (f.form) f.form.addEventListener("submit", calSubmit);
+    try {
+      var sv = localStorage.getItem("mr7-cal-view");
+      if (sv === "list" || sv === "history" || sv === "month") CAL.view = sv;
+    } catch (e) {}
+    fillProjectOptions();
+
+    var els = calFormEls();
+    if (els.save) els.save.addEventListener("click", calSubmit);
+    var cancel = document.getElementById("calCancelBtn");
+    if (cancel) cancel.addEventListener("click", calCloseEditor);
+    var close = document.getElementById("calEditorClose");
+    if (close) close.addEventListener("click", calCloseEditor);
+
     var nb = document.getElementById("calNewBtn");
-    if (nb) nb.addEventListener("click", calOpenNew);
-    var cb = document.getElementById("calCancelBtn");
-    if (cb) cb.addEventListener("click", calCloseForm);
+    if (nb) nb.addEventListener("click", function () { calOpenNew(CAL.sel); });
+    var nb2 = document.getElementById("calNewBtn2");
+    if (nb2) nb2.addEventListener("click", function () { calOpenNew(CAL.sel); });
+
+    var drop = document.getElementById("calDropBtn");
+    if (drop) drop.addEventListener("click", function () {
+      if (!CAL.editing) return;
+      if (!confirm("放弃这个任务？会移进历史（可随时重新启动）。")) return;
+      var id = CAL.editing;
+      drop.disabled = true;
+      calDrop(id).then(function () {
+        drop.disabled = false; calCloseEditor(); refreshNotesUI(); renderCalendar();
+      }).catch(function (err) { drop.disabled = false; alert("操作失败：" + err.message); });
+    });
+
+    var del2 = document.getElementById("calDelBtn");
+    if (del2) del2.addEventListener("click", function () {
+      if (!CAL.editing) return;
+      if (!confirm("彻底删除这条任务？（不可恢复）")) return;
+      var id = CAL.editing;
+      del2.disabled = true;
+      apiDelete(id).then(function () {
+        del2.disabled = false; calCloseEditor(); refreshNotesUI(); renderCalendar();
+      }).catch(function (err) { del2.disabled = false; alert("删除失败：" + err.message); });
+    });
+
+    var search = document.getElementById("calSearch");
+    if (search) search.addEventListener("input", function () { CAL.q = search.value; renderCalList(); });
+
+    var projSel = document.getElementById("calProject");
+    if (projSel) projSel.addEventListener("change", function () {
+      if (projSel.value !== "__custom") return;
+      var name = (window.prompt("给这个项目起个名字（例如：装修、税务）", "") || "").trim();
+      if (!name) { projSel.value = "收集箱"; return; }
+      ensureProjectOption(name);
+      projSel.value = name;
+    });
+
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
-      var fm = document.getElementById("calForm");
-      if (fm && !fm.hidden && state.tab === "calendar") calCloseForm();
+      var box = document.getElementById("calEditor");
+      if (box && !box.hidden && state.tab === "calendar") calCloseEditor();
     });
   }
 
