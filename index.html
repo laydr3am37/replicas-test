@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MR.7 数据看板 · 热点 / 演唱会 / 数码价格</title>
+<meta name="description" content="MR.7 的私人数据看板：全网热点、演唱会盯梢进展与数码产品价格走势。">
+<style>
+  :root{
+    --bg:#0a0e14; --bg2:#0e141d;
+    --header-bg:rgba(10,14,20,.84);
+    --panel:#111923; --panel2:#16202c; --panel3:#1b2836;
+    --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.13);
+    --text:#e8eef6; --muted:#8fa0b5; --muted2:#6c7d92;
+    --accent:#4f8cff; --accent2:#7c5cff;
+    --hot:#f97316; --concert:#a855f7; --deal:#10b981;
+    --shadow:0 18px 40px -24px rgba(0,0,0,.9);
+    --radius:14px;
+  }
+  html[data-theme="light"]{
+    --bg:#f4f6fb; --bg2:#eef2f8;
+    --header-bg:rgba(244,246,251,.88);
+    --panel:#ffffff; --panel2:#f7f9fd; --panel3:#eef3fa;
+    --line:rgba(16,32,56,.09); --line2:rgba(16,32,56,.16);
+    --text:#152130; --muted:#5d7089; --muted2:#7d8fa6;
+    --accent:#2563eb; --accent2:#6d4aff;
+    --hot:#e2570a; --concert:#8b3fd4; --deal:#0a8f68;
+    --shadow:0 16px 34px -26px rgba(20,40,80,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(79,140,255,.16), transparent 62%),
+      radial-gradient(900px 480px at 92% 0%, rgba(168,85,247,.13), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    font-size:14px; line-height:1.62; -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none}
+  .app{max-width:1320px;margin:0 auto;padding:0 28px 64px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    padding:16px 0 14px;margin-bottom:6px;
+    background:var(--header-bg);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 1px 0 var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .logo{
+    width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;
+    background:linear-gradient(145deg,rgba(79,140,255,.28),rgba(168,85,247,.22));
+    border:1px solid var(--line2); box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .brand h1{font-size:19px;margin:0;letter-spacing:.2px;font-weight:650}
+  .brand p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
+  .top-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .stamp{font-size:12.5px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:7px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--deal);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+  .icon-btn{
+    width:38px;height:38px;border-radius:11px;cursor:pointer;font-size:16px;
+    background:var(--panel);border:1px solid var(--line);color:var(--text);
+    transition:.18s;
+  }
+  .icon-btn:hover{border-color:var(--line2);transform:translateY(-1px)}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:6px;padding:6px;border:1px solid var(--line);background:var(--panel);border-radius:13px;margin:6px 0 22px;width:fit-content}
+  .tab{
+    display:flex;align-items:center;gap:8px;cursor:pointer;border:0;background:transparent;color:var(--muted);
+    padding:9px 16px;border-radius:9px;font-size:13.5px;font-weight:550;font-family:inherit;transition:.16s;
+  }
+  .tab:hover{color:var(--text)}
+  .tab.active{background:linear-gradient(145deg,rgba(79,140,255,.22),rgba(124,92,255,.16));color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+  .tab .num{font-size:11.5px;padding:1px 7px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--muted)}
+  html[data-theme="light"] .tab .num{background:rgba(16,32,56,.07)}
+  .tab.active .num{color:var(--text)}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-pad{padding:20px 22px}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+  .card-h h3{margin:0;font-size:15px;font-weight:620;letter-spacing:.2px}
+  .card-h .hint{font-size:12px;color:var(--muted2)}
+
+  /* ---------- kpi ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(var(--accent),var(--accent2));opacity:.85}
+  .kpi .k{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .kpi .v{font-size:27px;font-weight:640;letter-spacing:-.4px;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:12px;color:var(--muted2);margin-top:2px}
+  .kpi .s b{color:var(--text);font-weight:600}
+
+  /* ---------- task strip ---------- */
+  .taskbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+  .tpill{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+    display:flex;flex-direction:column;gap:3px;min-width:0;transition:.16s;
+  }
+  .tpill:hover{border-color:var(--line2);transform:translateY(-1px)}
+  .tpill .r1{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tpill .r2{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .sdot.running{background:var(--deal);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+  .sdot.watching{background:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.15)}
+
+  /* ---------- filter bar ---------- */
+  .filterbar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow);
+  }
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:550;color:var(--muted);
+    background:transparent;border:1px solid var(--line);border-radius:9px;padding:7px 12px;transition:.15s;
+    display:flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .chip:hover{color:var(--text);border-color:var(--line2)}
+  .chip.on{color:var(--text);border-color:transparent;background:linear-gradient(145deg,rgba(79,140,255,.24),rgba(124,92,255,.18));box-shadow:inset 0 0 0 1px var(--line2)}
+  .chip .c{font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums}
+  .chip.on .c{color:var(--text)}
+  .searchbox{position:relative;flex:1;min-width:220px}
+  .searchbox input{
+    width:100%;font-family:inherit;font-size:13px;color:var(--text);
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 34px 9px 34px;outline:none;transition:.15s;
+  }
+  .searchbox input:focus{border-color:rgba(79,140,255,.55);box-shadow:0 0 0 3px rgba(79,140,255,.13)}
+  .searchbox .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted2);pointer-events:none}
+  .searchbox .clr{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted2);cursor:pointer;font-size:16px;line-height:1;padding:4px;border-radius:6px;display:none}
+  .searchbox .clr.show{display:block}
+  .searchbox .clr:hover{color:var(--text);background:var(--panel3)}
+  select{
+    font-family:inherit;font-size:12.5px;color:var(--text);background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none;cursor:pointer;
+  }
+  select:focus{border-color:rgba(79,140,255,.55)}
+  .feedmeta{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted);margin:2px 4px 12px}
+  .feedmeta b{color:var(--text);font-weight:600}
+
+  /* ---------- feed ---------- */
+  .daygroup{margin-bottom:18px}
+  .dayhead{display:flex;align-items:center;gap:10px;margin:0 2px 9px;font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.3px}
+  .dayhead .ln{flex:1;height:1px;background:var(--line)}
+  .feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .item{
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 16px 13px;
+    position:relative;overflow:hidden;transition:.16s;
+  }
+  .item:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 22px 40px -28px rgba(0,0,0,.85)}
+  .item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cat,var(--accent));opacity:.9}
+  .item .top{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+  .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;letter-spacing:.2px;white-space:nowrap}
+  .badge.hot{color:#ffd0ae;background:rgba(249,115,22,.16);border:1px solid rgba(249,115,22,.24)}
+  .badge.concert{color:#e6d0ff;background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.24)}
+  .badge.deal{color:#b7f5e0;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.24)}
+  html[data-theme="light"] .badge.hot{color:#a33c00}
+  html[data-theme="light"] .badge.concert{color:#6b21a8}
+  html[data-theme="light"] .badge.deal{color:#06624a}
+  .badge.ghost{color:var(--muted);background:var(--panel2);border:1px solid var(--line)}
+  .item h4{margin:0 0 6px;font-size:14.5px;line-height:1.45;font-weight:620}
+  .item h4 a:hover{color:var(--accent)}
+  .item p{margin:0 0 10px;font-size:12.8px;color:var(--muted);line-height:1.6}
+  .item .foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted2)}
+  .item .foot .sep{width:3px;height:3px;border-radius:50%;background:var(--muted2);opacity:.6}
+  .item .foot a.src{color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--line2)}
+  .item .foot a.src:hover{color:var(--accent);text-decoration-color:var(--accent)}
+  .pricechip{
+    display:inline-flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums;
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 9px;margin-left:auto;
+  }
+  .pricechip .n{font-size:13px;font-weight:650;color:var(--text)}
+  .pricechip .o{font-size:11px;color:var(--muted2);text-decoration:line-through}
+  .pricechip .d{font-size:11px;color:var(--deal);font-weight:600}
+  .tags{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px}
+  .tag{font-size:10.5px;color:var(--muted2);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  .empty{padding:56px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--radius)}
+
+  /* ---------- price view ---------- */
+  .price-grid{display:grid;grid-template-columns:296px minmax(0,1fr);gap:14px;align-items:start}
+  .plist{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;box-shadow:var(--shadow);position:sticky;top:88px}
+  .plist .ph{font-size:12px;color:var(--muted2);padding:8px 10px 6px;letter-spacing:.4px}
+  .pitem{
+    width:100%;text-align:left;cursor:pointer;font-family:inherit;color:var(--text);
+    background:transparent;border:1px solid transparent;border-radius:11px;padding:11px 12px;transition:.15s;display:block;margin-bottom:3px;
+  }
+  .pitem:hover{background:var(--panel2)}
+  .pitem.on{background:linear-gradient(145deg,rgba(79,140,255,.2),rgba(124,92,255,.13));border-color:var(--line2)}
+  .pitem .n{font-size:13px;font-weight:600;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .pitem .n > span:first-child{min-width:0;overflow-wrap:anywhere}
+  .pitem .n .pct{font-size:11px;font-weight:650;color:var(--deal);flex-shrink:0}
+  .pitem .m{font-size:11.5px;color:var(--muted2);margin-top:2px;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+  .price-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .phead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .phead h2{margin:0;font-size:19px;font-weight:650;letter-spacing:.2px}
+  .phead .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .pstat{display:flex;gap:22px;flex-wrap:wrap}
+  .pstat .cell{text-align:right}
+  .pstat .k{font-size:11.5px;color:var(--muted2)}
+  .pstat .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .pstat .v.official{color:var(--muted)}
+  .pstat .v.now{color:var(--deal)}
+  .chart-wrap{margin-top:6px}
+  .chart-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .chart-empty{padding:52px 10px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line2);border-radius:12px}
+  .cmp{display:flex;flex-direction:column;gap:14px;padding:8px 4px 4px}
+  .cmprow{display:grid;grid-template-columns:190px minmax(0,1fr) 96px;gap:14px;align-items:center;font-size:12.8px}
+  .cmprow .k{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmprow .track{height:26px;border-radius:8px;background:var(--panel3);overflow:hidden}
+  .cmprow .fill{height:100%;border-radius:8px}
+  .cmprow .fill.official{background:linear-gradient(90deg,rgba(148,163,184,.55),rgba(148,163,184,.28))}
+  .cmprow .fill.now{background:linear-gradient(90deg,rgba(16,185,129,.85),rgba(79,140,255,.75))}
+  .cmprow .v{text-align:right;font-weight:650;font-variant-numeric:tabular-nums;font-size:14px}
+  .cmprow .v.now{color:var(--deal)}
+  .cmpnote{font-size:12.3px;color:var(--muted2);padding-left:2px}
+  .dbar{display:grid;grid-template-columns:210px minmax(0,1fr) 74px;gap:12px;align-items:center;font-size:12.5px;padding:7px 0}
+  .dbar .nm{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dtrack{height:9px;border-radius:6px;background:var(--panel3);overflow:hidden}
+  .dfill{height:100%;border-radius:6px;background:linear-gradient(90deg,rgba(16,185,129,.75),rgba(79,140,255,.85))}
+  .dbar .dv{text-align:right;font-weight:650;font-variant-numeric:tabular-nums;color:var(--deal)}
+  .dbar.mute .dfill{background:var(--line2)}
+  .dbar.mute .dv{color:var(--muted2)}
+  .notes{display:flex;flex-direction:column;gap:8px}
+  .notes .row{display:flex;gap:9px;align-items:flex-start;font-size:12.8px;color:var(--muted);line-height:1.6}
+  .notes .row .b{flex-shrink:0;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:8px;opacity:.8}
+  .srclist{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .srclist a{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 9px;transition:.15s}
+  .srclist a:hover{color:var(--text);border-color:var(--line2);background:var(--panel2)}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:4px}
+  .step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+  .step .k{font-size:11.5px;color:var(--muted2)}
+  .step .v{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:1px}
+
+  /* ---------- concert view ---------- */
+  .concert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px;align-items:start}
+  .ccard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+  .ccard .ch{padding:18px 20px 14px;border-bottom:1px solid var(--line);background:linear-gradient(160deg,rgba(168,85,247,.12),transparent 65%)}
+  .ccard .ch .t{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:640}
+  .ccard .ch .scope{font-size:12.3px;color:var(--muted);margin-top:6px;line-height:1.55}
+  .ccard .cb{padding:16px 20px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+  .statusrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{font-size:11.5px;font-weight:650;padding:3px 10px;border-radius:20px;background:rgba(79,140,255,.16);border:1px solid rgba(79,140,255,.28);color:#bcd4ff}
+  html[data-theme="light"] .pill{color:#1d4ed8}
+  .statusrow .note{font-size:12.3px;color:var(--muted)}
+  .factlist{display:flex;flex-direction:column;gap:9px}
+  .fact{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;font-size:12.6px;line-height:1.6}
+  .fact .k{color:var(--muted2);font-size:11.8px;padding-top:1px}
+  .fact .v{color:var(--muted)}
+  .timeline{display:flex;flex-direction:column;gap:0;margin-top:2px}
+  .trow{display:grid;grid-template-columns:96px 20px minmax(0,1fr);gap:8px;align-items:start;padding-bottom:12px;position:relative}
+  .trow:last-child{padding-bottom:0}
+  .trow .d{font-size:11.5px;color:var(--muted2);font-variant-numeric:tabular-nums;padding-top:1px}
+  .trow .p{display:flex;flex-direction:column;align-items:center;height:100%}
+  .trow .p i{width:9px;height:9px;border-radius:50%;background:var(--muted2);margin-top:5px;flex-shrink:0}
+  .trow .p s{flex:1;width:1px;background:var(--line);min-height:10px}
+  .trow:last-child .p s{display:none}
+  .trow.done .p i{background:var(--muted2)}
+  .trow.upcoming .p i{background:var(--deal);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+  .trow.open .p i{background:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.15)}
+  .trow .c{font-size:13px;font-weight:600}
+  .trow .c small{font-weight:400;color:var(--muted2);font-size:11.5px;margin-left:6px}
+  .trow .c em{display:block;font-style:normal;font-size:11.8px;color:var(--muted);font-weight:400;margin-top:1px}
+  .cfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted2);padding-top:12px;border-top:1px solid var(--line);margin-top:auto}
+  .cfoot a{color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--line2)}
+  .cfoot a:hover{color:var(--accent)}
+
+  /* ---------- task table ---------- */
+  .twrap{overflow:auto;border-radius:var(--radius)}
+  table{width:100%;border-collapse:collapse;font-size:12.8px}
+  th{text-align:left;font-weight:600;color:var(--muted2);font-size:11.5px;letter-spacing:.4px;padding:13px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--muted)}
+  tr:last-child td{border-bottom:0}
+  td .nm{color:var(--text);font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
+  td .sc{font-size:11.8px;color:var(--muted2);margin-top:3px}
+  td.num{font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+  .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .flow .card-pad h4{margin:0 0 8px;font-size:13.5px}
+  .flow .card-pad p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.7}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.8px;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--text)}
+
+  footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:11.8px;color:var(--muted2);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  @media (max-width:1120px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .taskbar{grid-template-columns:repeat(3,1fr)}
+    .price-grid{grid-template-columns:1fr}
+    .plist{position:static;display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+    .plist .ph{grid-column:1/-1}
+  }
+  @media (max-width:880px){
+    .app{padding:0 16px 48px}
+    .feed{grid-template-columns:1fr}
+    .concert-grid{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr}
+    .brand p{display:none}
+    .stamp{display:none}
+    .tabs{width:100%;overflow:auto}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">📊</div>
+      <div>
+        <h1 id="pageTitle">MR.7 数据看板</h1>
+        <p id="pageSub">全网热点 · 演唱会动态 · 数码价格走势</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="stamp"><span class="dot"></span><span id="stamp">数据加载中…</span></div>
+      <button class="icon-btn" id="themeBtn" title="切换亮色 / 暗色" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="feed">📋 资讯流 <span class="num" id="cFeed">–</span></button>
+    <button class="tab" data-tab="price">📈 价格走势 <span class="num" id="cPrice">–</span></button>
+    <button class="tab" data-tab="concert">🎤 演唱会动态 <span class="num" id="cConcert">–</span></button>
+    <button class="tab" data-tab="tasks">🛰️ 盯梢任务 <span class="num" id="cTasks">–</span></button>
+  </nav>
+
+  <main>
+    <section id="view-feed">
+      <div class="kpis" id="kpis"></div>
+      <div class="taskbar" id="taskbar"></div>
+
+      <div class="filterbar">
+        <div class="chips" id="catChips"></div>
+        <div class="searchbox">
+          <span class="ic">🔍</span>
+          <input id="search" type="search" placeholder="搜索标题 / 关键词 / 标签，例如：破发、iPad、Bigbang、内存" autocomplete="off">
+          <button class="clr" id="clearSearch" aria-label="清空">×</button>
+        </div>
+        <select id="sortSelect" aria-label="排序方式">
+          <option value="desc">时间：最新在前</option>
+          <option value="asc">时间：最早在前</option>
+          <option value="cat">按大类分组</option>
+        </select>
+      </div>
+
+      <div class="feedmeta">
+        <div id="feedCount">—</div>
+        <div id="feedHint" style="color:var(--muted2)"></div>
+      </div>
+      <div id="feedList"></div>
+    </section>
+
+    <section id="view-price" hidden>
+      <div class="price-grid">
+        <aside class="plist" id="productList"></aside>
+        <div class="price-main">
+          <div class="card card-pad" id="priceMainCard"></div>
+          <div class="card card-pad">
+            <div class="card-h"><h3>折扣力度对比</h3><span class="hint">（发售价 − 最低追踪价）÷ 发售价</span></div>
+            <div id="discountBars"></div>
+          </div>
+          <div class="card card-pad">
+            <div class="card-h"><h3>价格是怎么走的</h3><span class="hint">每一次调价都有出处</span></div>
+            <div class="notes" id="priceNotes"></div>
+            <div class="srclist" id="priceSources"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-concert" hidden>
+      <div class="concert-grid" id="concertGrid"></div>
+      <div class="card card-pad">
+        <div class="card-h"><h3>演唱会相关记录</h3><span class="hint">来自两个盯梢任务的真实核对结果</span></div>
+        <div class="feed" id="concertFeed" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      </div>
+    </section>
+
+    <section id="view-tasks" hidden>
+      <div class="card twrap" style="margin-bottom:14px">
+        <table>
+          <thead><tr><th>任务</th><th>状态</th><th>排程</th><th>最近运行</th><th>下次运行</th><th>最近结果</th><th>收录</th></tr></thead>
+          <tbody id="taskRows"></tbody>
+        </table>
+      </div>
+      <div class="flow">
+        <div class="card card-pad">
+          <h4>数据从哪来</h4>
+          <p>页面只读同目录的 <code>data.json</code>；这份数据由本地定时任务的 <code>notes.md</code>、<code>runs/</code> 与 <code>state/</code> 整理而来，没有任何虚构条目。</p>
+        </div>
+        <div class="card card-pad">
+          <h4>怎么更新</h4>
+          <p>盯梢任务抓到新东西后，把条目追加进 <code>data.json</code> 的 <code>items</code> 或 <code>prices[].series</code>，再重新生成内嵌兜底数据，推到 GitHub Pages / Cloudflare Pages 即可。</p>
+        </div>
+        <div class="card card-pad">
+          <h4>怎么部署</h4>
+          <p>整个 <code>dashboard/</code> 目录直接丢到 GitHub Pages 或 Cloudflare Pages，纯静态、无后端、无外部依赖，永久免费。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div id="footNote">数据仅来自本地盯梢任务记录 · 价格为报道/页面记录价，以下单页为准</div>
+    <div>© MR.7 · 由 Pickle 生成</div>
+  </footer>
+</div>
+
+<script id="fallback-data" type="application/json">{"meta":{"title":"MR.7 数据看板","subtitle":"全网热点 · 演唱会动态 · 数码价格走势","generated_at":"2026-12-09T02:55:00+08:00","timezone":"Asia/Shanghai","note":"所有条目来自本地定时任务的真实记录（notes.md / runs / state），不含虚构数据；价格为记录时的公开报道价，以下单页为准。"},"tasks":[{"id":"hot","emoji":"🔥","name":"全网热点与爆款简报","status":"running","status_text":"准点运行","schedule":"每天 15:00 / 22:00","last_run":"2026-12-08T22:05:00+08:00","next_run":"2026-12-09T15:00:00+08:00","last_result":"已推送 22:05 期 10 条","count":23,"count_unit":"条已推","health":"正常","note":"7 天自动去重，不发纯代码/模型权重链接"},{"id":"deal","emoji":"🏷️","name":"数码神价与羊毛盯梢","status":"running","status_text":"双十二加密中","schedule":"10:00 / 13:00 / 17:00 / 20:00 / 22:30","last_run":"2026-12-08T22:35:00+08:00","next_run":"2026-12-09T10:00:00+08:00","last_result":"静默：无够格漏洞单，见过 iPhone 17 256G 券后 4991 未达线","count":14,"count_unit":"条记录","health":"正常","note":"12/13 后自动降回每 6 小时一次"},{"id":"vuln","emoji":"🔎","name":"数码漏洞单一刻钟盯梢","status":"running","status_text":"零唤醒巡检","schedule":"每 15 分钟扫一次，命中才唤醒","last_run":"2026-12-09T02:39:00+08:00","next_run":"2026-12-09T02:54:00+08:00","last_result":"0 命中；已见 3 条历史 ID 自动去重","count":0,"count_unit":"条新漏洞单","health":"正常（10:54 误报已修复）","note":"接 86 实时线报与破发/错价关键词"},{"id":"bigbang","emoji":"🎤","name":"Bigbang 2027 巡演盯梢","status":"watching","status_text":"待官宣","schedule":"每天 11:00","last_run":"2026-12-08T11:05:00+08:00","next_run":"2026-12-09T11:00:00+08:00","last_result":"YG 巡演页无变化：2027 香港/越南仍无官宣","count":4,"count_unit":"条动态","health":"正常","note":"官宣即消息 + 2 小时未回电话"},{"id":"alan","emoji":"🎤","name":"李克勤谭咏麟演唱会盯梢","status":"watching","status_text":"盯审批与定档","schedule":"每天 6 次：08 / 11 / 14 / 17 / 20 / 23","last_run":"2026-12-08T23:05:00+08:00","next_run":"2026-12-09T08:00:00+08:00","last_result":"新闻源 4/4 正常、省文旅审批源正常；1 次 429 限流未影响结果","count":4,"count_unit":"条动态","health":"正常（429 限流告警）","note":"覆盖广西、广东、港澳 + 湘黔滇闽赣琼"}],"items":[{"id":"hot-01","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"蚂蚁 Ling-3.2-flash 开源权重（560B/25B、MIT、1M 上下文）","summary":"560B 总参数只激活 25B，原生吃文本/图/视频，标称 1M 上下文，MIT 协议可商用。FP8 权重约 574GB，家用跑不动，适合走托管或 API。","url":"https://huggingface.co/inclusionAI/Ling-3.2-flash","source":"Hugging Face","tags":["开源模型","AI"]},{"id":"hot-02","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"Chrome DevTools MCP 登 GitHub 日榜第一","summary":"给 coding agent 配一个真浏览器：能开页面、抓网络请求、读控制台，做前端或爬虫 agent 最直接的效率差，当日 +400★。","url":"https://github.com/ChromeDevTools/chrome-devtools-mcp","source":"GitHub","tags":["开发工具","AI"]},{"id":"hot-03","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"magnitude：模型拆到 GPU/RAM/SSD，普通 Mac/PC 跑大模型","summary":"把模型切块铺到显存、内存和硬盘上跑，Apple Silicon / NVIDIA / AMD / CPU 都能吃，主打老 Mac、普通 PC 也能跑，当日 +1416★。","url":"https://github.com/magnitudedev/magnitude","source":"GitHub","tags":["开源项目","本地部署"]},{"id":"hot-04","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"freeapi.so（Monid Free Social API）200 次/天免费读 Reddit/TikTok/YouTube","summary":"一个 Key 免费读三站，200 次/天、50 次/小时，能按播放量搜视频、拉字幕、看评论；需注册 Monid 账号（GitHub / Google / 邮箱，免绑卡）。","url":"https://freeapi.so","source":"freeapi.so","tags":["免费额度","API"]},{"id":"hot-05","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"The Everhalls：GLUMLOT 伪 1970s AI 短片，X 一周 1390 万播放","summary":"2 分钟「伪老电影」，YouTube 30 小时 24 万播放。钩子在「这是哪部老片」的伪档案美学 + 系列化命名 + 留白结局，比单条炫技更吸粉。","url":"https://www.youtube.com/@glumlot/videos","source":"YouTube / X","tags":["AI视频","选题"]},{"id":"hot-06","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"抖音「用 Claude 拍月光下的中国」成品 5.8 万赞 + 幕后 2.4 万赞","summary":"同题材双发（成品 + BTS 幕后）几乎零成本翻倍流量，是目前最省力的复刻套路。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-07/","source":"抖音 / 网红雷达","tags":["AI视频","双发"]},{"id":"hot-07","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"狮子商业帝国系列：6540 粉账号单条 115 万播放","summary":"10 天连发 11 条，固定主角 + 每集买公司/囤黄金/搞钱升级线，极适合起号。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-07/","source":"YouTube / 抖音","tags":["系列化","起号"]},{"id":"hot-08","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"TikTok CapCut 模板潮：Werewolf Selfie（7 天 61 位创作者）","summary":"同期还有 Build Your Own Boyfriend、圣诞档 Pet Spotify Wrapped，一张图套模板就能出片。","url":"https://remakethetrend.com/trends/werewolf-selfie-ai-trend/","source":"RemakeTheTrend","tags":["模板","蹭热点"]},{"id":"hot-09","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"V2EX 热帖「混子同事都能写出像模像样的代码」122 楼","summary":"AI 编程把「能跑」和「能维护」的差距摆上台面，做职场/开发者吐槽向内容可直接借题。","url":"https://www.v2ex.com/t/1263011","source":"V2EX","tags":["AI编程","职场"]},{"id":"hot-10","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"多家车企智驾开始收费（华为 ADS Max 买断 3.6 万 / 月卡 499）","summary":"特斯拉中国 6.4 万买断、蔚来 380/月、小鹏预计 2027 Q2 起对新购车订阅，「车买断、智驾月付」正成行业默认。","url":"https://www.jiemian.com/article/15419392.html","source":"界面新闻","tags":["汽车","收费"]},{"id":"hot-11","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"卢伟冰：内存涨 400%，小米 18 定价做不到 4999，12/10 发布","summary":"12/10 19:00 发布即开售。年底到明年上半年手机、内存、SSD 仍偏贵，刚需别死等降价。","url":"https://www.ithome.com/1/038/634.htm","source":"IT之家","tags":["手机","涨价"]},{"id":"hot-12","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"OpenAI / 微软 / 英伟达 / Notion 发起上下文互通倡议","summary":"推跨工具迁移知识库、技能和 agent 产物；聊天记录与记忆明确不共享。","url":"https://interoperable-context.org","source":"interoperable-context.org","tags":["AI","标准"]},{"id":"hot-13","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"加州 AB 1（ASSURE Act）：州政府可叫停前沿模型训练/发布","summary":"并要求 1 小时事件上报，加州系模型合规监管会更严。","url":"https://topfive.ai/2026/12/08/","source":"TopFive","tags":["监管","AI"]},{"id":"hot-14","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"阿里 HappyWan（千问创作首发）：最长 45 秒、70 个参考素材","summary":"按时间戳精准只改某一段；千问创作 PC/App 即将开启首次生成免会员。","url":"https://www.happywan.cn/","source":"happywan.cn","tags":["AI视频","免费"]},{"id":"hot-15","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"ElevenLabs Recast：视频 + 人物照一键换角","summary":"镜头、光线和原声全保留，适合换角口播或批量二创。","url":"https://aipick.news/daily/2026-12-08","source":"AIPick 日报","tags":["AI视频","换脸"]},{"id":"hot-16","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"Meta 个人智能体 Muse 登陆欧盟：免费跨端","summary":"iOS/Android/网页和 WhatsApp 同步，代发邮件或下单前强制征询并留操作记录。","url":"https://hifox.com/blog/ai-news-2026-12-08/","source":"HiFox","tags":["AI助手","欧盟"]},{"id":"hot-17","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"Slipout：macOS 离席锁屏挂 Claude Code / Codex / Gemini 进度","summary":"V2EX 网友自制，锁屏不黑屏也能看任务进度，帖内正送 20 个激活码。","url":"https://www.v2ex.com/t/1262965","source":"V2EX","tags":["macOS","小工具"]},{"id":"hot-18","cat":"hot","topic":"爆款选题","date":"2026-12-08T22:05:00+08:00","title":"Giant Food Slides 巨型食物滑梯：10 天 4 号 296 万播放","summary":"单条披萨滑梯 164 万；零台词、纯靠巨物反差和视觉爽感，换食物和角色就能批量复制。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-08/","source":"YouTube / 网红雷达","tags":["AI视频","批量"]},{"id":"hot-19","cat":"hot","topic":"爆款选题","date":"2026-12-08T22:05:00+08:00","title":"禁酒令葡萄砖食物发明冷知识：B站 4792 粉小号单条 59.5 万播放","summary":"套路固定——禁令/困境开局 → 意外发明 → 怎么钻空子，AI 出图就能批量做 60 秒故事。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-08/","source":"B站 / 网红雷达","tags":["冷知识","AI出图"]},{"id":"hot-20","cat":"hot","topic":"爆款选题","date":"2026-12-08T22:05:00+08:00","title":"V2EX 热帖：Apple 上架 App 年费 688 吐槽（105 楼）","summary":"独立开发者都在算上架回本账，做效率工具/独立开发痛点向内容可直接借话题切入。","url":"https://www.v2ex.com/t/1262946","source":"V2EX","tags":["独立开发","苹果"]},{"id":"hot-21","cat":"hot","topic":"科技热点","date":"2026-12-08T22:05:00+08:00","title":"Google Gemini 编程模型 API 价格翻倍，Reddit 热议 2.2 万赞","summary":"AI 编程工具上游算力成本继续抬高。","url":"https://submouse.com/trending/google-tv/","source":"Reddit / Submouse","tags":["AI编程","涨价"]},{"id":"hot-22","cat":"hot","topic":"科技热点","date":"2026-12-08T22:05:00+08:00","title":"英国将于 5 月 26 日起禁止 16 岁以下使用社交媒体","summary":"做英国流量池或青少年受众的账号要提前留意受众与审核规则变化。","url":"https://submouse.com/trending/may-ban/","source":"Submouse","tags":["政策","海外"]},{"id":"hot-23","cat":"hot","topic":"科技热点","date":"2026-12-08T22:05:00+08:00","title":"ChatGPT 广告系统上线不到 200 天，年化收入达 10 亿美元","summary":"超 10 万家广告主入场，AI 对话搜索的商业投流正在快速成型。","url":"https://airadar.day/zh/daily/2026-12-08","source":"AI Radar","tags":["广告","AI"]},{"id":"deal-01","cat":"deal","topic":"破发","date":"2026-12-08T09:40:00+08:00","title":"iPhone Duo 256GB 拼多多百亿补贴 14499 元","summary":"较官方 15999 低 1500（-9.4%），比前一天的 14699 再跌 200。得物白色 256GB 成交 14615，闲鱼准新 7 日均价已回落到 13899。","url":"https://post.smzdm.com/p/awwmr03m/","source":"什么值得买","price":{"now":14499,"list":15999,"channel":"拼多多百亿补贴","unit":"256GB"},"tags":["手机","折叠屏","破发"]},{"id":"deal-02","cat":"deal","topic":"破发","date":"2026-12-07","title":"iPhone Duo 256GB 拼多多补贴 14699 元","summary":"12-08 之前的补贴价，24 小时后又跌 200 到 14499，属单日调价窗口。","url":"https://post.smzdm.com/p/awwmr03m/","source":"什么值得买","price":{"now":14699,"list":15999,"channel":"拼多多百亿补贴","unit":"256GB"},"tags":["手机","破发"]},{"id":"deal-03","cat":"deal","topic":"行情","date":"2026-12-08T09:40:00+08:00","title":"iPhone Duo 二手：准新与全新只差 600 元","summary":"闲鱼全新未拆/准新 256GB 7 日成交均价从 17699 回落至 13899，68% 用户看跌；二手价格优势已被补贴新机抵消。","url":"https://post.smzdm.com/p/awwmr03m/","source":"什么值得买 / 闲鱼","price":{"now":13899,"list":15999,"channel":"闲鱼准新 7 日均价","unit":"256GB"},"tags":["二手","手机"]},{"id":"deal-04","cat":"deal","topic":"神价","date":"2026-12-07T21:43:00+08:00","title":"iPad mini 8（A20 Pro）128G 国补 + PLUS 券后 4019 元","summary":"定价 5499 起：京东国补后 4499，兑 800-80 元 PLUS 券后 4419；教育优惠版国补后 4099、券后再到 4019，合计降 1480（-26.9%）。","url":"https://www.ithome.com/1/038/290.htm","source":"IT之家","price":{"now":4019,"list":5499,"channel":"京东（教育优惠 + 国补 + PLUS 券）","unit":"128GB"},"tags":["平板","国补","神价"]},{"id":"deal-05","cat":"deal","topic":"神价","date":"2026-12-07T04:31:00+08:00","title":"iPhone Air 12GB+256GB 京东 5169.01 元（原 5999）","summary":"Apple 产品京东自营旗舰店，云白色，降 829.99（-13.8%），属双十二常规好价、未到破发线。","url":"https://www.guideofshopping.com/rank","source":"粉象好价榜","price":{"now":5169.01,"list":5999,"channel":"京东自营","unit":"12+256"},"tags":["手机","好价"]},{"id":"deal-06","cat":"deal","topic":"神价","date":"2026-12-04","title":"华为 Mate 90 Air 4999 元起，国补后 4499 元","summary":"12-04 10:08 开售，12+256 4999、12+512 5999，两档都在 6000 元国补门槛内，各补 500 元。","url":"https://compare.fenxianglife.com/news/ranks/","source":"粉象比价","price":{"now":4499,"list":4999,"channel":"国补后","unit":"12+256"},"tags":["手机","国补"]},{"id":"deal-07","cat":"deal","topic":"神价","date":"2026-12-06T15:39:00+08:00","title":"苹果 MacBook Neo 13 英寸 8+512 拼多多券后 4369 元","summary":"活动价 4599，叠满 200-30 平台券与 200 元开箱核验补贴后实付 4369。","url":"https://www.smzdm.com/p/187394403/","source":"什么值得买","price":{"now":4369,"list":4599,"channel":"拼多多券后","unit":"8+512"},"tags":["笔记本","券"]},{"id":"deal-08","cat":"deal","topic":"静默","date":"2026-12-08T22:35:00+08:00","title":"iPhone 17 256G 京东联通自营 叠国补 + PLUS 券后 4991 元（未推送）","summary":"22:35 巡检发现，属常规好价而非漏洞单/破发，按宁缺毋滥规则未发消息。","url":"https://www.jjxianbao.com/","source":"86 实时线报","price":{"now":4991,"list":null,"channel":"京东联通自营","unit":"256G"},"tags":["手机","未达线"]},{"id":"deal-09","cat":"deal","topic":"神价","date":"2026-12-08T12:36:00+08:00","title":"联想小新 Pro 13 英寸平板 8+256 天猫 1571.65 元（原 2599）","summary":"省 1027.35 元，天猫精选当日报价。","url":"https://www.smzdm.com/p/187484054/","source":"什么值得买","price":{"now":1571.65,"list":2599,"channel":"天猫精选","unit":"8+256"},"tags":["平板","好价"]},{"id":"deal-10","cat":"deal","topic":"行情","date":"2026-12-07T16:02:00+08:00","title":"光威龙武 DDR5 16G×2 高频马甲条 1700 元","summary":"内存涨价周期的直接体现：DDR5 16Gb 现货 30 天涨 7.46%、同比涨 484%，装机内存价格仍在高位。","url":"https://www.guideofshopping.com/rank","source":"粉象好价榜","price":{"now":1700,"list":null,"channel":"天猫旗舰店","unit":"16G×2"},"tags":["内存","涨价"]},{"id":"deal-11","cat":"deal","topic":"行情","date":"2026-12-07","title":"三星 870 EVO 2TB 京东 4599 元（PLUS 4576）vs 致态 TiPlus7100 2TB 899 元","summary":"同为 2TB，老 SATA 盘标价 4576、主流 PCIe4 只要 899–999，差价 3500+。属反常存量价，不是好价，仅作行情观察。","url":"https://post.smzdm.com/p/ak8odrer/","source":"什么值得买","price":{"now":4576,"list":null,"channel":"京东 PLUS","unit":"2TB"},"tags":["固态","反常价"]},{"id":"deal-12","cat":"deal","topic":"行情","date":"2026-12-01","title":"小米 18 Fold 全系涨价 1000 元，12+256 由 10999 涨到 11999","summary":"因超过 6000 元门槛，无缘 2026 年手机购新补贴；折叠屏溢价在存储涨价周期里更难守。","url":"https://compare.fenxianglife.com/news/ranks/","source":"粉象比价","price":{"now":11999,"list":10999,"channel":"官方调价","unit":"12+256"},"tags":["手机","涨价"]},{"id":"deal-13","cat":"deal","topic":"神价","date":"2026-12-07T20:32:00+08:00","title":"什么值得买绝对值：华为 Mate 80 Pro Max 风驰版 16+512","summary":"入选当日绝对值榜单，页面未标到手价，需点进商品页核对券后价。","url":"https://www.smzdm.com/p/187219647/","source":"什么值得买","price":{"now":null,"list":null,"channel":"绝对值","unit":"16+512"},"tags":["手机","待核价"]},{"id":"deal-14","cat":"deal","topic":"神价","date":"2026-12-07T09:45:00+08:00","title":"20:00 京东 PLUS 80 元神券：iPhone 18 Pro Max 立减 1400 元","summary":"双十二预热券，配合平台立减后 iPhone 18 Pro Max 直降 1400，属大额券而非错价。","url":"https://www.ithome.com/1/038/195.htm","source":"IT之家","price":{"now":null,"list":null,"channel":"京东 PLUS 券","unit":"iPhone 18 Pro Max"},"tags":["手机","券"]},{"id":"concert-01","cat":"concert","topic":"Bigbang","date":"2026-12-08T11:05:00+08:00","title":"Bigbang：2027 香港/越南仍无官宣","summary":"每天 11:00 比对 YG 官方巡演页，12-08 无变化；2027 年只认香港与越南两站，其他地区一律不打扰。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"YG 官方巡演页","tags":["待官宣","香港","越南"]},{"id":"concert-02","cat":"concert","topic":"Bigbang","date":"2026-12-08T11:05:00+08:00","title":"Bigbang：2027 已官宣的吉隆坡/雅加达/马尼拉/高雄不在考虑范围","summary":"这些场次已明确不去，只作为巡演推进节奏的参考信号。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"YG 官方巡演页","tags":["已官宣","排除"]},{"id":"concert-03","cat":"concert","topic":"Bigbang","date":"2026-12-07T12:05:00+08:00","title":"Bigbang：2026 河内（10 月）与香港（11 月）场均已结束","summary":"上一轮巡演的香港/越南场次已收官，接下来的机会点在 2027 年新巡演或加场。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"盯梢笔记","tags":["已结束"]},{"id":"concert-04","cat":"concert","topic":"Bigbang","date":"2026-12-08T11:05:00+08:00","title":"Bigbang：官宣触发条件（消息 + 2 小时电话）","summary":"确认 2027 香港/越南场次后第一时间发 App 消息；2 小时未回拨 +86 157****8375，无人接转 Mrs.Guoduo +86 173****6794。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"盯梢规则","tags":["规则"]},{"id":"concert-05","cat":"concert","topic":"谭咏麟","date":"2026-12-08T23:05:00+08:00","title":"谭咏麟《刻骨铭心—终极篇》：成都已开，厦门/武汉/南京已定档","summary":"成都 12/4–5（已结束）、厦门 12/19–20、武汉 12/31–2027/1/2、南京 2027/1/23–24；厦门在盯梢范围内。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"CME live / 凤凰网 / 大麦","tags":["已定档","厦门"]},{"id":"concert-06","cat":"concert","topic":"谭咏麟","date":"2026-12-08T23:05:00+08:00","title":"谭咏麟：后批城市点名广州、佛山、深圳、南宁等 15 城，尚无日期与开票","summary":"发布会公布的后续城市含北京、广州、苏州、杭州、佛山、南昌、郑州、无锡、南宁、宁波、贵阳、太原、西安、深圳、上海，全部未公布具体日期。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"2026-10-27 发布会报道","tags":["待定档","广东","广西"]},{"id":"concert-07","cat":"concert","topic":"李克勤","date":"2026-12-08T23:05:00+08:00","title":"李克勤：2027 内地/香港无官宣场次","summary":"最近为 2026-07 云顶 2 场、2027-03-06 大西洋城（不在盯梢范围）；「弦续」巡演暂无新增。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"维基 / Gigsty","tags":["待官宣"]},{"id":"concert-08","cat":"concert","topic":"李克勤","date":"2026-12-08T23:05:00+08:00","title":"左麟右李：无独立专场计划，广东/广西/香港跨年拼盘暂无两人","summary":"2026-09 红馆 10 场合体属即兴同台；广东省文旅厅 12-08 公示亦无两人条目。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"一手票网 / 香港商报 / 广东文旅厅","tags":["拼盘","已核实空"]}],"prices":[{"id":"iphone-duo-256","name":"iPhone Duo 256GB","brand":"Apple","sub":"首款折叠屏 · 2026-10-23 开售","official":15999,"official_label":"官网发售价","current":14499,"current_label":"当前最低追踪价","current_channel":"拼多多百亿补贴","current_date":"2026-12-08","series":[{"name":"拼多多百亿补贴","type":"line","color":"#f0b429","points":[["2026-10-26",15799],["2026-11-06",15099],["2026-11-22",14699],["2026-11-23",14499],["2026-12-07",14699],["2026-12-08",14499]]},{"name":"得物成交价","type":"dot","color":"#a855f7","points":[["2026-12-08",14615]]},{"name":"闲鱼准新 7 日均价","type":"dot","color":"#38bdf8","points":[["2026-12-08",13899]]}],"notes":["官方四档：256G 15999 / 512G 17999 / 1T 21499 / 2T 26499，Apple 直营始终原价，补贴均为电商自掏。","10-26 拼多多降价 200 元，首次跌破发行价（-200）。","11-06 拼多多抢券后 15099（-900）；11-22 到 14699（-1300）。","11-23 百亿补贴 14499–14699，创下当时低点。","12-07 14699 → 12-08 14499，单日再跌 200，回到前期低点。","二手 256G 7 日成交均价 17699 → 13899，准新机与补贴新机只差 600。"],"sources":[{"label":"什么值得买 12-08","url":"https://post.smzdm.com/p/awwmr03m/"},{"label":"粉象比价战报 11-23","url":"https://compare.fenxianglife.com/news/ranks/"},{"label":"21 世纪经济报道 11-22","url":"https://weibo.com/2/detail/5368114529178177"}]},{"id":"ipad-mini-8-128","name":"iPad mini 8（A20 Pro）128GB","brand":"Apple","sub":"8.5 英寸 OLED · 官网 5499 起","official":5499,"official_label":"官网定价","current":4019,"current_label":"当前最低到手价","current_channel":"京东（教育优惠 + 国补 + PLUS 券）","current_date":"2026-12-07","series":[],"steps":[{"label":"京东国补后（标准版）","price":4499},{"label":"PLUS 800-80 券后","price":4419},{"label":"教育优惠版国补后","price":4099},{"label":"教育优惠 + PLUS 券后","price":4019}],"notes":["12-07 21:43 报道：国补后低至 4499，兑 80 元券后 4419。","教育优惠版国补后 4099，券后再到 4019，合计降 1480（-26.9%）。","旧机估值 >200 元走以旧换新可再补至多 300 元，教育优惠后折合 3719。"],"sources":[{"label":"IT之家 12-07","url":"https://www.ithome.com/1/038/290.htm"}]},{"id":"iphone-air-256","name":"iPhone Air 12+256","brand":"Apple","sub":"京东自营 · 双十二常规好价","official":5999,"official_label":"官网价","current":5169.01,"current_label":"当前最低追踪价","current_channel":"京东 Apple 自营","current_date":"2026-12-07","series":[{"name":"京东自营","type":"line","color":"#f0b429","points":[["2026-12-07",5169.01]]}],"notes":["12-07 04:31 粉象好价榜：云白色 5169.01，原 5999，降 13.8%。未到破发线，属常规大促好价。"],"sources":[{"label":"粉象好价榜","url":"https://www.guideofshopping.com/rank"}]},{"id":"mate-90-air-256","name":"华为 Mate 90 Air 12+256","brand":"华为","sub":"2026-12-04 10:08 开售","official":4999,"official_label":"官方售价","current":4499,"current_label":"国补后到手价","current_channel":"国补 500 元","current_date":"2026-12-04","series":[{"name":"国补后","type":"line","color":"#34d399","points":[["2026-12-04",4499]]}],"notes":["12+256 4999 → 国补 4499；12+512 5999 → 5499，两档都在 6000 元国补门槛内。"],"sources":[{"label":"粉象比价战报","url":"https://compare.fenxianglife.com/news/ranks/"}]},{"id":"macbook-pro-touch","name":"MacBook Pro 触控版（2026）","brand":"Apple","sub":"11-06 开售当日渠道破发","official":22999,"official_label":"官网起售价","current":null,"current_label":"具体破发价未披露","current_channel":"部分电商渠道","current_date":"2026-11-06","series":[],"notes":["11-06 开售当日，部分电商渠道已低于 22999 元的官方起售价。","报道只确认「破发」，未给出具体到手价，因此不画折线，等下一轮巡检补到明确价格再自动补点。"],"sources":[]}],"concerts":[{"id":"bigbang","emoji":"🎤","title":"Bigbang 2027 世界巡演","scope":"只等 2027 年【香港】或【越南】场次，其他地区一律不看","status":"待官宣","status_note":"2027 香港 / 越南：暂无新巡演或加场官宣","checked_at":"2026-12-08T11:05:00+08:00","next_at":"2026-12-09T11:00:00+08:00","source":{"label":"YG 官方巡演页","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html"},"facts":[{"label":"已结束","text":"2026-10 越南河内场、2026-11 香港场均已收官"},{"label":"已官宣但不考虑","text":"2027 吉隆坡、雅加达、马尼拉、高雄"},{"label":"监控方式","text":"每天 11:00 比对 YG 巡演页内容哈希，页面一变立即核实"},{"label":"通知规则","text":"官宣 → App 消息 + 2 小时未回拨 +86 157****8375；无人接转 Mrs.Guoduo +86 173****6794"}],"dates":[]},{"id":"alan","emoji":"🎤","title":"李克勤 & 谭咏麟","scope":"广西全省、广东全省、港澳 + 湖南/贵州/云南/福建/江西/海南；拼盘、群星、跨年、商演都算","status":"盯审批与定档","status_note":"后批城市已点名广州、佛山、深圳、南宁，仍无日期与开票","checked_at":"2026-12-08T23:05:00+08:00","next_at":"2026-12-09T08:00:00+08:00","source":{"label":"广东省文旅厅 营业性演出准予许可公示","url":"https://whly.gd.gov.cn/audit_newspjggg/"},"facts":[{"label":"谭咏麟 已定档","text":"厦门 12/19–20（范围内）、武汉 12/31–2027/1/2、南京 2027/1/23–24"},{"label":"谭咏麟 后批城市","text":"北京、广州、苏州、杭州、佛山、南昌、郑州、无锡、南宁、宁波、贵阳、太原、西安、深圳、上海（无日期）"},{"label":"李克勤","text":"2027 内地/香港无官宣；最近为 2026-07 云顶、2027-03-06 大西洋城（不在范围）"},{"label":"左麟右李","text":"无独立专场计划，2026-09 红馆合体属即兴同台"},{"label":"审批源","text":"广东省文旅厅公示 12-08 无两人条目；红馆 2027 年 3/9–14、4/7–12、5/31–6/7 有退订档期"}],"dates":[{"date":"2026-12-04","end":"2026-12-05","city":"成都","venue":"刻骨铭心—终极篇","status":"done"},{"date":"2026-12-19","end":"2026-12-20","city":"厦门","venue":"刻骨铭心—终极篇","status":"upcoming"},{"date":"2026-12-31","end":"2027-01-02","city":"武汉","venue":"刻骨铭心—终极篇","status":"upcoming"},{"date":"2027-01-23","end":"2027-01-24","city":"南京","venue":"刻骨铭心—终极篇","status":"upcoming"},{"date":"2027-03-09","end":"2027-03-14","city":"香港红馆","venue":"待租用档期（未官宣）","status":"open"}]}]}</script>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- 数据载入：优先 data.json，失败则用内嵌兜底 ---------------- */
+  var state = { tab: "feed", cat: "all", q: "", sort: "desc", product: null, inline: false };
+  var DATA = null;
+
+  function fromInline() {
+    var el = document.getElementById("fallback-data");
+    var txt = (el && el.textContent || "").trim();
+    if (!txt) throw new Error("no inline data");
+    var obj = JSON.parse(txt);
+    if (!obj || !obj.items || !obj.items.length) throw new Error("inline data empty");
+    state.inline = true;
+    return obj;
+  }
+
+  function fail() {
+    document.getElementById("feedList").innerHTML =
+      '<div class="empty">数据加载失败：同目录下找不到可用的 data.json，页面内嵌数据也为空。</div>';
+  }
+
+  function boot() {
+    /* 本地双击打开（file://）时 fetch 会被浏览器拦住，直接用内嵌数据 */
+    if (location.protocol === "file:") {
+      try { DATA = fromInline(); } catch (e) { DATA = null; }
+      if (DATA) return start();
+    }
+    if (typeof fetch !== "function") {
+      try { DATA = fromInline(); } catch (e) { DATA = null; }
+      return DATA ? start() : fail();
+    }
+    try {
+      fetch("data.json", { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (obj) {
+          if (!obj || !obj.items) throw new Error("bad data");
+          DATA = obj; start();
+        })
+        .catch(function () {
+          try { DATA = fromInline(); } catch (e) { DATA = null; }
+          if (DATA) start(); else fail();
+        });
+    } catch (e) {
+      try { DATA = fromInline(); } catch (e2) { DATA = null; }
+      if (DATA) start(); else fail();
+    }
+  }
+
+  /* ---------------- 小工具 ---------------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function money(v) {
+    if (v == null || v === "") return "—";
+    var n = Number(v);
+    if (!isFinite(n)) return "—";
+    var dec = Math.abs(n % 1) > 0.001 ? 2 : 0;
+    return "¥" + n.toLocaleString("zh-CN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function toTime(s) {
+    if (!s) return NaN;
+    var str = String(s);
+    return new Date(str.length <= 10 ? str + "T00:00:00+08:00" : str).getTime();
+  }
+  var DTF = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit" });
+  var DTFY = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" });
+  var DTFH = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+  function shortDate(s) { return DTF.format(new Date(toTime(s))); }
+  function fullDate(s) { return DTFY.format(new Date(toTime(s))).replace(/\//g, "-"); }
+  function stamp(s) {
+    var raw = String(s || "");
+    var hasTime = raw.length > 10;
+    return hasTime ? DTFH.format(new Date(toTime(s))).replace(/\//g, "-") : DTF.format(new Date(toTime(s))).replace(/\//g, "-");
+  }
+  function dayKey(s) {
+    var d = new Date(toTime(s));
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  }
+  function weekday(s) {
+    return new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", weekday: "short" }).format(new Date(toTime(s)));
+  }
+  var CAT = {
+    all:     { label: "全部",         emoji: "◎", color: "var(--accent)" },
+    hot:     { label: "全网热点",     emoji: "🔥", color: "var(--hot)" },
+    concert: { label: "演唱会动态",   emoji: "🎤", color: "var(--concert)" },
+    deal:    { label: "数码神价与破发", emoji: "🏷️", color: "var(--deal)" }
+  };
+
+  /* ---------------- 启动 ---------------- */
+  function start() {
+    var m = DATA.meta || {};
+    if (m.title) document.getElementById("pageTitle").textContent = m.title;
+    if (m.subtitle) document.getElementById("pageSub").textContent = m.subtitle;
+    document.getElementById("stamp").textContent = "数据同步 " + stamp(m.generated_at) + (state.inline ? "（内嵌版）" : "");
+    document.title = (m.title || "MR.7 数据看板") + " · 热点 / 演唱会 / 数码价格";
+    if (m.note) document.getElementById("footNote").textContent = m.note;
+
+    state.product = (DATA.prices && DATA.prices[0] && DATA.prices[0].id) || null;
+
+    document.getElementById("cFeed").textContent = DATA.items.length;
+    document.getElementById("cPrice").textContent = (DATA.prices || []).length;
+    document.getElementById("cConcert").textContent = DATA.items.filter(function (i) { return i.cat === "concert"; }).length;
+    document.getElementById("cTasks").textContent = (DATA.tasks || []).length;
+
+    renderKpis();
+    renderTaskStrip();
+    renderChips();
+    renderFeed();
+    renderConcert();
+    renderTaskTable();
+    renderProductList();
+    renderPrice();
+
+    wire();
+    if (state.inline) {
+      var hint = document.getElementById("feedHint");
+      if (hint) hint.textContent = "本地打开：使用页面内嵌数据";
+    }
+  }
+
+  /* ---------------- KPI ---------------- */
+  function renderKpis() {
+    var items = DATA.items, tasks = DATA.tasks || [], prices = DATA.prices || [];
+    var nHot = items.filter(function (i) { return i.cat === "hot"; }).length;
+    var nDeal = items.filter(function (i) { return i.cat === "deal"; }).length;
+    var nCon = items.filter(function (i) { return i.cat === "concert"; }).length;
+    var running = tasks.filter(function (t) { return t.status === "running" || t.status === "watching"; }).length;
+    var healthy = tasks.filter(function (t) { return /^正常/.test(t.health || ""); }).length;
+    var healthText = healthy === tasks.length ? "全部准点运行 · 0 故障" : (tasks.length - healthy) + " 个任务需关注";
+    var multi = prices.filter(function (p) { return (p.series || []).some(function (s) { return (s.points || []).length >= 2; }); }).length;
+    var totalPts = prices.reduce(function (a, p) {
+      return a + (p.series || []).reduce(function (b, s) { return b + (s.points || []).length; }, 0);
+    }, 0);
+
+    document.getElementById("kpis").innerHTML = [
+      '<div class="kpi"><div class="k">📦 已收录条目</div><div class="v">' + items.length + '</div>' +
+        '<div class="s"><b>' + nHot + '</b> 热点 · <b>' + nDeal + '</b> 数码 · <b>' + nCon + '</b> 演唱会</div></div>',
+      '<div class="kpi"><div class="k">🛰️ 盯梢任务</div><div class="v">' + running + " / " + tasks.length + '</div>' +
+        '<div class="s">' + healthText + '</div></div>',
+      '<div class="kpi"><div class="k">🕒 数据更新时间</div><div class="v" style="font-size:20px">' + stamp(DATA.meta.generated_at) + '</div>' +
+        '<div class="s">Asia/Shanghai</div></div>',
+      '<div class="kpi"><div class="k">💹 价格追踪</div><div class="v">' + prices.length + ' 款</div>' +
+        '<div class="s"><b>' + multi + '</b> 款已成走势 · 共 <b>' + totalPts + '</b> 个价格点</div></div>'
+    ].join("");
+  }
+
+  function renderTaskStrip() {
+    document.getElementById("taskbar").innerHTML = (DATA.tasks || []).map(function (t) {
+      return '<div class="tpill" title="' + esc(t.schedule + "｜" + t.last_result) + '">' +
+        '<div class="r1"><span class="sdot ' + esc(t.status) + '"></span>' + esc(t.emoji + " " + t.name) + '</div>' +
+        '<div class="r2">' + esc(t.status_text) + " · 下次 " + esc(shortDate(t.next_run)) + '</div>' +
+        '</div>';
+    }).join("");
+  }
+
+  /* ---------------- 筛选栏 ---------------- */
+  function renderChips() {
+    var items = DATA.items;
+    var counts = {
+      all: items.length,
+      hot: items.filter(function (i) { return i.cat === "hot"; }).length,
+      concert: items.filter(function (i) { return i.cat === "concert"; }).length,
+      deal: items.filter(function (i) { return i.cat === "deal"; }).length
+    };
+    document.getElementById("catChips").innerHTML = Object.keys(CAT).map(function (k) {
+      return '<button class="chip' + (state.cat === k ? " on" : "") + '" data-cat="' + k + '">' +
+        CAT[k].emoji + " " + CAT[k].label + ' <span class="c">' + counts[k] + "</span></button>";
+    }).join("");
+  }
+
+  /* ---------------- 资讯流 ---------------- */
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    var list = DATA.items.filter(function (it) {
+      if (state.cat !== "all" && it.cat !== state.cat) return false;
+      if (!q) return true;
+      var hay = [it.title, it.summary, it.topic, it.source, (it.tags || []).join(" ")
+        , it.price && it.price.channel, it.price && it.price.unit].join(" ").toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    if (state.sort === "asc") list.sort(function (a, b) { return toTime(a.date) - toTime(b.date); });
+    else if (state.sort === "cat") {
+      var order = { hot: 0, concert: 1, deal: 2 };
+      list.sort(function (a, b) { return (order[a.cat] - order[b.cat]) || (toTime(b.date) - toTime(a.date)); });
+    } else list.sort(function (a, b) { return toTime(b.date) - toTime(a.date); });
+    return list;
+  }
+
+  function itemHtml(it) {
+    var c = CAT[it.cat] || CAT.hot;
+    var priceHtml = "";
+    if (it.price && (it.price.now != null || it.price.list != null)) {
+      var n = it.price.now, l = it.price.list;
+      var off = (n != null && l != null && l > n) ? ("-" + Math.round((1 - n / l) * 100) + "%") : "";
+      priceHtml = '<span class="pricechip"><span class="n">' + money(n) + '</span>' +
+        (l != null && l !== n ? '<span class="o">' + money(l) + "</span>" : "") +
+        (off ? '<span class="d">' + off + "</span>" : "") + "</span>";
+    }
+    return '<article class="item" style="--cat:' + c.color + '">' +
+      '<div class="top"><span class="badge ' + it.cat + '">' + c.emoji + " " + esc(it.topic || c.label) + "</span>" +
+      (it.price && it.price.unit ? '<span class="badge ghost">' + esc(it.price.unit) + "</span>" : "") +
+      '<span class="badge ghost" style="margin-left:auto">' + esc(stamp(it.date)) + "</span></div>" +
+      "<h4>" + (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a>" : esc(it.title)) + "</h4>" +
+      "<p>" + esc(it.summary) + "</p>" +
+      ((it.tags || []).length ? '<div class="tags">' + it.tags.map(function (t) { return '<span class="tag">#' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
+      '<div class="foot"><a class="src" href="' + esc(it.url || "#") + '" target="_blank" rel="noopener">' + esc(it.source || "来源") + "</a>" +
+      '<span class="sep"></span><span>' + esc(it.price && it.price.channel ? it.price.channel : (it.topic || c.label)) + "</span>" +
+      priceHtml + "</div></article>";
+  }
+
+  function renderFeed() {
+    var list = filtered();
+    var box = document.getElementById("feedList");
+    document.getElementById("feedCount").innerHTML = "共 <b>" + list.length + "</b> 条" +
+      (state.cat === "all" ? "" : "（" + CAT[state.cat].label + "）") +
+      (state.q ? "，关键词「" + esc(state.q) + "」" : "");
+    document.getElementById("feedHint").textContent = state.sort === "cat" ? "按大类分组，组内最新在前" : (state.sort === "asc" ? "最早在前" : "最新在前");
+
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">没有匹配的条目。换个关键词，或点「全部」看所有记录。</div>';
+      return;
+    }
+
+    if (state.sort === "cat") {
+      var html = "";
+      ["hot", "concert", "deal"].forEach(function (c) {
+        var sub = list.filter(function (i) { return i.cat === c; });
+        if (!sub.length) return;
+        html += '<div class="daygroup"><div class="dayhead"><span>' + CAT[c].emoji + " " + CAT[c].label + " · " + sub.length + " 条</span><span class=\"ln\"></span></div>" +
+          '<div class="feed">' + sub.map(itemHtml).join("") + "</div></div>";
+      });
+      box.innerHTML = html;
+      return;
+    }
+
+    var groups = [], map = {};
+    list.forEach(function (it) {
+      var k = dayKey(it.date);
+      if (!map[k]) { map[k] = []; groups.push(k); }
+      map[k].push(it);
+    });
+    box.innerHTML = groups.map(function (k) {
+      return '<div class="daygroup"><div class="dayhead"><span>' + k + " · " + weekday(k + "T12:00:00+08:00") + " · " + map[k].length + ' 条</span><span class="ln"></span></div>' +
+        '<div class="feed">' + map[k].map(itemHtml).join("") + "</div></div>";
+    }).join("");
+  }
+
+  /* ---------------- 价格视图 ---------------- */
+  function renderProductList() {
+    var el = document.getElementById("productList");
+    el.innerHTML = '<div class="ph">追踪中的产品</div>' + (DATA.prices || []).map(function (p) {
+      var pct = (p.official && p.current) ? Math.round((1 - p.current / p.official) * 1000) / 10 : null;
+      return '<button class="pitem' + (state.product === p.id ? " on" : "") + '" data-pid="' + esc(p.id) + '">' +
+        '<div class="n"><span>' + esc(p.name) + "</span>" +
+        (pct != null ? '<span class="pct">-' + pct + "%</span>" : (p.current == null ? '<span class="pct" style="color:var(--muted2)">待补价</span>' : "")) +
+        '</div><div class="m"><span>' + esc(p.brand) + "</span><span>" + (p.current != null ? money(p.current) : "官方 " + money(p.official)) + "</span></div></button>";
+    }).join("");
+  }
+
+  function niceStep(range, n) {
+    var raw = range / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), norm = raw / mag;
+    var step = norm >= 5 ? 10 : norm >= 2 ? 5 : norm >= 1 ? 2 : 1;
+    return step * mag;
+  }
+
+  function buildChart(p) {
+    var pts = [];
+    (p.series || []).forEach(function (s) {
+      (s.points || []).forEach(function (pt) { pts.push({ t: toTime(pt[0]), v: Number(pt[1]), s: s, d: pt[0] }); });
+    });
+    if (!pts.length) return null;
+
+    var W = 820, H = 350, m = { l: 78, r: 112, t: 28, b: 52 };
+    var iw = W - m.l - m.r, ih = H - m.t - m.b;
+
+    var vs = pts.map(function (a) { return a.v; });
+    if (p.official != null) vs.push(p.official);
+    var ts = pts.map(function (a) { return a.t; });
+    var xMin = Math.min.apply(null, ts), xMax = Math.max.apply(null, ts);
+    if (xMin === xMax) { xMin -= 5 * 864e5; xMax += 5 * 864e5; }
+    var yMin = Math.min.apply(null, vs), yMax = Math.max.apply(null, vs);
+    var padY = (yMax - yMin) * 0.22 || Math.max(yMax * 0.05, 100);
+    yMin = Math.max(0, yMin - padY); yMax = yMax + padY;
+
+    function X(t) { return m.l + (t - xMin) / (xMax - xMin) * iw; }
+    function Y(v) { return m.t + ih - (v - yMin) / (yMax - yMin) * ih; }
+
+    var out = [];
+    out.push('<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(p.name) + ' 价格走势">');
+
+    /* y 轴网格 */
+    var step = niceStep(yMax - yMin, 4);
+    var gy = Math.ceil(yMin / step) * step;
+    for (; gy <= yMax; gy += step) {
+      var y = Y(gy);
+      out.push('<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity="0.09"/>');
+      out.push('<text x="' + (m.l - 12) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity="0.55">' + money(gy).replace(/\.00$/, "") + "</text>");
+    }
+
+    /* x 轴刻度 */
+    var ticks = 5, seen = {};
+    for (var i = 0; i < ticks; i++) {
+      var t = xMin + (xMax - xMin) * i / (ticks - 1);
+      var lbl = DTF.format(new Date(t)).replace("/", "-");
+      if (seen[lbl]) continue; seen[lbl] = 1;
+      out.push('<text x="' + X(t).toFixed(1) + '" y="' + (H - m.b + 24) + '" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity="0.55">' + lbl + "</text>");
+    }
+
+    /* 官方发售价参考线 */
+    if (p.official != null) {
+      var yo = Y(p.official);
+      out.push('<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yo.toFixed(1) + '" y2="' + yo.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 5" stroke-opacity="0.75"/>');
+      out.push('<text x="' + (m.l + 4) + '" y="' + (yo - 9).toFixed(1) + '" text-anchor="start" font-size="11.5" fill="#94a3b8">官网发售价 ' + money(p.official) + "</text>");
+    }
+
+    /* 系列 */
+    var endLabels = [];
+    (p.series || []).forEach(function (s) {
+      var arr = (s.points || []).slice().sort(function (a, b) { return toTime(a[0]) - toTime(b[0]); });
+      if (!arr.length) return;
+      var col = s.color || "#4f8cff";
+      if (arr.length >= 2) {
+        var d = arr.map(function (pt, i) {
+          return (i ? "L" : "M") + X(toTime(pt[0])).toFixed(1) + " " + Y(Number(pt[1])).toFixed(1);
+        }).join(" ");
+        out.push('<path d="' + d + " L" + X(toTime(arr[arr.length - 1][0])).toFixed(1) + " " + (m.t + ih) + " L" + X(toTime(arr[0][0])).toFixed(1) + " " + (m.t + ih) + ' Z" fill="' + col + '" fill-opacity="0.12" stroke="none"/>');
+        out.push('<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>');
+      }
+      arr.forEach(function (pt) {
+        var cx = X(toTime(pt[0])), cy = Y(Number(pt[1]));
+        out.push("<circle cx=\"" + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (arr.length >= 2 ? 4.2 : 5.2) + '" fill="var(--panel)" stroke="' + col + '" stroke-width="2.4">' +
+          "<title>" + esc(s.name + " · " + pt[0] + " · " + money(pt[1])) + "</title></circle>");
+      });
+      /* 末点价格标注先收集，最后统一避让（放在右侧留白栏）*/
+      var last = arr[arr.length - 1];
+      var lx = X(toTime(last[0])), ly = Y(Number(last[1]));
+      endLabels.push({ x: lx, y: ly, text: money(last[1]), color: col, name: s.name });
+    });
+
+    /* 末点标签避让：按 y 排序后保证最小间距，避免多系列重叠 */
+    endLabels.sort(function (a, b) { return a.y - b.y; });
+    var GAP = 17, top = m.t + 9, bottom = m.t + ih;
+    endLabels.forEach(function (l) { l.y = Math.max(top, Math.min(bottom, l.y)); });
+    for (var li = 1; li < endLabels.length; li++) {
+      if (endLabels[li].y - endLabels[li - 1].y < GAP) endLabels[li].y = endLabels[li - 1].y + GAP;
+    }
+    var overflow = endLabels.length ? endLabels[endLabels.length - 1].y - bottom : 0;
+    if (overflow > 0) endLabels.forEach(function (l) { l.y -= overflow; });
+    endLabels.forEach(function (l) {
+      out.push('<line x1="' + (W - m.r).toFixed(1) + '" y1="' + Math.min(l.y - 5, m.t + ih).toFixed(1) + '" x2="' + (W - m.r + 9).toFixed(1) + '" y2="' + (l.y - 5).toFixed(1) + '" stroke="' + l.color + '" stroke-width="1.2" stroke-opacity="0.5"/>');
+      out.push('<text x="' + (W - m.r + 14).toFixed(1) + '" y="' + l.y.toFixed(1) + '" text-anchor="start" font-size="12.5" font-weight="650" fill="' + l.color + '">' + l.text + "</text>");
+    });
+
+    out.push("</svg>");
+    return out.join("");
+  }
+
+  /* 价格点不足两个时的“发售价 vs 当前最低价”对比 */
+  function compareHtml(p) {
+    var row1 = '<div class="cmprow"><span class="k">' + esc(p.official_label || "官网发售价") + '</span>' +
+      '<div class="track"><div class="fill official" style="width:100%"></div></div>' +
+      '<span class="v">' + money(p.official) + "</span></div>";
+    if (p.current == null || p.official == null) {
+      return '<div class="cmp">' + row1 +
+        '<div class="cmpnote">渠道破发价还在补：只确认了「已跌破 ' + money(p.official) + '」，报道未给具体到手价，拿到明确价格后会自动连线。</div></div>';
+    }
+    var w = Math.max(6, Math.min(100, p.current / p.official * 100));
+    var pct = Math.round((1 - p.current / p.official) * 1000) / 10;
+    var pts = (p.series || []).reduce(function (a, s) { return a + (s.points || []).length; }, 0);
+    return '<div class="cmp">' + row1 +
+      '<div class="cmprow"><span class="k">' + esc(p.current_label || "当前最低追踪价") + '</span>' +
+      '<div class="track"><div class="fill now" style="width:' + w.toFixed(1) + '%"></div></div>' +
+      '<span class="v now">' + money(p.current) + "</span></div>" +
+      '<div class="cmpnote">较官方低 ' + money(p.official - p.current) + '（-' + pct + '%）· 渠道：' + esc(p.current_channel || "—") +
+      " · " + (pts ? "已有 " + pts + " 个价格点，同一渠道再记一次就自动成线。" : "同渠道还没形成时间序列，记到第二个日期就自动成线。") + "</div></div>";
+  }
+
+  function renderPrice() {
+    var p = (DATA.prices || []).filter(function (x) { return x.id === state.product; })[0] || (DATA.prices || [])[0];
+    if (!p) { document.getElementById("priceMainCard").innerHTML = '<div class="chart-empty">还没有价格数据。</div>'; return; }
+
+    var pct = (p.official && p.current) ? Math.round((1 - p.current / p.official) * 1000) / 10 : null;
+    var drop = (p.official && p.current) ? p.official - p.current : null;
+    var chart = buildChart(p);
+
+    var head = '<div class="phead"><div><h2>' + esc(p.name) + '</h2><div class="sub">' + esc(p.sub || "") + "</div></div>" +
+      '<div class="pstat">' +
+      '<div class="cell"><div class="k">' + esc(p.official_label || "发售价") + '</div><div class="v official">' + money(p.official) + "</div></div>" +
+      '<div class="cell"><div class="k">' + esc(p.current_label || "最低追踪价") + '</div><div class="v now">' + money(p.current) + "</div></div>" +
+      '<div class="cell"><div class="k">' + (pct != null ? "较发售价" : "状态") + '</div><div class="v" style="color:' + (pct != null ? "var(--deal)" : "var(--muted2)") + '">' +
+      (pct != null ? "-" + pct + "%" : "待补价") + "</div></div>" +
+      "</div></div>";
+    if (drop != null) head += '<div style="font-size:12.5px;color:var(--muted);margin-top:10px">' + esc(p.current_channel || "") + " · " + esc(stamp(p.current_date)) + " 记录，比官方低 " + money(drop) + "。</div>";
+
+    var legend = "";
+    if (chart) {
+      legend = '<div class="legend">' + (p.series || []).map(function (s) {
+        return '<span><i style="background:' + (s.color || "#4f8cff") + '"></i>' + esc(s.name) + "</span>";
+      }).join("") + '<span><i style="background:#94a3b8"></i>官网发售价</span></div>';
+    }
+
+    var steps = "";
+    if (p.steps && p.steps.length) {
+      steps = '<div style="margin-top:16px"><div style="font-size:11.5px;color:var(--muted2);margin-bottom:6px">同一天不同渠道的到手价梯度</div><div class="steps">' +
+        p.steps.map(function (s) { return '<div class="step"><div class="k">' + esc(s.label) + '</div><div class="v">' + money(s.price) + "</div></div>"; }).join("") + "</div></div>";
+    }
+
+    document.getElementById("priceMainCard").innerHTML = head +
+      '<div class="chart-wrap">' + (chart || compareHtml(p)) + "</div>" +
+      legend + steps;
+
+    document.getElementById("priceNotes").innerHTML = (p.notes || []).map(function (n) {
+      return '<div class="row"><span class="b"></span><span>' + esc(n) + "</span></div>";
+    }).join("") || '<div class="row"><span class="b"></span><span>暂无备注。</span></div>';
+
+    document.getElementById("priceSources").innerHTML = (p.sources || []).map(function (s) {
+      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + " ↗</a>";
+    }).join("");
+
+    /* 折扣对比 */
+    var rows = (DATA.prices || []).map(function (x) {
+      var v = (x.official && x.current) ? Math.round((1 - x.current / x.official) * 1000) / 10 : null;
+      return { name: x.name, v: v };
+    }).sort(function (a, b) { return (b.v == null ? -1 : b.v) - (a.v == null ? -1 : a.v); });
+    var max = Math.max.apply(null, rows.map(function (r) { return r.v || 0 }).concat([10]));
+    document.getElementById("discountBars").innerHTML = rows.map(function (r) {
+      var w = r.v == null ? 0 : Math.max(2, r.v / max * 100);
+      return '<div class="dbar' + (r.v == null ? " mute" : "") + '">' +
+        '<div class="nm">' + esc(r.name) + "</div>" +
+        '<div class="dtrack"><div class="dfill" style="width:' + w.toFixed(1) + '%"></div></div>' +
+        '<div class="dv">' + (r.v == null ? "待补价" : "-" + r.v + "%") + "</div></div>";
+    }).join("");
+  }
+
+  /* ---------------- 演唱会视图 ---------------- */
+  function renderConcert() {
+    var cs = DATA.concerts || [];
+    document.getElementById("concertGrid").innerHTML = cs.map(function (c) {
+      var trows = (c.dates || []).map(function (d) {
+        var range = d.date === d.end ? fullDate(d.date) : (shortDate(d.date) + " – " + shortDate(d.end));
+        var label = { done: "已结束", upcoming: "已定档", open: "档期待官宣" }[d.status] || "";
+        return '<div class="trow ' + esc(d.status) + '"><div class="d">' + range + '</div><div class="p"><i></i><s></s></div>' +
+          '<div class="c">' + esc(d.city) + "<small>" + esc(label) + "</small><em>" + esc(d.venue) + "</em></div></div>";
+      }).join("");
+      return '<article class="ccard"><div class="ch"><div class="t"><span>' + c.emoji + "</span>" + esc(c.title) + "</div>" +
+        '<div class="scope">' + esc(c.scope) + "</div></div>" +
+        '<div class="cb"><div class="statusrow"><span class="pill">' + esc(c.status) + '</span><span class="note">' + esc(c.status_note) + "</span></div>" +
+        '<div class="factlist">' + (c.facts || []).map(function (f) {
+          return '<div class="fact"><div class="k">' + esc(f.label) + '</div><div class="v">' + esc(f.text) + "</div></div>";
+        }).join("") + "</div>" +
+        (trows ? '<div class="timeline">' + trows + "</div>" : "") +
+        '<div class="cfoot"><span>最近核对 ' + esc(stamp(c.checked_at)) + " · 下次 " + esc(stamp(c.next_at)) + "</span>" +
+        (c.source ? '<a href="' + esc(c.source.url) + '" target="_blank" rel="noopener">' + esc(c.source.label) + " ↗</a>" : "") +
+        "</div></div></article>";
+    }).join("");
+
+    document.getElementById("concertFeed").innerHTML = DATA.items.filter(function (i) { return i.cat === "concert"; })
+      .sort(function (a, b) { return toTime(b.date) - toTime(a.date); }).map(itemHtml).join("");
+  }
+
+  /* ---------------- 任务表 ---------------- */
+  function renderTaskTable() {
+    document.getElementById("taskRows").innerHTML = (DATA.tasks || []).map(function (t) {
+      return "<tr><td><div class=\"nm\">" + esc(t.emoji + " " + t.name) + "</div><div class=\"sc\">" + esc(t.note || "") + "</div></td>" +
+        '<td><span class="pill">' + esc(t.status_text) + "</span><div class=\"sc\" style=\"color:var(--muted2)\">" + esc(t.health) + "</div></td>" +
+        '<td class="sc">' + esc(t.schedule) + "</td>" +
+        '<td class="num">' + esc(stamp(t.last_run)) + "</td>" +
+        '<td class="num">' + esc(stamp(t.next_run)) + "</td>" +
+        '<td class="sc" style="max-width:280px">' + esc(t.last_result) + "</td>" +
+        '<td class="num">' + t.count + " " + esc(t.count_unit) + "</td></tr>";
+    }).join("");
+  }
+
+  /* ---------------- 交互 ---------------- */
+  function wire() {
+    document.getElementById("tabs").addEventListener("click", function (e) {
+      var b = e.target.closest(".tab"); if (!b) return;
+      state.tab = b.getAttribute("data-tab");
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) { x.classList.toggle("active", x === b); });
+      ["feed", "price", "concert", "tasks"].forEach(function (k) {
+        document.getElementById("view-" + k).hidden = (k !== state.tab);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("catChips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      state.cat = b.getAttribute("data-cat");
+      renderChips(); renderFeed();
+    });
+
+    var input = document.getElementById("search"), clr = document.getElementById("clearSearch");
+    input.addEventListener("input", function () {
+      state.q = input.value;
+      clr.classList.toggle("show", !!input.value);
+      renderFeed();
+    });
+    clr.addEventListener("click", function () {
+      input.value = ""; state.q = ""; clr.classList.remove("show"); input.focus(); renderFeed();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", function (e) {
+      state.sort = e.target.value; renderFeed();
+    });
+
+    document.getElementById("productList").addEventListener("click", function (e) {
+      var b = e.target.closest(".pitem"); if (!b) return;
+      state.product = b.getAttribute("data-pid");
+      renderProductList(); renderPrice();
+    });
+
+    var btn = document.getElementById("themeBtn");
+    btn.addEventListener("click", function () {
+      var cur = document.documentElement.getAttribute("data-theme");
+      var next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      btn.textContent = next === "dark" ? "☀️" : "🌙";
+      try { localStorage.setItem("mr7-dash-theme", next); } catch (e) {}
+    });
+
+    var saved = null;
+    try { saved = localStorage.getItem("mr7-dash-theme"); } catch (e) {}
+    if (saved === "light") { document.documentElement.setAttribute("data-theme", "light"); btn.textContent = "🌙"; }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

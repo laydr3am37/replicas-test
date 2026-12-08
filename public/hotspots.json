@@ -1,0 +1,328 @@
+{
+  "generated_at": "2026-12-09T02:55:00+08:00",
+  "source": "dashboard/data.json",
+  "items": [
+    {
+      "id": "hot-01",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "蚂蚁 Ling-3.2-flash 开源权重（560B/25B、MIT、1M 上下文）",
+      "summary": "560B 总参数只激活 25B，原生吃文本/图/视频，标称 1M 上下文，MIT 协议可商用。FP8 权重约 574GB，家用跑不动，适合走托管或 API。",
+      "url": "https://huggingface.co/inclusionAI/Ling-3.2-flash",
+      "source": "Hugging Face",
+      "tags": [
+        "开源模型",
+        "AI"
+      ]
+    },
+    {
+      "id": "hot-02",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "Chrome DevTools MCP 登 GitHub 日榜第一",
+      "summary": "给 coding agent 配一个真浏览器：能开页面、抓网络请求、读控制台，做前端或爬虫 agent 最直接的效率差，当日 +400★。",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "source": "GitHub",
+      "tags": [
+        "开发工具",
+        "AI"
+      ]
+    },
+    {
+      "id": "hot-03",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "magnitude：模型拆到 GPU/RAM/SSD，普通 Mac/PC 跑大模型",
+      "summary": "把模型切块铺到显存、内存和硬盘上跑，Apple Silicon / NVIDIA / AMD / CPU 都能吃，主打老 Mac、普通 PC 也能跑，当日 +1416★。",
+      "url": "https://github.com/magnitudedev/magnitude",
+      "source": "GitHub",
+      "tags": [
+        "开源项目",
+        "本地部署"
+      ]
+    },
+    {
+      "id": "hot-04",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "freeapi.so（Monid Free Social API）200 次/天免费读 Reddit/TikTok/YouTube",
+      "summary": "一个 Key 免费读三站，200 次/天、50 次/小时，能按播放量搜视频、拉字幕、看评论；需注册 Monid 账号（GitHub / Google / 邮箱，免绑卡）。",
+      "url": "https://freeapi.so",
+      "source": "freeapi.so",
+      "tags": [
+        "免费额度",
+        "API"
+      ]
+    },
+    {
+      "id": "hot-05",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "The Everhalls：GLUMLOT 伪 1970s AI 短片，X 一周 1390 万播放",
+      "summary": "2 分钟「伪老电影」，YouTube 30 小时 24 万播放。钩子在「这是哪部老片」的伪档案美学 + 系列化命名 + 留白结局，比单条炫技更吸粉。",
+      "url": "https://www.youtube.com/@glumlot/videos",
+      "source": "YouTube / X",
+      "tags": [
+        "AI视频",
+        "选题"
+      ]
+    },
+    {
+      "id": "hot-06",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "抖音「用 Claude 拍月光下的中国」成品 5.8 万赞 + 幕后 2.4 万赞",
+      "summary": "同题材双发（成品 + BTS 幕后）几乎零成本翻倍流量，是目前最省力的复刻套路。",
+      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-07/",
+      "source": "抖音 / 网红雷达",
+      "tags": [
+        "AI视频",
+        "双发"
+      ]
+    },
+    {
+      "id": "hot-07",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "狮子商业帝国系列：6540 粉账号单条 115 万播放",
+      "summary": "10 天连发 11 条，固定主角 + 每集买公司/囤黄金/搞钱升级线，极适合起号。",
+      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-07/",
+      "source": "YouTube / 抖音",
+      "tags": [
+        "系列化",
+        "起号"
+      ]
+    },
+    {
+      "id": "hot-08",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "TikTok CapCut 模板潮：Werewolf Selfie（7 天 61 位创作者）",
+      "summary": "同期还有 Build Your Own Boyfriend、圣诞档 Pet Spotify Wrapped，一张图套模板就能出片。",
+      "url": "https://remakethetrend.com/trends/werewolf-selfie-ai-trend/",
+      "source": "RemakeTheTrend",
+      "tags": [
+        "模板",
+        "蹭热点"
+      ]
+    },
+    {
+      "id": "hot-09",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "V2EX 热帖「混子同事都能写出像模像样的代码」122 楼",
+      "summary": "AI 编程把「能跑」和「能维护」的差距摆上台面，做职场/开发者吐槽向内容可直接借题。",
+      "url": "https://www.v2ex.com/t/1263011",
+      "source": "V2EX",
+      "tags": [
+        "AI编程",
+        "职场"
+      ]
+    },
+    {
+      "id": "hot-10",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "多家车企智驾开始收费（华为 ADS Max 买断 3.6 万 / 月卡 499）",
+      "summary": "特斯拉中国 6.4 万买断、蔚来 380/月、小鹏预计 2027 Q2 起对新购车订阅，「车买断、智驾月付」正成行业默认。",
+      "url": "https://www.jiemian.com/article/15419392.html",
+      "source": "界面新闻",
+      "tags": [
+        "汽车",
+        "收费"
+      ]
+    },
+    {
+      "id": "hot-11",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "卢伟冰：内存涨 400%，小米 18 定价做不到 4999，12/10 发布",
+      "summary": "12/10 19:00 发布即开售。年底到明年上半年手机、内存、SSD 仍偏贵，刚需别死等降价。",
+      "url": "https://www.ithome.com/1/038/634.htm",
+      "source": "IT之家",
+      "tags": [
+        "手机",
+        "涨价"
+      ]
+    },
+    {
+      "id": "hot-12",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "OpenAI / 微软 / 英伟达 / Notion 发起上下文互通倡议",
+      "summary": "推跨工具迁移知识库、技能和 agent 产物；聊天记录与记忆明确不共享。",
+      "url": "https://interoperable-context.org",
+      "source": "interoperable-context.org",
+      "tags": [
+        "AI",
+        "标准"
+      ]
+    },
+    {
+      "id": "hot-13",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-08T15:00:00+08:00",
+      "title": "加州 AB 1（ASSURE Act）：州政府可叫停前沿模型训练/发布",
+      "summary": "并要求 1 小时事件上报，加州系模型合规监管会更严。",
+      "url": "https://topfive.ai/2026/12/08/",
+      "source": "TopFive",
+      "tags": [
+        "监管",
+        "AI"
+      ]
+    },
+    {
+      "id": "hot-14",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-08T22:05:00+08:00",
+      "title": "阿里 HappyWan（千问创作首发）：最长 45 秒、70 个参考素材",
+      "summary": "按时间戳精准只改某一段；千问创作 PC/App 即将开启首次生成免会员。",
+      "url": "https://www.happywan.cn/",
+      "source": "happywan.cn",
+      "tags": [
+        "AI视频",
+        "免费"
+      ]
+    },
+    {
+      "id": "hot-15",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-08T22:05:00+08:00",
+      "title": "ElevenLabs Recast：视频 + 人物照一键换角",
+      "summary": "镜头、光线和原声全保留，适合换角口播或批量二创。",
+      "url": "https://aipick.news/daily/2026-12-08",
+      "source": "AIPick 日报",
+      "tags": [
+        "AI视频",
+        "换脸"
+      ]
+    },
+    {
+      "id": "hot-16",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-08T22:05:00+08:00",
+      "title": "Meta 个人智能体 Muse 登陆欧盟：免费跨端",
+      "summary": "iOS/Android/网页和 WhatsApp 同步，代发邮件或下单前强制征询并留操作记录。",
+      "url": "https://hifox.com/blog/ai-news-2026-12-08/",
+      "source": "HiFox",
+      "tags": [
+        "AI助手",
+        "欧盟"
+      ]
+    },
+    {
+      "id": "hot-17",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-08T22:05:00+08:00",
+      "title": "Slipout：macOS 离席锁屏挂 Claude Code / Codex / Gemini 进度",
+      "summary": "V2EX 网友自制，锁屏不黑屏也能看任务进度，帖内正送 20 个激活码。",
+      "url": "https://www.v2ex.com/t/1262965",
+      "source": "V2EX",
+      "tags": [
+        "macOS",
+        "小工具"
+      ]
+    },
+    {
+      "id": "hot-18",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-08T22:05:00+08:00",
+      "title": "Giant Food Slides 巨型食物滑梯：10 天 4 号 296 万播放",
+      "summary": "单条披萨滑梯 164 万；零台词、纯靠巨物反差和视觉爽感，换食物和角色就能批量复制。",
+      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-08/",
+      "source": "YouTube / 网红雷达",
+      "tags": [
+        "AI视频",
+        "批量"
+      ]
+    },
+    {
+      "id": "hot-19",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-08T22:05:00+08:00",
+      "title": "禁酒令葡萄砖食物发明冷知识：B站 4792 粉小号单条 59.5 万播放",
+      "summary": "套路固定——禁令/困境开局 → 意外发明 → 怎么钻空子，AI 出图就能批量做 60 秒故事。",
+      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-08/",
+      "source": "B站 / 网红雷达",
+      "tags": [
+        "冷知识",
+        "AI出图"
+      ]
+    },
+    {
+      "id": "hot-20",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-08T22:05:00+08:00",
+      "title": "V2EX 热帖：Apple 上架 App 年费 688 吐槽（105 楼）",
+      "summary": "独立开发者都在算上架回本账，做效率工具/独立开发痛点向内容可直接借话题切入。",
+      "url": "https://www.v2ex.com/t/1262946",
+      "source": "V2EX",
+      "tags": [
+        "独立开发",
+        "苹果"
+      ]
+    },
+    {
+      "id": "hot-21",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-08T22:05:00+08:00",
+      "title": "Google Gemini 编程模型 API 价格翻倍，Reddit 热议 2.2 万赞",
+      "summary": "AI 编程工具上游算力成本继续抬高。",
+      "url": "https://submouse.com/trending/google-tv/",
+      "source": "Reddit / Submouse",
+      "tags": [
+        "AI编程",
+        "涨价"
+      ]
+    },
+    {
+      "id": "hot-22",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-08T22:05:00+08:00",
+      "title": "英国将于 5 月 26 日起禁止 16 岁以下使用社交媒体",
+      "summary": "做英国流量池或青少年受众的账号要提前留意受众与审核规则变化。",
+      "url": "https://submouse.com/trending/may-ban/",
+      "source": "Submouse",
+      "tags": [
+        "政策",
+        "海外"
+      ]
+    },
+    {
+      "id": "hot-23",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-08T22:05:00+08:00",
+      "title": "ChatGPT 广告系统上线不到 200 天，年化收入达 10 亿美元",
+      "summary": "超 10 万家广告主入场，AI 对话搜索的商业投流正在快速成型。",
+      "url": "https://airadar.day/zh/daily/2026-12-08",
+      "source": "AI Radar",
+      "tags": [
+        "广告",
+        "AI"
+      ]
+    }
+  ]
+}

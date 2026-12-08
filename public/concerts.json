@@ -1,0 +1,225 @@
+{
+  "generated_at": "2026-12-09T02:55:00+08:00",
+  "source": "dashboard/data.json",
+  "concerts": [
+    {
+      "id": "bigbang",
+      "emoji": "🎤",
+      "title": "Bigbang 2027 世界巡演",
+      "scope": "只等 2027 年【香港】或【越南】场次，其他地区一律不看",
+      "status": "待官宣",
+      "status_note": "2027 香港 / 越南：暂无新巡演或加场官宣",
+      "checked_at": "2026-12-08T11:05:00+08:00",
+      "next_at": "2026-12-09T11:00:00+08:00",
+      "source": {
+        "label": "YG 官方巡演页",
+        "url": "https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html"
+      },
+      "facts": [
+        {
+          "label": "已结束",
+          "text": "2026-10 越南河内场、2026-11 香港场均已收官"
+        },
+        {
+          "label": "已官宣但不考虑",
+          "text": "2027 吉隆坡、雅加达、马尼拉、高雄"
+        },
+        {
+          "label": "监控方式",
+          "text": "每天 11:00 比对 YG 巡演页内容哈希，页面一变立即核实"
+        },
+        {
+          "label": "通知规则",
+          "text": "官宣 → App 消息 + 2 小时未回拨 +86 157****8375；无人接转 Mrs.Guoduo +86 173****6794"
+        }
+      ],
+      "dates": []
+    },
+    {
+      "id": "alan",
+      "emoji": "🎤",
+      "title": "李克勤 & 谭咏麟",
+      "scope": "广西全省、广东全省、港澳 + 湖南/贵州/云南/福建/江西/海南；拼盘、群星、跨年、商演都算",
+      "status": "盯审批与定档",
+      "status_note": "后批城市已点名广州、佛山、深圳、南宁，仍无日期与开票",
+      "checked_at": "2026-12-08T23:05:00+08:00",
+      "next_at": "2026-12-09T08:00:00+08:00",
+      "source": {
+        "label": "广东省文旅厅 营业性演出准予许可公示",
+        "url": "https://whly.gd.gov.cn/audit_newspjggg/"
+      },
+      "facts": [
+        {
+          "label": "谭咏麟 已定档",
+          "text": "厦门 12/19–20（范围内）、武汉 12/31–2027/1/2、南京 2027/1/23–24"
+        },
+        {
+          "label": "谭咏麟 后批城市",
+          "text": "北京、广州、苏州、杭州、佛山、南昌、郑州、无锡、南宁、宁波、贵阳、太原、西安、深圳、上海（无日期）"
+        },
+        {
+          "label": "李克勤",
+          "text": "2027 内地/香港无官宣；最近为 2026-07 云顶、2027-03-06 大西洋城（不在范围）"
+        },
+        {
+          "label": "左麟右李",
+          "text": "无独立专场计划，2026-09 红馆合体属即兴同台"
+        },
+        {
+          "label": "审批源",
+          "text": "广东省文旅厅公示 12-08 无两人条目；红馆 2027 年 3/9–14、4/7–12、5/31–6/7 有退订档期"
+        }
+      ],
+      "dates": [
+        {
+          "date": "2026-12-04",
+          "end": "2026-12-05",
+          "city": "成都",
+          "venue": "刻骨铭心—终极篇",
+          "status": "done"
+        },
+        {
+          "date": "2026-12-19",
+          "end": "2026-12-20",
+          "city": "厦门",
+          "venue": "刻骨铭心—终极篇",
+          "status": "upcoming"
+        },
+        {
+          "date": "2026-12-31",
+          "end": "2027-01-02",
+          "city": "武汉",
+          "venue": "刻骨铭心—终极篇",
+          "status": "upcoming"
+        },
+        {
+          "date": "2027-01-23",
+          "end": "2027-01-24",
+          "city": "南京",
+          "venue": "刻骨铭心—终极篇",
+          "status": "upcoming"
+        },
+        {
+          "date": "2027-03-09",
+          "end": "2027-03-14",
+          "city": "香港红馆",
+          "venue": "待租用档期（未官宣）",
+          "status": "open"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "concert-01",
+      "cat": "concert",
+      "topic": "Bigbang",
+      "date": "2026-12-08T11:05:00+08:00",
+      "title": "Bigbang：2027 香港/越南仍无官宣",
+      "summary": "每天 11:00 比对 YG 官方巡演页，12-08 无变化；2027 年只认香港与越南两站，其他地区一律不打扰。",
+      "url": "https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html",
+      "source": "YG 官方巡演页",
+      "tags": [
+        "待官宣",
+        "香港",
+        "越南"
+      ]
+    },
+    {
+      "id": "concert-02",
+      "cat": "concert",
+      "topic": "Bigbang",
+      "date": "2026-12-08T11:05:00+08:00",
+      "title": "Bigbang：2027 已官宣的吉隆坡/雅加达/马尼拉/高雄不在考虑范围",
+      "summary": "这些场次已明确不去，只作为巡演推进节奏的参考信号。",
+      "url": "https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html",
+      "source": "YG 官方巡演页",
+      "tags": [
+        "已官宣",
+        "排除"
+      ]
+    },
+    {
+      "id": "concert-03",
+      "cat": "concert",
+      "topic": "Bigbang",
+      "date": "2026-12-07T12:05:00+08:00",
+      "title": "Bigbang：2026 河内（10 月）与香港（11 月）场均已结束",
+      "summary": "上一轮巡演的香港/越南场次已收官，接下来的机会点在 2027 年新巡演或加场。",
+      "url": "https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html",
+      "source": "盯梢笔记",
+      "tags": [
+        "已结束"
+      ]
+    },
+    {
+      "id": "concert-04",
+      "cat": "concert",
+      "topic": "Bigbang",
+      "date": "2026-12-08T11:05:00+08:00",
+      "title": "Bigbang：官宣触发条件（消息 + 2 小时电话）",
+      "summary": "确认 2027 香港/越南场次后第一时间发 App 消息；2 小时未回拨 +86 157****8375，无人接转 Mrs.Guoduo +86 173****6794。",
+      "url": "https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html",
+      "source": "盯梢规则",
+      "tags": [
+        "规则"
+      ]
+    },
+    {
+      "id": "concert-05",
+      "cat": "concert",
+      "topic": "谭咏麟",
+      "date": "2026-12-08T23:05:00+08:00",
+      "title": "谭咏麟《刻骨铭心—终极篇》：成都已开，厦门/武汉/南京已定档",
+      "summary": "成都 12/4–5（已结束）、厦门 12/19–20、武汉 12/31–2027/1/2、南京 2027/1/23–24；厦门在盯梢范围内。",
+      "url": "https://whly.gd.gov.cn/audit_newspjggg/",
+      "source": "CME live / 凤凰网 / 大麦",
+      "tags": [
+        "已定档",
+        "厦门"
+      ]
+    },
+    {
+      "id": "concert-06",
+      "cat": "concert",
+      "topic": "谭咏麟",
+      "date": "2026-12-08T23:05:00+08:00",
+      "title": "谭咏麟：后批城市点名广州、佛山、深圳、南宁等 15 城，尚无日期与开票",
+      "summary": "发布会公布的后续城市含北京、广州、苏州、杭州、佛山、南昌、郑州、无锡、南宁、宁波、贵阳、太原、西安、深圳、上海，全部未公布具体日期。",
+      "url": "https://whly.gd.gov.cn/audit_newspjggg/",
+      "source": "2026-10-27 发布会报道",
+      "tags": [
+        "待定档",
+        "广东",
+        "广西"
+      ]
+    },
+    {
+      "id": "concert-07",
+      "cat": "concert",
+      "topic": "李克勤",
+      "date": "2026-12-08T23:05:00+08:00",
+      "title": "李克勤：2027 内地/香港无官宣场次",
+      "summary": "最近为 2026-07 云顶 2 场、2027-03-06 大西洋城（不在盯梢范围）；「弦续」巡演暂无新增。",
+      "url": "https://whly.gd.gov.cn/audit_newspjggg/",
+      "source": "维基 / Gigsty",
+      "tags": [
+        "待官宣"
+      ]
+    },
+    {
+      "id": "concert-08",
+      "cat": "concert",
+      "topic": "李克勤",
+      "date": "2026-12-08T23:05:00+08:00",
+      "title": "左麟右李：无独立专场计划，广东/广西/香港跨年拼盘暂无两人",
+      "summary": "2026-09 红馆 10 场合体属即兴同台；广东省文旅厅 12-08 公示亦无两人条目。",
+      "url": "https://whly.gd.gov.cn/audit_newspjggg/",
+      "source": "一手票网 / 香港商报 / 广东文旅厅",
+      "tags": [
+        "拼盘",
+        "已核实空"
+      ]
+    }
+  ]
+}
