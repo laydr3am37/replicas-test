@@ -349,6 +349,101 @@
   .gx{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:6px}
   .gx:hover{color:var(--text);background:var(--panel2)}
 
+  /* ---------- 📅 日历清单 ---------- */
+  .cal-wrap{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:14px;align-items:start}
+  .cal-month{padding:16px 18px 14px}
+  .cal-mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .cal-mtitle{display:flex;align-items:baseline;gap:10px;font-size:17px;font-weight:650;letter-spacing:.2px}
+  .cal-mmeta{font-size:12px;color:var(--muted2);font-weight:400}
+  .cal-mnav{display:flex;gap:6px;flex-wrap:wrap}
+  .cal-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px}
+  .cal-wd span{text-align:center;font-size:11.5px;color:var(--muted2);letter-spacing:.6px}
+  .cal-wd span.we{color:#e08a5a}
+  html[data-theme="light"] .cal-wd span.we{color:#b45309}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .cal-cell{
+    position:relative;min-height:94px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);
+    padding:5px 6px 6px;cursor:pointer;transition:.14s;display:flex;flex-direction:column;gap:2px;overflow:hidden;
+  }
+  .cal-cell:hover{border-color:var(--line2);transform:translateY(-1px)}
+  .cal-cell.out{opacity:.4}
+  .cal-cell.today{border-color:rgba(79,140,255,.7);box-shadow:inset 0 0 0 1px rgba(79,140,255,.3)}
+  .cal-cell.sel{background:linear-gradient(160deg,rgba(79,140,255,.17),rgba(124,92,255,.1));border-color:var(--line2)}
+  .cal-d{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11.8px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
+  .cal-cell.today .cal-d{color:var(--text);font-weight:700}
+  .cal-d .cnt{font-size:10px;color:var(--muted2);font-variant-numeric:tabular-nums}
+  .cal-t{
+    font-size:11.2px;line-height:1.3;padding:1px 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:rgba(79,140,255,.14);border-left:2px solid var(--accent);color:var(--text);
+  }
+  .cal-t.a{background:rgba(249,115,22,.15);border-left-color:var(--hot)}
+  .cal-t.done{color:var(--muted2);text-decoration:line-through;background:rgba(255,255,255,.045);border-left-color:var(--muted2)}
+  html[data-theme="light"] .cal-t.done{background:rgba(16,32,56,.05)}
+  .cal-t .tm{color:var(--muted2);font-variant-numeric:tabular-nums;margin-right:3px}
+  .cal-more{font-size:10.4px;color:var(--muted2);padding-left:2px}
+  .cal-fixed{
+    font-size:10.2px;line-height:1.28;padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    color:#cbb6ff;background:rgba(168,85,247,.12);border:1px dashed rgba(168,85,247,.3);
+  }
+  html[data-theme="light"] .cal-fixed{color:#6b21a8}
+  .cal-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--muted2)}
+  .cal-legend .lg{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+  .cal-legend .lg-p7{background:rgba(249,115,22,.7)}
+  .cal-legend .lg-done{background:var(--muted2)}
+  .cal-legend .lg-fixed{background:rgba(168,85,247,.55)}
+  .cal-sync{margin-left:auto;font-size:11.5px;color:var(--muted2)}
+  .cal-sync.err{color:#f87171}
+  .cal-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .cal-dayhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .cal-dayhead h3{margin:0;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+  .cal-daysub{font-size:12px;color:var(--muted);margin-top:2px}
+  .cal-form{display:flex;flex-direction:column;gap:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:11px;padding:11px;margin-bottom:12px}
+  .cal-form[hidden]{display:none}
+  .cal-fdesc{font-size:11.5px;color:var(--muted2)}
+  .cal-frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .cal-form input[type=text],.cal-form input[type=time],.cal-form select,.cal-form textarea{
+    font-family:inherit;font-size:13px;color:var(--text);background:var(--panel);border:1px solid var(--line);
+    border-radius:9px;padding:8px 10px;outline:none;transition:.15s;min-width:0;
+  }
+  .cal-form input[type=text]{flex:1 1 160px}
+  .cal-form input[type=time]{flex:0 0 104px}
+  .cal-form textarea{width:100%;min-height:54px;resize:vertical;line-height:1.55}
+  .cal-form input:focus,.cal-form select:focus,.cal-form textarea:focus{border-color:rgba(79,140,255,.55);box-shadow:0 0 0 3px rgba(79,140,255,.13)}
+  .cal-list{display:flex;flex-direction:column;gap:8px}
+  .cal-item{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:var(--panel2);transition:.14s}
+  .cal-item:hover{border-color:var(--line2)}
+  .cal-item.done{opacity:.62}
+  .cal-ck{
+    flex-shrink:0;margin-top:1px;width:21px;height:21px;border-radius:6px;border:1.5px solid var(--line2);
+    background:transparent;color:transparent;cursor:pointer;font-size:12px;line-height:1;display:grid;place-items:center;transition:.14s;padding:0;
+  }
+  .cal-ck:hover{border-color:var(--accent)}
+  .cal-ck.on{background:linear-gradient(145deg,#14b8a6,#0a8f68);border-color:transparent;color:#fff}
+  .cal-body{flex:1;min-width:0}
+  .cal-ttl{font-size:13.2px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+  .cal-item.done .cal-ttl{text-decoration:line-through;color:var(--muted2)}
+  .cal-meta2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:var(--muted2)}
+  .cal-tm{font-variant-numeric:tabular-nums}
+  .cal-own{font-weight:650;padding:1px 7px;border-radius:20px;border:1px solid var(--line2)}
+  .cal-own.a{color:#ffd0ae;background:rgba(249,115,22,.16);border-color:rgba(249,115,22,.3)}
+  .cal-own.b{color:#bcd4ff;background:rgba(79,140,255,.14);border-color:rgba(79,140,255,.28)}
+  .cal-own.warn{color:#f7cccc;background:rgba(239,68,68,.13);border-color:rgba(239,68,68,.28)}
+  html[data-theme="light"] .cal-own.a{color:#a33c00}
+  html[data-theme="light"] .cal-own.b{color:#1d4ed8}
+  .cal-tg{background:var(--panel3);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+  .cal-note{font-size:12px;color:var(--muted);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .cal-ops{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+  .cal-empty{padding:26px 12px;text-align:center;color:var(--muted2);font-size:12.5px;border:1px dashed var(--line2);border-radius:11px}
+  .cal-up{display:flex;flex-direction:column;gap:2px;max-height:330px;overflow:auto}
+  .cal-upday{font-size:11.5px;color:var(--muted2);letter-spacing:.3px;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+  .cal-upday:first-child{margin-top:0}
+  .cal-uprow{display:flex;align-items:baseline;gap:8px;font-size:12.4px;cursor:pointer;padding:4px 6px;border-radius:7px;color:var(--text)}
+  .cal-uprow:hover{background:var(--panel2)}
+  .cal-updot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;align-self:center}
+  .cal-updot.a{background:var(--hot)}
+  .cal-uprow .tm{font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums}
+  .cal-uprow span.t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
   @media (max-width:1120px){
     .kpis{grid-template-columns:repeat(2,1fr)}
     .taskbar{grid-template-columns:repeat(3,1fr)}
@@ -364,6 +459,23 @@
     .brand p{display:none}
     .stamp{display:none}
     .tabs{width:100%;overflow:auto}
+  }
+  @media (max-width:1120px){
+    .cal-wrap{grid-template-columns:1fr}
+    .cal-cell{min-height:86px}
+  }
+  @media (max-width:720px){
+    .cal-month{padding:12px 10px 11px}
+    .cal-grid,.cal-wd{gap:4px}
+    .cal-cell{min-height:70px;padding:4px 4px 5px;border-radius:8px}
+    .cal-t{font-size:10px;padding:0 3px}
+    .cal-fixed{font-size:9.5px;padding:0 3px}
+    .cal-d{font-size:10.8px}
+    .cal-mtitle{font-size:15px}
+    .cal-legend{gap:10px;font-size:11px}
+    .cal-sync{margin-left:0;width:100%}
+    .cal-ops{width:100%;justify-content:flex-start;margin-left:31px}
+    .cal-dayhead h3{font-size:15px}
   }
 </style>
 </head>
@@ -390,6 +502,7 @@
     <button class="tab" data-tab="price">📈 价格走势 <span class="num" id="cPrice">–</span></button>
     <button class="tab" data-tab="concert">🎤 演唱会动态 <span class="num" id="cConcert">–</span></button>
     <button class="tab" data-tab="tasks">🛰️ 盯梢任务 <span class="num" id="cTasks">–</span></button>
+    <button class="tab" data-tab="calendar">📅 日历清单 <span class="num" id="cCal">–</span></button>
   </nav>
 
   <main>
@@ -467,6 +580,72 @@
         </div>
       </div>
     </section>
+
+    <section id="view-calendar" hidden>
+      <div class="cal-wrap">
+        <div class="card cal-month">
+          <div class="cal-mhead">
+            <div class="cal-mtitle"><span id="calMonthLabel">—</span><span class="cal-mmeta" id="calMonthMeta"></span></div>
+            <div class="cal-mnav">
+              <button class="nz-btn" data-cal-nav="-1" aria-label="上个月">‹ 上月</button>
+              <button class="nz-btn" data-cal-nav="0" aria-label="回到今天">今天</button>
+              <button class="nz-btn" data-cal-nav="1" aria-label="下个月">下月 ›</button>
+            </div>
+          </div>
+          <div class="cal-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend">
+            <span><i class="lg lg-p7"></i>P7 跟进</span>
+            <span><i class="lg lg-done"></i>已完成</span>
+            <span><i class="lg lg-fixed"></i>已知档期 / 大促窗口</span>
+            <span class="cal-sync" id="calSync">同步中…</span>
+          </div>
+        </div>
+
+        <div class="cal-side">
+          <div class="card card-pad">
+            <div class="cal-dayhead">
+              <div>
+                <h3 id="calDayTitle">—</h3>
+                <div class="cal-daysub" id="calDaySub">—</div>
+              </div>
+              <button class="nz-btn pri" id="calNewBtn">+ 新建任务</button>
+            </div>
+            <form class="cal-form" id="calForm" hidden>
+              <div class="cal-fdesc" id="calFormDesc">—</div>
+              <div class="cal-frow">
+                <input id="calTitle" type="text" placeholder="任务标题，例如：抢谭咏麟厦门站票" maxlength="80" autocomplete="off">
+              </div>
+              <div class="cal-frow">
+                <input id="calTime" type="time" aria-label="时间（可选）" title="时间（可选，留空表示全天）">
+                <select id="calTag" aria-label="分类">
+                  <option value="个人">个人</option>
+                  <option value="工作">工作</option>
+                  <option value="盯梢">盯梢</option>
+                  <option value="生活">生活</option>
+                </select>
+                <select id="calOwner" aria-label="执行人">
+                  <option value="B">B · 我自己</option>
+                  <option value="A">A · P7 跟进</option>
+                </select>
+              </div>
+              <textarea id="calNote" placeholder="补充说明（可选）：地点、链接、要带的东西…" maxlength="500"></textarea>
+              <div class="cal-frow">
+                <button class="nz-btn pri" type="submit" id="calSaveBtn">保存任务</button>
+                <button class="nz-btn" type="button" id="calCancelBtn">取消</button>
+                <span class="nz-msg" id="calMsg"></span>
+              </div>
+            </form>
+            <div class="cal-list" id="calDayList"></div>
+          </div>
+
+          <div class="card card-pad">
+            <div class="card-h"><h3>近期与全部未完成</h3><span class="hint" id="calUpHint">—</span></div>
+            <div class="cal-up" id="calUpcoming"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="gpanel" id="globalPanel" hidden>
@@ -491,7 +670,7 @@
   </footer>
 </div>
 
-<script id="fallback-data" type="application/json">{"meta":{"title":"MR.7 数据看板","subtitle":"全网热点 · 演唱会动态 · 数码价格走势","generated_at":"2026-12-09T06:05:00+08:00","timezone":"Asia/Shanghai","note":"所有条目来自本地定时任务的真实记录（notes.md / runs / state），不含虚构数据；价格为记录时的公开报道价，以下单页为准。","tier_legend":{"worth":"值得拥有","optional":"可以选择","skip":"不推荐"}},"tasks":[{"id":"hot","emoji":"🔥","name":"全网热点与爆款简报","status":"running","status_text":"准点运行","schedule":"每天 15:00 / 22:00","last_run":"2026-12-08T22:05:00+08:00","next_run":"2026-12-09T15:00:00+08:00","last_result":"已推送 22:05 期 10 条","count":23,"count_unit":"条已推","health":"正常","note":"7 天自动去重，不发纯代码/模型权重链接"},{"id":"deal","emoji":"🏷️","name":"数码神价与羊毛盯梢","status":"running","status_text":"双十二加密中","schedule":"10:00 / 13:00 / 17:00 / 20:00 / 22:30","last_run":"2026-12-08T22:35:00+08:00","next_run":"2026-12-09T10:00:00+08:00","last_result":"静默：无够格漏洞单，见过 iPhone 17 256G 券后 4991 未达线","count":14,"count_unit":"条记录","health":"正常","note":"12/13 后自动降回每 6 小时一次"},{"id":"vuln","emoji":"🔎","name":"数码漏洞单一刻钟盯梢","status":"running","status_text":"零唤醒巡检","schedule":"每 15 分钟扫一次，命中才唤醒","last_run":"2026-12-09T02:39:00+08:00","next_run":"2026-12-09T02:54:00+08:00","last_result":"0 命中；已见 3 条历史 ID 自动去重","count":0,"count_unit":"条新漏洞单","health":"正常（10:54 误报已修复）","note":"接 86 实时线报与破发/错价关键词"},{"id":"bigbang","emoji":"🎤","name":"Bigbang 2027 巡演盯梢","status":"watching","status_text":"待官宣","schedule":"每天 11:00","last_run":"2026-12-08T11:05:00+08:00","next_run":"2026-12-09T11:00:00+08:00","last_result":"YG 巡演页无变化：2027 香港/越南仍无官宣","count":4,"count_unit":"条动态","health":"正常","note":"官宣即消息 + 2 小时未回电话"},{"id":"alan","emoji":"🎤","name":"李克勤谭咏麟演唱会盯梢","status":"watching","status_text":"盯审批与定档","schedule":"每天 6 次：08 / 11 / 14 / 17 / 20 / 23","last_run":"2026-12-08T23:05:00+08:00","next_run":"2026-12-09T08:00:00+08:00","last_result":"新闻源 4/4 正常、省文旅审批源正常；1 次 429 限流未影响结果","count":4,"count_unit":"条动态","health":"正常（429 限流告警）","note":"覆盖广西、广东、港澳 + 湘黔滇闽赣琼"}],"items":[{"id":"hot-01","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"蚂蚁 Ling-3.2-flash 开源权重（560B/25B、MIT、1M 上下文）","summary":"560B 总参数只激活 25B，原生吃文本/图/视频，标称 1M 上下文，MIT 协议可商用。FP8 权重约 574GB，家用跑不动，适合走托管或 API。","url":"https://huggingface.co/inclusionAI/Ling-3.2-flash","source":"Hugging Face","tags":["开源模型","AI"]},{"id":"hot-02","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"Chrome DevTools MCP 登 GitHub 日榜第一","summary":"给 coding agent 配一个真浏览器：能开页面、抓网络请求、读控制台，做前端或爬虫 agent 最直接的效率差，当日 +400★。","url":"https://github.com/ChromeDevTools/chrome-devtools-mcp","source":"GitHub","tags":["开发工具","AI"]},{"id":"hot-03","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"magnitude：模型拆到 GPU/RAM/SSD，普通 Mac/PC 跑大模型","summary":"把模型切块铺到显存、内存和硬盘上跑，Apple Silicon / NVIDIA / AMD / CPU 都能吃，主打老 Mac、普通 PC 也能跑，当日 +1416★。","url":"https://github.com/magnitudedev/magnitude","source":"GitHub","tags":["开源项目","本地部署"]},{"id":"hot-04","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"freeapi.so（Monid Free Social API）200 次/天免费读 Reddit/TikTok/YouTube","summary":"一个 Key 免费读三站，200 次/天、50 次/小时，能按播放量搜视频、拉字幕、看评论；需注册 Monid 账号（GitHub / Google / 邮箱，免绑卡）。","url":"https://freeapi.so","source":"freeapi.so","tags":["免费额度","API"]},{"id":"hot-05","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"The Everhalls：GLUMLOT 伪 1970s AI 短片，X 一周 1390 万播放","summary":"2 分钟「伪老电影」，YouTube 30 小时 24 万播放。钩子在「这是哪部老片」的伪档案美学 + 系列化命名 + 留白结局，比单条炫技更吸粉。","url":"https://www.youtube.com/@glumlot/videos","source":"YouTube / X","tags":["AI视频","选题"]},{"id":"hot-06","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"抖音「用 Claude 拍月光下的中国」成品 5.8 万赞 + 幕后 2.4 万赞","summary":"同题材双发（成品 + BTS 幕后）几乎零成本翻倍流量，是目前最省力的复刻套路。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-07/","source":"抖音 / 网红雷达","tags":["AI视频","双发"]},{"id":"hot-07","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"狮子商业帝国系列：6540 粉账号单条 115 万播放","summary":"10 天连发 11 条，固定主角 + 每集买公司/囤黄金/搞钱升级线，极适合起号。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-07/","source":"YouTube / 抖音","tags":["系列化","起号"]},{"id":"hot-08","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"TikTok CapCut 模板潮：Werewolf Selfie（7 天 61 位创作者）","summary":"同期还有 Build Your Own Boyfriend、圣诞档 Pet Spotify Wrapped，一张图套模板就能出片。","url":"https://remakethetrend.com/trends/werewolf-selfie-ai-trend/","source":"RemakeTheTrend","tags":["模板","蹭热点"]},{"id":"hot-09","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"V2EX 热帖「混子同事都能写出像模像样的代码」122 楼","summary":"AI 编程把「能跑」和「能维护」的差距摆上台面，做职场/开发者吐槽向内容可直接借题。","url":"https://www.v2ex.com/t/1263011","source":"V2EX","tags":["AI编程","职场"]},{"id":"hot-10","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"多家车企智驾开始收费（华为 ADS Max 买断 3.6 万 / 月卡 499）","summary":"特斯拉中国 6.4 万买断、蔚来 380/月、小鹏预计 2027 Q2 起对新购车订阅，「车买断、智驾月付」正成行业默认。","url":"https://www.jiemian.com/article/15419392.html","source":"界面新闻","tags":["汽车","收费"]},{"id":"hot-11","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"卢伟冰：内存涨 400%，小米 18 定价做不到 4999，12/10 发布","summary":"12/10 19:00 发布即开售。年底到明年上半年手机、内存、SSD 仍偏贵，刚需别死等降价。","url":"https://www.ithome.com/1/038/634.htm","source":"IT之家","tags":["手机","涨价"]},{"id":"hot-12","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"OpenAI / 微软 / 英伟达 / Notion 发起上下文互通倡议","summary":"推跨工具迁移知识库、技能和 agent 产物；聊天记录与记忆明确不共享。","url":"https://interoperable-context.org","source":"interoperable-context.org","tags":["AI","标准"]},{"id":"hot-13","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"加州 AB 1（ASSURE Act）：州政府可叫停前沿模型训练/发布","summary":"并要求 1 小时事件上报，加州系模型合规监管会更严。","url":"https://topfive.ai/2026/12/08/","source":"TopFive","tags":["监管","AI"]},{"id":"hot-14","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"阿里 HappyWan（千问创作首发）：最长 45 秒、70 个参考素材","summary":"按时间戳精准只改某一段；千问创作 PC/App 即将开启首次生成免会员。","url":"https://www.happywan.cn/","source":"happywan.cn","tags":["AI视频","免费"]},{"id":"hot-15","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"ElevenLabs Recast：视频 + 人物照一键换角","summary":"镜头、光线和原声全保留，适合换角口播或批量二创。","url":"https://aipick.news/daily/2026-12-08","source":"AIPick 日报","tags":["AI视频","换脸"]},{"id":"hot-16","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"Meta 个人智能体 Muse 登陆欧盟：免费跨端","summary":"iOS/Android/网页和 WhatsApp 同步，代发邮件或下单前强制征询并留操作记录。","url":"https://hifox.com/blog/ai-news-2026-12-08/","source":"HiFox","tags":["AI助手","欧盟"]},{"id":"hot-17","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"Slipout：macOS 离席锁屏挂 Claude Code / Codex / Gemini 进度","summary":"V2EX 网友自制，锁屏不黑屏也能看任务进度，帖内正送 20 个激活码。","url":"https://www.v2ex.com/t/1262965","source":"V2EX","tags":["macOS","小工具"]},{"id":"hot-18","cat":"hot","topic":"爆款选题","date":"2026-12-08T22:05:00+08:00","title":"Giant Food Slides 巨型食物滑梯：10 天 4 号 296 万播放","summary":"单条披萨滑梯 164 万；零台词、纯靠巨物反差和视觉爽感，换食物和角色就能批量复制。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-08/","source":"YouTube / 网红雷达","tags":["AI视频","批量"]},{"id":"hot-19","cat":"hot","topic":"爆款选题","date":"2026-12-08T22:05:00+08:00","title":"禁酒令葡萄砖食物发明冷知识：B站 4792 粉小号单条 59.5 万播放","summary":"套路固定——禁令/困境开局 → 意外发明 → 怎么钻空子，AI 出图就能批量做 60 秒故事。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-08/","source":"B站 / 网红雷达","tags":["冷知识","AI出图"]},{"id":"hot-20","cat":"hot","topic":"爆款选题","date":"2026-12-08T22:05:00+08:00","title":"V2EX 热帖：Apple 上架 App 年费 688 吐槽（105 楼）","summary":"独立开发者都在算上架回本账，做效率工具/独立开发痛点向内容可直接借话题切入。","url":"https://www.v2ex.com/t/1262946","source":"V2EX","tags":["独立开发","苹果"]},{"id":"hot-21","cat":"hot","topic":"科技热点","date":"2026-12-08T22:05:00+08:00","title":"Google Gemini 编程模型 API 价格翻倍，Reddit 热议 2.2 万赞","summary":"AI 编程工具上游算力成本继续抬高。","url":"https://submouse.com/trending/google-tv/","source":"Reddit / Submouse","tags":["AI编程","涨价"]},{"id":"hot-22","cat":"hot","topic":"科技热点","date":"2026-12-08T22:05:00+08:00","title":"英国将于 5 月 26 日起禁止 16 岁以下使用社交媒体","summary":"做英国流量池或青少年受众的账号要提前留意受众与审核规则变化。","url":"https://submouse.com/trending/may-ban/","source":"Submouse","tags":["政策","海外"]},{"id":"hot-23","cat":"hot","topic":"科技热点","date":"2026-12-08T22:05:00+08:00","title":"ChatGPT 广告系统上线不到 200 天，年化收入达 10 亿美元","summary":"超 10 万家广告主入场，AI 对话搜索的商业投流正在快速成型。","url":"https://airadar.day/zh/daily/2026-12-08","source":"AI Radar","tags":["广告","AI"]},{"id":"deal-01","cat":"deal","topic":"破发","date":"2026-12-08T09:40:00+08:00","title":"iPhone Duo 256GB 拼多多百亿补贴 14499 元","summary":"较官方 15999 低 1500（-9.4%），比前一天的 14699 再跌 200。得物白色 256GB 成交 14615，闲鱼准新 7 日均价已回落到 13899。","url":"https://post.smzdm.com/p/awwmr03m/","source":"什么值得买","price":{"now":14499,"list":15999,"channel":"拼多多百亿补贴","unit":"256GB"},"tags":["手机","折叠屏","破发"],"tier":"worth"},{"id":"deal-02","cat":"deal","topic":"破发","date":"2026-12-07","title":"iPhone Duo 256GB 拼多多补贴 14699 元","summary":"12-08 之前的补贴价，24 小时后又跌 200 到 14499，属单日调价窗口。","url":"https://post.smzdm.com/p/awwmr03m/","source":"什么值得买","price":{"now":14699,"list":15999,"channel":"拼多多百亿补贴","unit":"256GB"},"tags":["手机","破发"],"tier":"skip"},{"id":"deal-03","cat":"deal","topic":"行情","date":"2026-12-08T09:40:00+08:00","title":"iPhone Duo 二手：准新与全新只差 600 元","summary":"闲鱼全新未拆/准新 256GB 7 日成交均价从 17699 回落至 13899，68% 用户看跌；二手价格优势已被补贴新机抵消。","url":"https://post.smzdm.com/p/awwmr03m/","source":"什么值得买 / 闲鱼","price":{"now":13899,"list":15999,"channel":"闲鱼准新 7 日均价","unit":"256GB"},"tags":["二手","手机"],"tier":"skip"},{"id":"deal-04","cat":"deal","topic":"神价","date":"2026-12-07T21:43:00+08:00","title":"iPad mini 8（A20 Pro）128G 国补 + PLUS 券后 4019 元","summary":"定价 5499 起：京东国补后 4499，兑 800-80 元 PLUS 券后 4419；教育优惠版国补后 4099、券后再到 4019，合计降 1480（-26.9%）。","url":"https://www.ithome.com/1/038/290.htm","source":"IT之家","price":{"now":4019,"list":5499,"channel":"京东（教育优惠 + 国补 + PLUS 券）","unit":"128GB"},"tags":["平板","国补","神价"],"tier":"worth"},{"id":"deal-05","cat":"deal","topic":"神价","date":"2026-12-07T04:31:00+08:00","title":"iPhone Air 12GB+256GB 京东 5169.01 元（原 5999）","summary":"Apple 产品京东自营旗舰店，云白色，降 829.99（-13.8%），属双十二常规好价、未到破发线。","url":"https://www.guideofshopping.com/rank","source":"粉象好价榜","price":{"now":5169.01,"list":5999,"channel":"京东自营","unit":"12+256"},"tags":["手机","好价"],"tier":"optional"},{"id":"deal-06","cat":"deal","topic":"神价","date":"2026-12-04","title":"华为 Mate 90 Air 4999 元起，国补后 4499 元","summary":"12-04 10:08 开售，12+256 4999、12+512 5999，两档都在 6000 元国补门槛内，各补 500 元。","url":"https://compare.fenxianglife.com/news/ranks/","source":"粉象比价","price":{"now":4499,"list":4999,"channel":"国补后","unit":"12+256"},"tags":["手机","国补"],"tier":"optional"},{"id":"deal-07","cat":"deal","topic":"神价","date":"2026-12-06T15:39:00+08:00","title":"苹果 MacBook Neo 13 英寸 8+512 拼多多券后 4369 元","summary":"活动价 4599，叠满 200-30 平台券与 200 元开箱核验补贴后实付 4369。","url":"https://www.smzdm.com/p/187394403/","source":"什么值得买","price":{"now":4369,"list":4599,"channel":"拼多多券后","unit":"8+512"},"tags":["笔记本","券"],"tier":"optional"},{"id":"deal-08","cat":"deal","topic":"静默","date":"2026-12-08T22:35:00+08:00","title":"iPhone 17 256G 京东联通自营 叠国补 + PLUS 券后 4991 元（未推送）","summary":"22:35 巡检发现，属常规好价而非漏洞单/破发，按宁缺毋滥规则未发消息。","url":"https://www.jjxianbao.com/","source":"86 实时线报","price":{"now":4991,"list":null,"channel":"京东联通自营","unit":"256G"},"tags":["手机","未达线"],"tier":"skip"},{"id":"deal-09","cat":"deal","topic":"神价","date":"2026-12-08T12:36:00+08:00","title":"联想小新 Pro 13 英寸平板 8+256 天猫 1571.65 元（原 2599）","summary":"省 1027.35 元，天猫精选当日报价。","url":"https://www.smzdm.com/p/187484054/","source":"什么值得买","price":{"now":1571.65,"list":2599,"channel":"天猫精选","unit":"8+256"},"tags":["平板","好价"],"tier":"worth"},{"id":"deal-10","cat":"deal","topic":"行情","date":"2026-12-07T16:02:00+08:00","title":"光威龙武 DDR5 16G×2 高频马甲条 1700 元","summary":"内存涨价周期的直接体现：DDR5 16Gb 现货 30 天涨 7.46%、同比涨 484%，装机内存价格仍在高位。","url":"https://www.guideofshopping.com/rank","source":"粉象好价榜","price":{"now":1700,"list":null,"channel":"天猫旗舰店","unit":"16G×2"},"tags":["内存","涨价"],"tier":"skip"},{"id":"deal-11","cat":"deal","topic":"行情","date":"2026-12-07","title":"三星 870 EVO 2TB 京东 4599 元（PLUS 4576）vs 致态 TiPlus7100 2TB 899 元","summary":"同为 2TB，老 SATA 盘标价 4576、主流 PCIe4 只要 899–999，差价 3500+。属反常存量价，不是好价，仅作行情观察。","url":"https://post.smzdm.com/p/ak8odrer/","source":"什么值得买","price":{"now":4576,"list":null,"channel":"京东 PLUS","unit":"2TB"},"tags":["固态","反常价"],"tier":"skip"},{"id":"deal-12","cat":"deal","topic":"行情","date":"2026-12-01","title":"小米 18 Fold 全系涨价 1000 元，12+256 由 10999 涨到 11999","summary":"因超过 6000 元门槛，无缘 2026 年手机购新补贴；折叠屏溢价在存储涨价周期里更难守。","url":"https://compare.fenxianglife.com/news/ranks/","source":"粉象比价","price":{"now":11999,"list":10999,"channel":"官方调价","unit":"12+256"},"tags":["手机","涨价"],"tier":"skip"},{"id":"deal-13","cat":"deal","topic":"神价","date":"2026-12-07T20:32:00+08:00","title":"什么值得买绝对值：华为 Mate 80 Pro Max 风驰版 16+512","summary":"入选当日绝对值榜单，页面未标到手价，需点进商品页核对券后价。","url":"https://www.smzdm.com/p/187219647/","source":"什么值得买","price":{"now":null,"list":null,"channel":"绝对值","unit":"16+512"},"tags":["手机","待核价"],"tier":"optional"},{"id":"deal-14","cat":"deal","topic":"神价","date":"2026-12-07T09:45:00+08:00","title":"20:00 京东 PLUS 80 元神券：iPhone 18 Pro Max 立减 1400 元","summary":"双十二预热券，配合平台立减后 iPhone 18 Pro Max 直降 1400，属大额券而非错价。","url":"https://www.ithome.com/1/038/195.htm","source":"IT之家","price":{"now":null,"list":null,"channel":"京东 PLUS 券","unit":"iPhone 18 Pro Max"},"tags":["手机","券"],"tier":"worth"},{"id":"concert-01","cat":"concert","topic":"Bigbang","date":"2026-12-08T11:05:00+08:00","title":"Bigbang：2027 香港/越南仍无官宣","summary":"每天 11:00 比对 YG 官方巡演页，12-08 无变化；2027 年只认香港与越南两站，其他地区一律不打扰。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"YG 官方巡演页","tags":["待官宣","香港","越南"]},{"id":"concert-02","cat":"concert","topic":"Bigbang","date":"2026-12-08T11:05:00+08:00","title":"Bigbang：2027 已官宣的吉隆坡/雅加达/马尼拉/高雄不在考虑范围","summary":"这些场次已明确不去，只作为巡演推进节奏的参考信号。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"YG 官方巡演页","tags":["已官宣","排除"]},{"id":"concert-03","cat":"concert","topic":"Bigbang","date":"2026-12-07T12:05:00+08:00","title":"Bigbang：2026 河内（10 月）与香港（11 月）场均已结束","summary":"上一轮巡演的香港/越南场次已收官，接下来的机会点在 2027 年新巡演或加场。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"盯梢笔记","tags":["已结束"]},{"id":"concert-04","cat":"concert","topic":"Bigbang","date":"2026-12-08T11:05:00+08:00","title":"Bigbang：官宣触发条件（消息 + 2 小时电话）","summary":"确认 2027 香港/越南场次后第一时间发 App 消息；2 小时未回拨 +86 157****8375，无人接转 Mrs.Guoduo +86 173****6794。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"盯梢规则","tags":["规则"]},{"id":"concert-05","cat":"concert","topic":"谭咏麟","date":"2026-12-08T23:05:00+08:00","title":"谭咏麟《刻骨铭心—终极篇》：成都已开，厦门/武汉/南京已定档","summary":"成都 12/4–5（已结束）、厦门 12/19–20、武汉 12/31–2027/1/2、南京 2027/1/23–24；厦门在盯梢范围内。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"CME live / 凤凰网 / 大麦","tags":["已定档","厦门"]},{"id":"concert-06","cat":"concert","topic":"谭咏麟","date":"2026-12-08T23:05:00+08:00","title":"谭咏麟：后批城市点名广州、佛山、深圳、南宁等 15 城，尚无日期与开票","summary":"发布会公布的后续城市含北京、广州、苏州、杭州、佛山、南昌、郑州、无锡、南宁、宁波、贵阳、太原、西安、深圳、上海，全部未公布具体日期。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"2026-10-27 发布会报道","tags":["待定档","广东","广西"]},{"id":"concert-07","cat":"concert","topic":"李克勤","date":"2026-12-08T23:05:00+08:00","title":"李克勤：2027 内地/香港无官宣场次","summary":"最近为 2026-07 云顶 2 场、2027-03-06 大西洋城（不在盯梢范围）；「弦续」巡演暂无新增。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"维基 / Gigsty","tags":["待官宣"]},{"id":"concert-08","cat":"concert","topic":"李克勤","date":"2026-12-08T23:05:00+08:00","title":"左麟右李：无独立专场计划，广东/广西/香港跨年拼盘暂无两人","summary":"2026-09 红馆 10 场合体属即兴同台；广东省文旅厅 12-08 公示亦无两人条目。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"一手票网 / 香港商报 / 广东文旅厅","tags":["拼盘","已核实空"]},{"id":"deal-15","cat":"deal","topic":"羊毛","date":"2026-12-09","title":"JegoTrip 免费 1 日 eSIM：500MB、含中国大陆等 58 个地区","summary":"Resource Radar 实时榜（抓取时约 5 小时前）条目，标 Free、限量放号，需要蹲补货；有效期与激活规则以官方领取页为准。对 eSTK / 备用流量正好用得上。","url":"https://radar.zichuanlan.top/","source":"Resource Radar / NodeSeek","tier":"worth","tags":["eSIM","免费","羊毛"]},{"id":"deal-16","cat":"deal","topic":"羊毛","date":"2026-12-09","title":"FreeDns 免费域名（可挂 Cloudflare）+ STAR / PERM 永久券兑换码","summary":"Resource Radar 榜上 6 小时内两条：FreeDns 平台免费域名（可直接挂 CF）、STAR 与 PERM 永久券兑换码（榜上示例 STAR-7EED-002F，以实时码为准）。适合测试站/临时站，主力站别押别人家的免费域名。","url":"https://radar.zichuanlan.top/","source":"Resource Radar / NodeLoc","tier":"worth","tags":["域名","免费","Cloudflare"]},{"id":"deal-17","cat":"deal","topic":"羊毛","date":"2026-12-09","title":"IPYE 免费 IPv6 代理（测试期，LowEndSpirit 放码）","summary":"Resource Radar 上的 Free ISP IPv6 Proxy 测试招募，标 Testing / Feedback。测试性质、稳定性无保证，拿来当实验或临时出口可以，别当主力线路。","url":"https://radar.zichuanlan.top/","source":"Resource Radar / LowEndSpirit","tier":"optional","tags":["代理","IPv6","测试"]},{"id":"deal-18","cat":"deal","topic":"羊毛","date":"2026-12-09","title":"SCNET（超算互联网）每天签到领 Token","summary":"Resource Radar 抓到「SCNET 每天签到得 Token」条目（LINUX DO 福利羊毛 · AI credits）：零成本、可日日叠加，顺手签即可，不值得为它专门跑流程。","url":"https://radar.zichuanlan.top/","source":"Resource Radar / LINUX DO","tier":"optional","tags":["AI额度","签到","羊毛"]}],"prices":[{"id":"iphone-duo-256","name":"iPhone Duo 256GB","brand":"Apple","sub":"首款折叠屏 · 2026-10-23 开售","official":15999,"official_label":"官网发售价","current":14499,"current_label":"当前最低追踪价","current_channel":"拼多多百亿补贴","current_date":"2026-12-08","series":[{"name":"拼多多百亿补贴","type":"line","color":"#f0b429","points":[["2026-10-26",15799],["2026-11-06",15099],["2026-11-22",14699],["2026-11-23",14499],["2026-12-07",14699],["2026-12-08",14499]]},{"name":"得物成交价","type":"dot","color":"#a855f7","points":[["2026-12-08",14615]]},{"name":"闲鱼准新 7 日均价","type":"dot","color":"#38bdf8","points":[["2026-12-08",13899]]}],"notes":["官方四档：256G 15999 / 512G 17999 / 1T 21499 / 2T 26499，Apple 直营始终原价，补贴均为电商自掏。","10-26 拼多多降价 200 元，首次跌破发行价（-200）。","11-06 拼多多抢券后 15099（-900）；11-22 到 14699（-1300）。","11-23 百亿补贴 14499–14699，创下当时低点。","12-07 14699 → 12-08 14499，单日再跌 200，回到前期低点。","二手 256G 7 日成交均价 17699 → 13899，准新机与补贴新机只差 600。"],"sources":[{"label":"什么值得买 12-08","url":"https://post.smzdm.com/p/awwmr03m/"},{"label":"粉象比价战报 11-23","url":"https://compare.fenxianglife.com/news/ranks/"},{"label":"21 世纪经济报道 11-22","url":"https://weibo.com/2/detail/5368114529178177"}]},{"id":"ipad-mini-8-128","name":"iPad mini 8（A20 Pro）128GB","brand":"Apple","sub":"8.5 英寸 OLED · 官网 5499 起","official":5499,"official_label":"官网定价","current":4019,"current_label":"当前最低到手价","current_channel":"京东（教育优惠 + 国补 + PLUS 券）","current_date":"2026-12-07","series":[],"steps":[{"label":"京东国补后（标准版）","price":4499},{"label":"PLUS 800-80 券后","price":4419},{"label":"教育优惠版国补后","price":4099},{"label":"教育优惠 + PLUS 券后","price":4019}],"notes":["12-07 21:43 报道：国补后低至 4499，兑 80 元券后 4419。","教育优惠版国补后 4099，券后再到 4019，合计降 1480（-26.9%）。","旧机估值 >200 元走以旧换新可再补至多 300 元，教育优惠后折合 3719。"],"sources":[{"label":"IT之家 12-07","url":"https://www.ithome.com/1/038/290.htm"}]},{"id":"iphone-air-256","name":"iPhone Air 12+256","brand":"Apple","sub":"京东自营 · 双十二常规好价","official":5999,"official_label":"官网价","current":5169.01,"current_label":"当前最低追踪价","current_channel":"京东 Apple 自营","current_date":"2026-12-07","series":[{"name":"京东自营","type":"line","color":"#f0b429","points":[["2026-12-07",5169.01]]}],"notes":["12-07 04:31 粉象好价榜：云白色 5169.01，原 5999，降 13.8%。未到破发线，属常规大促好价。"],"sources":[{"label":"粉象好价榜","url":"https://www.guideofshopping.com/rank"}]},{"id":"mate-90-air-256","name":"华为 Mate 90 Air 12+256","brand":"华为","sub":"2026-12-04 10:08 开售","official":4999,"official_label":"官方售价","current":4499,"current_label":"国补后到手价","current_channel":"国补 500 元","current_date":"2026-12-04","series":[{"name":"国补后","type":"line","color":"#34d399","points":[["2026-12-04",4499]]}],"notes":["12+256 4999 → 国补 4499；12+512 5999 → 5499，两档都在 6000 元国补门槛内。"],"sources":[{"label":"粉象比价战报","url":"https://compare.fenxianglife.com/news/ranks/"}]},{"id":"macbook-pro-touch","name":"MacBook Pro 触控版（2026）","brand":"Apple","sub":"11-06 开售当日渠道破发","official":22999,"official_label":"官网起售价","current":null,"current_label":"具体破发价未披露","current_channel":"部分电商渠道","current_date":"2026-11-06","series":[],"notes":["11-06 开售当日，部分电商渠道已低于 22999 元的官方起售价。","报道只确认「破发」，未给出具体到手价，因此不画折线，等下一轮巡检补到明确价格再自动补点。"],"sources":[]}],"concerts":[{"id":"bigbang","emoji":"🎤","title":"Bigbang 2027 世界巡演","scope":"只等 2027 年【香港】或【越南】场次，其他地区一律不看","status":"待官宣","status_note":"2027 香港 / 越南：暂无新巡演或加场官宣","checked_at":"2026-12-08T11:05:00+08:00","next_at":"2026-12-09T11:00:00+08:00","source":{"label":"YG 官方巡演页","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html"},"facts":[{"label":"已结束","text":"2026-10 越南河内场、2026-11 香港场均已收官"},{"label":"已官宣但不考虑","text":"2027 吉隆坡、雅加达、马尼拉、高雄"},{"label":"监控方式","text":"每天 11:00 比对 YG 巡演页内容哈希，页面一变立即核实"},{"label":"通知规则","text":"官宣 → App 消息 + 2 小时未回拨 +86 157****8375；无人接转 Mrs.Guoduo +86 173****6794"}],"dates":[]},{"id":"alan","emoji":"🎤","title":"李克勤 & 谭咏麟","scope":"广西全省、广东全省、港澳 + 湖南/贵州/云南/福建/江西/海南；拼盘、群星、跨年、商演都算","status":"盯审批与定档","status_note":"后批城市已点名广州、佛山、深圳、南宁，仍无日期与开票","checked_at":"2026-12-08T23:05:00+08:00","next_at":"2026-12-09T08:00:00+08:00","source":{"label":"广东省文旅厅 营业性演出准予许可公示","url":"https://whly.gd.gov.cn/audit_newspjggg/"},"facts":[{"label":"谭咏麟 已定档","text":"厦门 12/19–20（范围内）、武汉 12/31–2027/1/2、南京 2027/1/23–24"},{"label":"谭咏麟 后批城市","text":"北京、广州、苏州、杭州、佛山、南昌、郑州、无锡、南宁、宁波、贵阳、太原、西安、深圳、上海（无日期）"},{"label":"李克勤","text":"2027 内地/香港无官宣；最近为 2026-07 云顶、2027-03-06 大西洋城（不在范围）"},{"label":"左麟右李","text":"无独立专场计划，2026-09 红馆合体属即兴同台"},{"label":"审批源","text":"广东省文旅厅公示 12-08 无两人条目；红馆 2027 年 3/9–14、4/7–12、5/31–6/7 有退订档期"}],"dates":[{"date":"2026-12-04","end":"2026-12-05","city":"成都","venue":"刻骨铭心—终极篇","status":"done"},{"date":"2026-12-19","end":"2026-12-20","city":"厦门","venue":"刻骨铭心—终极篇","status":"upcoming"},{"date":"2026-12-31","end":"2027-01-02","city":"武汉","venue":"刻骨铭心—终极篇","status":"upcoming"},{"date":"2027-01-23","end":"2027-01-24","city":"南京","venue":"刻骨铭心—终极篇","status":"upcoming"},{"date":"2027-03-09","end":"2027-03-14","city":"香港红馆","venue":"待租用档期（未官宣）","status":"open"}]}]}</script>
+<script id="fallback-data" type="application/json">{"meta":{"title":"MR.7 数据看板","subtitle":"全网热点 · 演唱会动态 · 数码价格走势","generated_at":"2026-12-09T06:05:00+08:00","timezone":"Asia/Shanghai","note":"所有条目来自本地定时任务的真实记录（notes.md / runs / state），不含虚构数据；价格为记录时的公开报道价，以下单页为准。","tier_legend":{"worth":"值得拥有","optional":"可以选择","skip":"不推荐"}},"calendar_promo":[{"from":"2026-12-05","to":"2026-12-13","label":"双十二"}],"tasks":[{"id":"hot","emoji":"🔥","name":"全网热点与爆款简报","status":"running","status_text":"准点运行","schedule":"每天 15:00 / 22:00","last_run":"2026-12-08T22:05:00+08:00","next_run":"2026-12-09T15:00:00+08:00","last_result":"已推送 22:05 期 10 条","count":23,"count_unit":"条已推","health":"正常","note":"7 天自动去重，不发纯代码/模型权重链接"},{"id":"deal","emoji":"🏷️","name":"数码神价与羊毛盯梢","status":"running","status_text":"双十二加密中","schedule":"10:00 / 13:00 / 17:00 / 20:00 / 22:30","last_run":"2026-12-08T22:35:00+08:00","next_run":"2026-12-09T10:00:00+08:00","last_result":"静默：无够格漏洞单，见过 iPhone 17 256G 券后 4991 未达线","count":14,"count_unit":"条记录","health":"正常","note":"12/13 后自动降回每 6 小时一次"},{"id":"vuln","emoji":"🔎","name":"数码漏洞单一刻钟盯梢","status":"running","status_text":"零唤醒巡检","schedule":"每 15 分钟扫一次，命中才唤醒","last_run":"2026-12-09T02:39:00+08:00","next_run":"2026-12-09T02:54:00+08:00","last_result":"0 命中；已见 3 条历史 ID 自动去重","count":0,"count_unit":"条新漏洞单","health":"正常（10:54 误报已修复）","note":"接 86 实时线报与破发/错价关键词"},{"id":"bigbang","emoji":"🎤","name":"Bigbang 2027 巡演盯梢","status":"watching","status_text":"待官宣","schedule":"每天 11:00","last_run":"2026-12-08T11:05:00+08:00","next_run":"2026-12-09T11:00:00+08:00","last_result":"YG 巡演页无变化：2027 香港/越南仍无官宣","count":4,"count_unit":"条动态","health":"正常","note":"官宣即消息 + 2 小时未回电话"},{"id":"alan","emoji":"🎤","name":"李克勤谭咏麟演唱会盯梢","status":"watching","status_text":"盯审批与定档","schedule":"每天 6 次：08 / 11 / 14 / 17 / 20 / 23","last_run":"2026-12-08T23:05:00+08:00","next_run":"2026-12-09T08:00:00+08:00","last_result":"新闻源 4/4 正常、省文旅审批源正常；1 次 429 限流未影响结果","count":4,"count_unit":"条动态","health":"正常（429 限流告警）","note":"覆盖广西、广东、港澳 + 湘黔滇闽赣琼"}],"items":[{"id":"hot-01","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"蚂蚁 Ling-3.2-flash 开源权重（560B/25B、MIT、1M 上下文）","summary":"560B 总参数只激活 25B，原生吃文本/图/视频，标称 1M 上下文，MIT 协议可商用。FP8 权重约 574GB，家用跑不动，适合走托管或 API。","url":"https://huggingface.co/inclusionAI/Ling-3.2-flash","source":"Hugging Face","tags":["开源模型","AI"]},{"id":"hot-02","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"Chrome DevTools MCP 登 GitHub 日榜第一","summary":"给 coding agent 配一个真浏览器：能开页面、抓网络请求、读控制台，做前端或爬虫 agent 最直接的效率差，当日 +400★。","url":"https://github.com/ChromeDevTools/chrome-devtools-mcp","source":"GitHub","tags":["开发工具","AI"]},{"id":"hot-03","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"magnitude：模型拆到 GPU/RAM/SSD，普通 Mac/PC 跑大模型","summary":"把模型切块铺到显存、内存和硬盘上跑，Apple Silicon / NVIDIA / AMD / CPU 都能吃，主打老 Mac、普通 PC 也能跑，当日 +1416★。","url":"https://github.com/magnitudedev/magnitude","source":"GitHub","tags":["开源项目","本地部署"]},{"id":"hot-04","cat":"hot","topic":"AI工具","date":"2026-12-08T15:00:00+08:00","title":"freeapi.so（Monid Free Social API）200 次/天免费读 Reddit/TikTok/YouTube","summary":"一个 Key 免费读三站，200 次/天、50 次/小时，能按播放量搜视频、拉字幕、看评论；需注册 Monid 账号（GitHub / Google / 邮箱，免绑卡）。","url":"https://freeapi.so","source":"freeapi.so","tags":["免费额度","API"]},{"id":"hot-05","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"The Everhalls：GLUMLOT 伪 1970s AI 短片，X 一周 1390 万播放","summary":"2 分钟「伪老电影」，YouTube 30 小时 24 万播放。钩子在「这是哪部老片」的伪档案美学 + 系列化命名 + 留白结局，比单条炫技更吸粉。","url":"https://www.youtube.com/@glumlot/videos","source":"YouTube / X","tags":["AI视频","选题"]},{"id":"hot-06","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"抖音「用 Claude 拍月光下的中国」成品 5.8 万赞 + 幕后 2.4 万赞","summary":"同题材双发（成品 + BTS 幕后）几乎零成本翻倍流量，是目前最省力的复刻套路。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-07/","source":"抖音 / 网红雷达","tags":["AI视频","双发"]},{"id":"hot-07","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"狮子商业帝国系列：6540 粉账号单条 115 万播放","summary":"10 天连发 11 条，固定主角 + 每集买公司/囤黄金/搞钱升级线，极适合起号。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-07/","source":"YouTube / 抖音","tags":["系列化","起号"]},{"id":"hot-08","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"TikTok CapCut 模板潮：Werewolf Selfie（7 天 61 位创作者）","summary":"同期还有 Build Your Own Boyfriend、圣诞档 Pet Spotify Wrapped，一张图套模板就能出片。","url":"https://remakethetrend.com/trends/werewolf-selfie-ai-trend/","source":"RemakeTheTrend","tags":["模板","蹭热点"]},{"id":"hot-09","cat":"hot","topic":"爆款选题","date":"2026-12-08T15:00:00+08:00","title":"V2EX 热帖「混子同事都能写出像模像样的代码」122 楼","summary":"AI 编程把「能跑」和「能维护」的差距摆上台面，做职场/开发者吐槽向内容可直接借题。","url":"https://www.v2ex.com/t/1263011","source":"V2EX","tags":["AI编程","职场"]},{"id":"hot-10","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"多家车企智驾开始收费（华为 ADS Max 买断 3.6 万 / 月卡 499）","summary":"特斯拉中国 6.4 万买断、蔚来 380/月、小鹏预计 2027 Q2 起对新购车订阅，「车买断、智驾月付」正成行业默认。","url":"https://www.jiemian.com/article/15419392.html","source":"界面新闻","tags":["汽车","收费"]},{"id":"hot-11","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"卢伟冰：内存涨 400%，小米 18 定价做不到 4999，12/10 发布","summary":"12/10 19:00 发布即开售。年底到明年上半年手机、内存、SSD 仍偏贵，刚需别死等降价。","url":"https://www.ithome.com/1/038/634.htm","source":"IT之家","tags":["手机","涨价"]},{"id":"hot-12","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"OpenAI / 微软 / 英伟达 / Notion 发起上下文互通倡议","summary":"推跨工具迁移知识库、技能和 agent 产物；聊天记录与记忆明确不共享。","url":"https://interoperable-context.org","source":"interoperable-context.org","tags":["AI","标准"]},{"id":"hot-13","cat":"hot","topic":"科技热点","date":"2026-12-08T15:00:00+08:00","title":"加州 AB 1（ASSURE Act）：州政府可叫停前沿模型训练/发布","summary":"并要求 1 小时事件上报，加州系模型合规监管会更严。","url":"https://topfive.ai/2026/12/08/","source":"TopFive","tags":["监管","AI"]},{"id":"hot-14","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"阿里 HappyWan（千问创作首发）：最长 45 秒、70 个参考素材","summary":"按时间戳精准只改某一段；千问创作 PC/App 即将开启首次生成免会员。","url":"https://www.happywan.cn/","source":"happywan.cn","tags":["AI视频","免费"]},{"id":"hot-15","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"ElevenLabs Recast：视频 + 人物照一键换角","summary":"镜头、光线和原声全保留，适合换角口播或批量二创。","url":"https://aipick.news/daily/2026-12-08","source":"AIPick 日报","tags":["AI视频","换脸"]},{"id":"hot-16","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"Meta 个人智能体 Muse 登陆欧盟：免费跨端","summary":"iOS/Android/网页和 WhatsApp 同步，代发邮件或下单前强制征询并留操作记录。","url":"https://hifox.com/blog/ai-news-2026-12-08/","source":"HiFox","tags":["AI助手","欧盟"]},{"id":"hot-17","cat":"hot","topic":"AI工具","date":"2026-12-08T22:05:00+08:00","title":"Slipout：macOS 离席锁屏挂 Claude Code / Codex / Gemini 进度","summary":"V2EX 网友自制，锁屏不黑屏也能看任务进度，帖内正送 20 个激活码。","url":"https://www.v2ex.com/t/1262965","source":"V2EX","tags":["macOS","小工具"]},{"id":"hot-18","cat":"hot","topic":"爆款选题","date":"2026-12-08T22:05:00+08:00","title":"Giant Food Slides 巨型食物滑梯：10 天 4 号 296 万播放","summary":"单条披萨滑梯 164 万；零台词、纯靠巨物反差和视觉爽感，换食物和角色就能批量复制。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-08/","source":"YouTube / 网红雷达","tags":["AI视频","批量"]},{"id":"hot-19","cat":"hot","topic":"爆款选题","date":"2026-12-08T22:05:00+08:00","title":"禁酒令葡萄砖食物发明冷知识：B站 4792 粉小号单条 59.5 万播放","summary":"套路固定——禁令/困境开局 → 意外发明 → 怎么钻空子，AI 出图就能批量做 60 秒故事。","url":"https://lab.ytdeepsea.com/en/radar/2026-12-08/","source":"B站 / 网红雷达","tags":["冷知识","AI出图"]},{"id":"hot-20","cat":"hot","topic":"爆款选题","date":"2026-12-08T22:05:00+08:00","title":"V2EX 热帖：Apple 上架 App 年费 688 吐槽（105 楼）","summary":"独立开发者都在算上架回本账，做效率工具/独立开发痛点向内容可直接借话题切入。","url":"https://www.v2ex.com/t/1262946","source":"V2EX","tags":["独立开发","苹果"]},{"id":"hot-21","cat":"hot","topic":"科技热点","date":"2026-12-08T22:05:00+08:00","title":"Google Gemini 编程模型 API 价格翻倍，Reddit 热议 2.2 万赞","summary":"AI 编程工具上游算力成本继续抬高。","url":"https://submouse.com/trending/google-tv/","source":"Reddit / Submouse","tags":["AI编程","涨价"]},{"id":"hot-22","cat":"hot","topic":"科技热点","date":"2026-12-08T22:05:00+08:00","title":"英国将于 5 月 26 日起禁止 16 岁以下使用社交媒体","summary":"做英国流量池或青少年受众的账号要提前留意受众与审核规则变化。","url":"https://submouse.com/trending/may-ban/","source":"Submouse","tags":["政策","海外"]},{"id":"hot-23","cat":"hot","topic":"科技热点","date":"2026-12-08T22:05:00+08:00","title":"ChatGPT 广告系统上线不到 200 天，年化收入达 10 亿美元","summary":"超 10 万家广告主入场，AI 对话搜索的商业投流正在快速成型。","url":"https://airadar.day/zh/daily/2026-12-08","source":"AI Radar","tags":["广告","AI"]},{"id":"deal-01","cat":"deal","topic":"破发","date":"2026-12-08T09:40:00+08:00","title":"iPhone Duo 256GB 拼多多百亿补贴 14499 元","summary":"较官方 15999 低 1500（-9.4%），比前一天的 14699 再跌 200。得物白色 256GB 成交 14615，闲鱼准新 7 日均价已回落到 13899。","url":"https://post.smzdm.com/p/awwmr03m/","source":"什么值得买","price":{"now":14499,"list":15999,"channel":"拼多多百亿补贴","unit":"256GB"},"tags":["手机","折叠屏","破发"],"tier":"worth"},{"id":"deal-02","cat":"deal","topic":"破发","date":"2026-12-07","title":"iPhone Duo 256GB 拼多多补贴 14699 元","summary":"12-08 之前的补贴价，24 小时后又跌 200 到 14499，属单日调价窗口。","url":"https://post.smzdm.com/p/awwmr03m/","source":"什么值得买","price":{"now":14699,"list":15999,"channel":"拼多多百亿补贴","unit":"256GB"},"tags":["手机","破发"],"tier":"skip"},{"id":"deal-03","cat":"deal","topic":"行情","date":"2026-12-08T09:40:00+08:00","title":"iPhone Duo 二手：准新与全新只差 600 元","summary":"闲鱼全新未拆/准新 256GB 7 日成交均价从 17699 回落至 13899，68% 用户看跌；二手价格优势已被补贴新机抵消。","url":"https://post.smzdm.com/p/awwmr03m/","source":"什么值得买 / 闲鱼","price":{"now":13899,"list":15999,"channel":"闲鱼准新 7 日均价","unit":"256GB"},"tags":["二手","手机"],"tier":"skip"},{"id":"deal-04","cat":"deal","topic":"神价","date":"2026-12-07T21:43:00+08:00","title":"iPad mini 8（A20 Pro）128G 国补 + PLUS 券后 4019 元","summary":"定价 5499 起：京东国补后 4499，兑 800-80 元 PLUS 券后 4419；教育优惠版国补后 4099、券后再到 4019，合计降 1480（-26.9%）。","url":"https://www.ithome.com/1/038/290.htm","source":"IT之家","price":{"now":4019,"list":5499,"channel":"京东（教育优惠 + 国补 + PLUS 券）","unit":"128GB"},"tags":["平板","国补","神价"],"tier":"worth"},{"id":"deal-05","cat":"deal","topic":"神价","date":"2026-12-07T04:31:00+08:00","title":"iPhone Air 12GB+256GB 京东 5169.01 元（原 5999）","summary":"Apple 产品京东自营旗舰店，云白色，降 829.99（-13.8%），属双十二常规好价、未到破发线。","url":"https://www.guideofshopping.com/rank","source":"粉象好价榜","price":{"now":5169.01,"list":5999,"channel":"京东自营","unit":"12+256"},"tags":["手机","好价"],"tier":"optional"},{"id":"deal-06","cat":"deal","topic":"神价","date":"2026-12-04","title":"华为 Mate 90 Air 4999 元起，国补后 4499 元","summary":"12-04 10:08 开售，12+256 4999、12+512 5999，两档都在 6000 元国补门槛内，各补 500 元。","url":"https://compare.fenxianglife.com/news/ranks/","source":"粉象比价","price":{"now":4499,"list":4999,"channel":"国补后","unit":"12+256"},"tags":["手机","国补"],"tier":"optional"},{"id":"deal-07","cat":"deal","topic":"神价","date":"2026-12-06T15:39:00+08:00","title":"苹果 MacBook Neo 13 英寸 8+512 拼多多券后 4369 元","summary":"活动价 4599，叠满 200-30 平台券与 200 元开箱核验补贴后实付 4369。","url":"https://www.smzdm.com/p/187394403/","source":"什么值得买","price":{"now":4369,"list":4599,"channel":"拼多多券后","unit":"8+512"},"tags":["笔记本","券"],"tier":"optional"},{"id":"deal-08","cat":"deal","topic":"静默","date":"2026-12-08T22:35:00+08:00","title":"iPhone 17 256G 京东联通自营 叠国补 + PLUS 券后 4991 元（未推送）","summary":"22:35 巡检发现，属常规好价而非漏洞单/破发，按宁缺毋滥规则未发消息。","url":"https://www.jjxianbao.com/","source":"86 实时线报","price":{"now":4991,"list":null,"channel":"京东联通自营","unit":"256G"},"tags":["手机","未达线"],"tier":"skip"},{"id":"deal-09","cat":"deal","topic":"神价","date":"2026-12-08T12:36:00+08:00","title":"联想小新 Pro 13 英寸平板 8+256 天猫 1571.65 元（原 2599）","summary":"省 1027.35 元，天猫精选当日报价。","url":"https://www.smzdm.com/p/187484054/","source":"什么值得买","price":{"now":1571.65,"list":2599,"channel":"天猫精选","unit":"8+256"},"tags":["平板","好价"],"tier":"worth"},{"id":"deal-10","cat":"deal","topic":"行情","date":"2026-12-07T16:02:00+08:00","title":"光威龙武 DDR5 16G×2 高频马甲条 1700 元","summary":"内存涨价周期的直接体现：DDR5 16Gb 现货 30 天涨 7.46%、同比涨 484%，装机内存价格仍在高位。","url":"https://www.guideofshopping.com/rank","source":"粉象好价榜","price":{"now":1700,"list":null,"channel":"天猫旗舰店","unit":"16G×2"},"tags":["内存","涨价"],"tier":"skip"},{"id":"deal-11","cat":"deal","topic":"行情","date":"2026-12-07","title":"三星 870 EVO 2TB 京东 4599 元（PLUS 4576）vs 致态 TiPlus7100 2TB 899 元","summary":"同为 2TB，老 SATA 盘标价 4576、主流 PCIe4 只要 899–999，差价 3500+。属反常存量价，不是好价，仅作行情观察。","url":"https://post.smzdm.com/p/ak8odrer/","source":"什么值得买","price":{"now":4576,"list":null,"channel":"京东 PLUS","unit":"2TB"},"tags":["固态","反常价"],"tier":"skip"},{"id":"deal-12","cat":"deal","topic":"行情","date":"2026-12-01","title":"小米 18 Fold 全系涨价 1000 元，12+256 由 10999 涨到 11999","summary":"因超过 6000 元门槛，无缘 2026 年手机购新补贴；折叠屏溢价在存储涨价周期里更难守。","url":"https://compare.fenxianglife.com/news/ranks/","source":"粉象比价","price":{"now":11999,"list":10999,"channel":"官方调价","unit":"12+256"},"tags":["手机","涨价"],"tier":"skip"},{"id":"deal-13","cat":"deal","topic":"神价","date":"2026-12-07T20:32:00+08:00","title":"什么值得买绝对值：华为 Mate 80 Pro Max 风驰版 16+512","summary":"入选当日绝对值榜单，页面未标到手价，需点进商品页核对券后价。","url":"https://www.smzdm.com/p/187219647/","source":"什么值得买","price":{"now":null,"list":null,"channel":"绝对值","unit":"16+512"},"tags":["手机","待核价"],"tier":"optional"},{"id":"deal-14","cat":"deal","topic":"神价","date":"2026-12-07T09:45:00+08:00","title":"20:00 京东 PLUS 80 元神券：iPhone 18 Pro Max 立减 1400 元","summary":"双十二预热券，配合平台立减后 iPhone 18 Pro Max 直降 1400，属大额券而非错价。","url":"https://www.ithome.com/1/038/195.htm","source":"IT之家","price":{"now":null,"list":null,"channel":"京东 PLUS 券","unit":"iPhone 18 Pro Max"},"tags":["手机","券"],"tier":"worth"},{"id":"concert-01","cat":"concert","topic":"Bigbang","date":"2026-12-08T11:05:00+08:00","title":"Bigbang：2027 香港/越南仍无官宣","summary":"每天 11:00 比对 YG 官方巡演页，12-08 无变化；2027 年只认香港与越南两站，其他地区一律不打扰。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"YG 官方巡演页","tags":["待官宣","香港","越南"]},{"id":"concert-02","cat":"concert","topic":"Bigbang","date":"2026-12-08T11:05:00+08:00","title":"Bigbang：2027 已官宣的吉隆坡/雅加达/马尼拉/高雄不在考虑范围","summary":"这些场次已明确不去，只作为巡演推进节奏的参考信号。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"YG 官方巡演页","tags":["已官宣","排除"]},{"id":"concert-03","cat":"concert","topic":"Bigbang","date":"2026-12-07T12:05:00+08:00","title":"Bigbang：2026 河内（10 月）与香港（11 月）场均已结束","summary":"上一轮巡演的香港/越南场次已收官，接下来的机会点在 2027 年新巡演或加场。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"盯梢笔记","tags":["已结束"]},{"id":"concert-04","cat":"concert","topic":"Bigbang","date":"2026-12-08T11:05:00+08:00","title":"Bigbang：官宣触发条件（消息 + 2 小时电话）","summary":"确认 2027 香港/越南场次后第一时间发 App 消息；2 小时未回拨 +86 157****8375，无人接转 Mrs.Guoduo +86 173****6794。","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html","source":"盯梢规则","tags":["规则"]},{"id":"concert-05","cat":"concert","topic":"谭咏麟","date":"2026-12-08T23:05:00+08:00","title":"谭咏麟《刻骨铭心—终极篇》：成都已开，厦门/武汉/南京已定档","summary":"成都 12/4–5（已结束）、厦门 12/19–20、武汉 12/31–2027/1/2、南京 2027/1/23–24；厦门在盯梢范围内。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"CME live / 凤凰网 / 大麦","tags":["已定档","厦门"]},{"id":"concert-06","cat":"concert","topic":"谭咏麟","date":"2026-12-08T23:05:00+08:00","title":"谭咏麟：后批城市点名广州、佛山、深圳、南宁等 15 城，尚无日期与开票","summary":"发布会公布的后续城市含北京、广州、苏州、杭州、佛山、南昌、郑州、无锡、南宁、宁波、贵阳、太原、西安、深圳、上海，全部未公布具体日期。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"2026-10-27 发布会报道","tags":["待定档","广东","广西"]},{"id":"concert-07","cat":"concert","topic":"李克勤","date":"2026-12-08T23:05:00+08:00","title":"李克勤：2027 内地/香港无官宣场次","summary":"最近为 2026-07 云顶 2 场、2027-03-06 大西洋城（不在盯梢范围）；「弦续」巡演暂无新增。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"维基 / Gigsty","tags":["待官宣"]},{"id":"concert-08","cat":"concert","topic":"李克勤","date":"2026-12-08T23:05:00+08:00","title":"左麟右李：无独立专场计划，广东/广西/香港跨年拼盘暂无两人","summary":"2026-09 红馆 10 场合体属即兴同台；广东省文旅厅 12-08 公示亦无两人条目。","url":"https://whly.gd.gov.cn/audit_newspjggg/","source":"一手票网 / 香港商报 / 广东文旅厅","tags":["拼盘","已核实空"]},{"id":"deal-15","cat":"deal","topic":"羊毛","date":"2026-12-09","title":"JegoTrip 免费 1 日 eSIM：500MB、含中国大陆等 58 个地区","summary":"Resource Radar 实时榜（抓取时约 5 小时前）条目，标 Free、限量放号，需要蹲补货；有效期与激活规则以官方领取页为准。对 eSTK / 备用流量正好用得上。","url":"https://radar.zichuanlan.top/","source":"Resource Radar / NodeSeek","tier":"worth","tags":["eSIM","免费","羊毛"]},{"id":"deal-16","cat":"deal","topic":"羊毛","date":"2026-12-09","title":"FreeDns 免费域名（可挂 Cloudflare）+ STAR / PERM 永久券兑换码","summary":"Resource Radar 榜上 6 小时内两条：FreeDns 平台免费域名（可直接挂 CF）、STAR 与 PERM 永久券兑换码（榜上示例 STAR-7EED-002F，以实时码为准）。适合测试站/临时站，主力站别押别人家的免费域名。","url":"https://radar.zichuanlan.top/","source":"Resource Radar / NodeLoc","tier":"worth","tags":["域名","免费","Cloudflare"]},{"id":"deal-17","cat":"deal","topic":"羊毛","date":"2026-12-09","title":"IPYE 免费 IPv6 代理（测试期，LowEndSpirit 放码）","summary":"Resource Radar 上的 Free ISP IPv6 Proxy 测试招募，标 Testing / Feedback。测试性质、稳定性无保证，拿来当实验或临时出口可以，别当主力线路。","url":"https://radar.zichuanlan.top/","source":"Resource Radar / LowEndSpirit","tier":"optional","tags":["代理","IPv6","测试"]},{"id":"deal-18","cat":"deal","topic":"羊毛","date":"2026-12-09","title":"SCNET（超算互联网）每天签到领 Token","summary":"Resource Radar 抓到「SCNET 每天签到得 Token」条目（LINUX DO 福利羊毛 · AI credits）：零成本、可日日叠加，顺手签即可，不值得为它专门跑流程。","url":"https://radar.zichuanlan.top/","source":"Resource Radar / LINUX DO","tier":"optional","tags":["AI额度","签到","羊毛"]}],"prices":[{"id":"iphone-duo-256","name":"iPhone Duo 256GB","brand":"Apple","sub":"首款折叠屏 · 2026-10-23 开售","official":15999,"official_label":"官网发售价","current":14499,"current_label":"当前最低追踪价","current_channel":"拼多多百亿补贴","current_date":"2026-12-08","series":[{"name":"拼多多百亿补贴","type":"line","color":"#f0b429","points":[["2026-10-26",15799],["2026-11-06",15099],["2026-11-22",14699],["2026-11-23",14499],["2026-12-07",14699],["2026-12-08",14499]]},{"name":"得物成交价","type":"dot","color":"#a855f7","points":[["2026-12-08",14615]]},{"name":"闲鱼准新 7 日均价","type":"dot","color":"#38bdf8","points":[["2026-12-08",13899]]}],"notes":["官方四档：256G 15999 / 512G 17999 / 1T 21499 / 2T 26499，Apple 直营始终原价，补贴均为电商自掏。","10-26 拼多多降价 200 元，首次跌破发行价（-200）。","11-06 拼多多抢券后 15099（-900）；11-22 到 14699（-1300）。","11-23 百亿补贴 14499–14699，创下当时低点。","12-07 14699 → 12-08 14499，单日再跌 200，回到前期低点。","二手 256G 7 日成交均价 17699 → 13899，准新机与补贴新机只差 600。"],"sources":[{"label":"什么值得买 12-08","url":"https://post.smzdm.com/p/awwmr03m/"},{"label":"粉象比价战报 11-23","url":"https://compare.fenxianglife.com/news/ranks/"},{"label":"21 世纪经济报道 11-22","url":"https://weibo.com/2/detail/5368114529178177"}]},{"id":"ipad-mini-8-128","name":"iPad mini 8（A20 Pro）128GB","brand":"Apple","sub":"8.5 英寸 OLED · 官网 5499 起","official":5499,"official_label":"官网定价","current":4019,"current_label":"当前最低到手价","current_channel":"京东（教育优惠 + 国补 + PLUS 券）","current_date":"2026-12-07","series":[],"steps":[{"label":"京东国补后（标准版）","price":4499},{"label":"PLUS 800-80 券后","price":4419},{"label":"教育优惠版国补后","price":4099},{"label":"教育优惠 + PLUS 券后","price":4019}],"notes":["12-07 21:43 报道：国补后低至 4499，兑 80 元券后 4419。","教育优惠版国补后 4099，券后再到 4019，合计降 1480（-26.9%）。","旧机估值 >200 元走以旧换新可再补至多 300 元，教育优惠后折合 3719。"],"sources":[{"label":"IT之家 12-07","url":"https://www.ithome.com/1/038/290.htm"}]},{"id":"iphone-air-256","name":"iPhone Air 12+256","brand":"Apple","sub":"京东自营 · 双十二常规好价","official":5999,"official_label":"官网价","current":5169.01,"current_label":"当前最低追踪价","current_channel":"京东 Apple 自营","current_date":"2026-12-07","series":[{"name":"京东自营","type":"line","color":"#f0b429","points":[["2026-12-07",5169.01]]}],"notes":["12-07 04:31 粉象好价榜：云白色 5169.01，原 5999，降 13.8%。未到破发线，属常规大促好价。"],"sources":[{"label":"粉象好价榜","url":"https://www.guideofshopping.com/rank"}]},{"id":"mate-90-air-256","name":"华为 Mate 90 Air 12+256","brand":"华为","sub":"2026-12-04 10:08 开售","official":4999,"official_label":"官方售价","current":4499,"current_label":"国补后到手价","current_channel":"国补 500 元","current_date":"2026-12-04","series":[{"name":"国补后","type":"line","color":"#34d399","points":[["2026-12-04",4499]]}],"notes":["12+256 4999 → 国补 4499；12+512 5999 → 5499，两档都在 6000 元国补门槛内。"],"sources":[{"label":"粉象比价战报","url":"https://compare.fenxianglife.com/news/ranks/"}]},{"id":"macbook-pro-touch","name":"MacBook Pro 触控版（2026）","brand":"Apple","sub":"11-06 开售当日渠道破发","official":22999,"official_label":"官网起售价","current":null,"current_label":"具体破发价未披露","current_channel":"部分电商渠道","current_date":"2026-11-06","series":[],"notes":["11-06 开售当日，部分电商渠道已低于 22999 元的官方起售价。","报道只确认「破发」，未给出具体到手价，因此不画折线，等下一轮巡检补到明确价格再自动补点。"],"sources":[]}],"concerts":[{"id":"bigbang","emoji":"🎤","title":"Bigbang 2027 世界巡演","scope":"只等 2027 年【香港】或【越南】场次，其他地区一律不看","status":"待官宣","status_note":"2027 香港 / 越南：暂无新巡演或加场官宣","checked_at":"2026-12-08T11:05:00+08:00","next_at":"2026-12-09T11:00:00+08:00","source":{"label":"YG 官方巡演页","url":"https://artist.ygfamily.com/ARTISTS/BIGBANG/concert/worldtour/index.html"},"facts":[{"label":"已结束","text":"2026-10 越南河内场、2026-11 香港场均已收官"},{"label":"已官宣但不考虑","text":"2027 吉隆坡、雅加达、马尼拉、高雄"},{"label":"监控方式","text":"每天 11:00 比对 YG 巡演页内容哈希，页面一变立即核实"},{"label":"通知规则","text":"官宣 → App 消息 + 2 小时未回拨 +86 157****8375；无人接转 Mrs.Guoduo +86 173****6794"}],"dates":[]},{"id":"alan","emoji":"🎤","title":"李克勤 & 谭咏麟","scope":"广西全省、广东全省、港澳 + 湖南/贵州/云南/福建/江西/海南；拼盘、群星、跨年、商演都算","status":"盯审批与定档","status_note":"后批城市已点名广州、佛山、深圳、南宁，仍无日期与开票","checked_at":"2026-12-08T23:05:00+08:00","next_at":"2026-12-09T08:00:00+08:00","source":{"label":"广东省文旅厅 营业性演出准予许可公示","url":"https://whly.gd.gov.cn/audit_newspjggg/"},"facts":[{"label":"谭咏麟 已定档","text":"厦门 12/19–20（范围内）、武汉 12/31–2027/1/2、南京 2027/1/23–24"},{"label":"谭咏麟 后批城市","text":"北京、广州、苏州、杭州、佛山、南昌、郑州、无锡、南宁、宁波、贵阳、太原、西安、深圳、上海（无日期）"},{"label":"李克勤","text":"2027 内地/香港无官宣；最近为 2026-07 云顶、2027-03-06 大西洋城（不在范围）"},{"label":"左麟右李","text":"无独立专场计划，2026-09 红馆合体属即兴同台"},{"label":"审批源","text":"广东省文旅厅公示 12-08 无两人条目；红馆 2027 年 3/9–14、4/7–12、5/31–6/7 有退订档期"}],"dates":[{"date":"2026-12-04","end":"2026-12-05","city":"成都","venue":"刻骨铭心—终极篇","status":"done"},{"date":"2026-12-19","end":"2026-12-20","city":"厦门","venue":"刻骨铭心—终极篇","status":"upcoming"},{"date":"2026-12-31","end":"2027-01-02","city":"武汉","venue":"刻骨铭心—终极篇","status":"upcoming"},{"date":"2027-01-23","end":"2027-01-24","city":"南京","venue":"刻骨铭心—终极篇","status":"upcoming"},{"date":"2027-03-09","end":"2027-03-14","city":"香港红馆","venue":"待租用档期（未官宣）","status":"open"}]}]}</script>
 <script>
 (function () {
   "use strict";
@@ -618,10 +797,13 @@
   }
 
   function actionCount(k) {
-    return Object.keys(NOTES).filter(function (id) { return NOTES[id] && NOTES[id].actionChoice === k; }).length;
+    return Object.keys(NOTES).filter(function (id) { return id.indexOf("cal:") !== 0 && NOTES[id] && NOTES[id].actionChoice === k; }).length;
   }
 
-  function notesCount() { return Object.keys(NOTES).length; }
+  /* 普通资讯流只算资讯条目，日历（cal:）单独统计，互不污染 */
+  function notesCount() {
+    return Object.keys(NOTES).filter(function (id) { return id.indexOf("cal:") !== 0; }).length;
+  }
   function noteHeaders() { return { "Content-Type": "application/json", "X-Notes-Key": NOTES_KEY }; }
 
   /* 所有写请求排队执行：KV 是读-改-写，并发写会互相覆盖 */
@@ -720,10 +902,12 @@
   }
 
   function refreshNotesUI() {
+    updateCalBadge();
     if (document.querySelector(".nz-edit:not([hidden])")) return;
     renderChips();
     if (state.tab === "feed") renderFeed();
     if (state.tab === "concert") renderConcert();
+    if (state.tab === "calendar") renderCalendar();
     updateGlobalBtn();
   }
 
@@ -781,6 +965,7 @@
     renderTaskTable();
     renderProductList();
     renderPrice();
+    renderCalendar();
 
     wire();
     loadNotes();
@@ -1183,6 +1368,376 @@
     }).join("");
   }
 
+  /* ---------------- 📅 日历清单（cal: 前缀复用 /notes，零后端改动） ---------------- */
+  var CAL_TAGS = ["个人", "工作", "盯梢", "生活"];
+  var CAL = { y: 0, m: 0, sel: "", editing: null, formDate: "" };
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function mkKey(y, m, d) { return y + "-" + pad2(m) + "-" + pad2(d); }
+  function shToday() {
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  }
+  function nowHM() {
+    return new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+  }
+  function keyParts(k) {
+    var p = String(k || "").split("-");
+    return { y: Number(p[0]) || 1970, m: Number(p[1]) || 1, d: Number(p[2]) || 1 };
+  }
+  function isDayKey(k) { return /^\d{4}-\d{2}-\d{2}$/.test(String(k || "")); }
+
+  /* 一条 cal: 备注 => {title,date,time,tag,note,status,actionChoice}；text 不是 JSON 也不丢，原文当标题 */
+  function calParse(id) {
+    var n = NOTES[id] || {};
+    var raw = String(n.text == null ? "" : n.text);
+    var o = null;
+    try { o = JSON.parse(raw); } catch (e) { o = null; }
+    var ok = !!o && typeof o === "object" && !Array.isArray(o);
+    return {
+      id: id,
+      ok: ok,
+      title: (ok && String(o.title || "").trim()) || (raw ? raw.slice(0, 80) : "（未命名任务）"),
+      date: ok && isDayKey(o.date) ? String(o.date) : "",
+      time: ok ? String(o.time || "").slice(0, 5) : "",
+      tag: ok ? String(o.tag || "") : "",
+      note: ok ? String(o.note || "") : "",
+      status: n.status === "done" ? "done" : "todo",
+      actionChoice: String(n.actionChoice || ""),
+      updatedAt: n.updatedAt || ""
+    };
+  }
+
+  function calItems() {
+    var out = [];
+    Object.keys(NOTES).forEach(function (id) { if (id.indexOf("cal:") === 0) out.push(calParse(id)); });
+    return out;
+  }
+  function calPending() { return calItems().filter(function (t) { return t.status !== "done"; }); }
+  function cmpTask(a, b) {
+    if (a.status !== b.status) return a.status === "done" ? 1 : -1;
+    var ta = a.time || "99:99", tb = b.time || "99:99";
+    return ta < tb ? -1 : (ta > tb ? 1 : (a.title < b.title ? -1 : 1));
+  }
+  function updateCalBadge() {
+    var el = document.getElementById("cCal");
+    if (!el) return;
+    el.textContent = NOTES_STATE === "loading" ? "–" : String(calPending().length);
+  }
+
+  /* data.json 里的固定档期 / 大促窗口（只读淡色标签） */
+  function fixedMap() {
+    var map = {};
+    function add(from, to, label) {
+      if (!isDayKey(from)) return;
+      var a = keyParts(from), b = keyParts(to || from);
+      var s = new Date(a.y, a.m - 1, a.d), e = new Date(b.y, b.m - 1, b.d);
+      if (isNaN(s.getTime()) || isNaN(e.getTime()) || e < s) return;
+      for (var i = 0; i < 400; i++) {
+        var d = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i);
+        if (d > e) break;
+        var k = mkKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+        if (!map[k]) map[k] = [];
+        if (map[k].indexOf(label) < 0) map[k].push(label);
+      }
+    }
+    ((DATA && DATA.calendar_promo) || []).forEach(function (p) { add(p.from, p.to, p.label || "档期"); });
+    ((DATA && DATA.concerts) || []).forEach(function (c) {
+      (c.dates || []).forEach(function (d) {
+        if (d.status === "done") return;
+        var who = c.id === "alan" ? "谭咏麟" : String(c.title || "").split(" ")[0];
+        add(d.date, d.end, who + (d.city ? " · " + d.city : ""));
+      });
+    });
+    return map;
+  }
+
+  function renderCalGrid() {
+    var grid = document.getElementById("calGrid");
+    if (!grid) return;
+    var fm = fixedMap();
+    var first = new Date(CAL.y, CAL.m - 1, 1);
+    var off = (first.getDay() + 6) % 7;                 /* 周一为一周起始 */
+    var days = new Date(CAL.y, CAL.m, 0).getDate();
+    var total = Math.ceil((off + days) / 7) * 7;
+    var byDay = {};
+    calItems().forEach(function (t) { if (t.date) (byDay[t.date] = byDay[t.date] || []).push(t); });
+    var today = shToday();
+    var maxShow = (window.innerWidth || 1200) < 720 ? 2 : 3;
+    var html = "", monthPending = 0, monthDone = 0;
+
+    for (var i = 0; i < total; i++) {
+      var cd = new Date(CAL.y, CAL.m - 1, 1 - off + i);
+      var k = mkKey(cd.getFullYear(), cd.getMonth() + 1, cd.getDate());
+      var out = cd.getMonth() !== (CAL.m - 1);
+      var list = (byDay[k] || []).slice().sort(cmpTask);
+      if (!out) { list.forEach(function (t) { if (t.status === "done") monthDone++; else monthPending++; }); }
+      var cls = "cal-cell" + (out ? " out" : "") + (k === today ? " today" : "") + (k === CAL.sel ? " sel" : "");
+      html += '<div class="' + cls + '" data-cal-day="' + k + '" role="button" tabindex="0" aria-label="' + k + (list.length ? "，" + list.length + " 项" : "") + '">' +
+        '<div class="cal-d"><span>' + cd.getDate() + "</span>" +
+        (list.length ? '<span class="cnt">' + list.length + (list.every(function (t) { return t.status === "done"; }) ? " ✓" : "") + "</span>" : "") + "</div>";
+      (fm[k] || []).slice(0, 2).forEach(function (lbl) {
+        html += '<div class="cal-fixed" title="' + esc(lbl) + '">' + esc(lbl) + "</div>";
+      });
+      list.slice(0, maxShow).forEach(function (t) {
+        var c = "cal-t" + (t.actionChoice === "A" ? " a" : "") + (t.status === "done" ? " done" : "");
+        html += '<div class="' + c + '" title="' + esc((t.time ? t.time + " " : "") + t.title) + '">' +
+          (t.time ? '<span class="tm">' + esc(t.time) + "</span>" : "") + (t.actionChoice === "A" ? "⚡" : "") + esc(t.title) + "</div>";
+      });
+      if (list.length > maxShow) html += '<div class="cal-more">+' + (list.length - maxShow) + " 项</div>";
+      html += "</div>";
+    }
+    grid.innerHTML = html;
+    document.getElementById("calMonthLabel").textContent = CAL.y + " 年 " + CAL.m + " 月";
+    document.getElementById("calMonthMeta").textContent = "未完成 " + monthPending + " · 已完成 " + monthDone;
+  }
+
+  function calItemHtml(t) {
+    var meta = [];
+    if (t.time) meta.push('<span class="cal-tm">🕒 ' + esc(t.time) + "</span>");
+    if (t.actionChoice === "A") meta.push('<span class="cal-own a">⚡ P7 跟进</span>');
+    else if (t.actionChoice === "B") meta.push('<span class="cal-own b">🙋 我自己</span>');
+    if (t.tag) meta.push('<span class="cal-tg">#' + esc(t.tag) + "</span>");
+    if (!t.ok) meta.push('<span class="cal-own warn">格式异常</span>');
+    return '<div class="cal-item' + (t.status === "done" ? " done" : "") + '" data-cal-item="' + esc(t.id) + '">' +
+      '<button class="cal-ck' + (t.status === "done" ? " on" : "") + '" data-cal-toggle="' + esc(t.id) + '" aria-label="' +
+      (t.status === "done" ? "标为未完成" : "标为已完成") + '" title="' + (t.status === "done" ? "点一下改回未完成" : "点一下标为已完成") + '">✓</button>' +
+      '<div class="cal-body"><div class="cal-ttl">' + esc(t.title) + "</div>" +
+      (meta.length ? '<div class="cal-meta2">' + meta.join("") + "</div>" : "") +
+      (t.note ? '<div class="cal-note">' + esc(t.note) + "</div>" : "") + "</div>" +
+      '<div class="cal-ops"><button class="nz-btn" data-cal-edit="' + esc(t.id) + '">编辑</button>' +
+      '<button class="nz-btn danger" data-cal-del="' + esc(t.id) + '">删除</button></div></div>';
+  }
+
+  function renderCalDay() {
+    var k = CAL.sel || shToday();
+    document.getElementById("calDayTitle").textContent = k + " " + weekday(k + "T12:00:00+08:00");
+    var items = calItems().filter(function (t) { return t.date === k; }).sort(cmpTask);
+    var done = items.filter(function (t) { return t.status === "done"; }).length;
+    document.getElementById("calDaySub").textContent = items.length
+      ? "共 " + items.length + " 项 · 未完成 " + (items.length - done) + " · 已完成 " + done
+      : "这一天还没安排，点右上角「+ 新建任务」。";
+    document.getElementById("calDayList").innerHTML = items.length
+      ? items.map(calItemHtml).join("")
+      : '<div class="cal-empty">空档日 · 加个提醒或留白都行</div>';
+  }
+
+  function renderCalUpcoming() {
+    var today = shToday();
+    var pend = calPending().sort(function (a, b) {
+      var da = a.date || "9999-99-99", db = b.date || "9999-99-99";
+      if (da !== db) return da < db ? -1 : 1;
+      return cmpTask(a, b);
+    });
+    var box = document.getElementById("calUpcoming");
+    document.getElementById("calUpHint").textContent = "共 " + pend.length + " 项未完成";
+    if (!pend.length) { box.innerHTML = '<div class="cal-empty" style="padding:18px 10px">全部完成，没有待办。</div>'; return; }
+    var html = "", last = "";
+    pend.slice(0, 30).forEach(function (t) {
+      var dk = t.date || "nodate";
+      if (dk !== last) {
+        last = dk;
+        var lbl = !t.date ? "未写日期" : (t.date + " " + weekday(t.date + "T12:00:00+08:00") +
+          (t.date < today ? " · 已过期" : (t.date === today ? " · 今天" : "")));
+        html += '<div class="cal-upday">' + esc(lbl) + "</div>";
+      }
+      html += '<div class="cal-uprow" data-cal-day="' + esc(t.date) + '" title="' + esc(t.title) + '">' +
+        '<span class="cal-updot' + (t.actionChoice === "A" ? " a" : "") + '"></span>' +
+        (t.time ? '<span class="tm">' + esc(t.time) + "</span>" : "") +
+        '<span class="t">' + esc(t.title) + "</span></div>";
+    });
+    box.innerHTML = html;
+  }
+
+  function calSyncLabel() {
+    var el = document.getElementById("calSync");
+    if (!el) return;
+    if (NOTES_STATE === "loading") { el.className = "cal-sync"; el.textContent = "同步中…"; return; }
+    if (NOTES_STATE === "error") { el.className = "cal-sync err"; el.textContent = "同步失败：" + (NOTES_ERR || "网络错误"); return; }
+    el.className = "cal-sync";
+    el.textContent = "已同步 Cloudflare KV · " + nowHM();
+  }
+
+  function renderCalendar() {
+    if (!document.getElementById("calGrid")) return;
+    if (!isDayKey(CAL.sel)) CAL.sel = shToday();
+    if (!CAL.y) { var p = keyParts(CAL.sel); CAL.y = p.y; CAL.m = p.m; }
+    renderCalGrid(); renderCalDay(); renderCalUpcoming(); updateCalBadge(); calSyncLabel();
+  }
+
+  function selectDay(k) {
+    if (!isDayKey(k)) return;
+    CAL.sel = k;
+    var p = keyParts(k); CAL.y = p.y; CAL.m = p.m;
+    renderCalendar();
+  }
+
+  function calNav(dir) {
+    if (dir === "0") { selectDay(shToday()); return; }
+    var d = Number(dir) || 0;
+    var y = CAL.y, m = CAL.m + d;
+    while (m < 1) { m += 12; y--; }
+    while (m > 12) { m -= 12; y++; }
+    CAL.y = y; CAL.m = m;
+    var sp = keyParts(CAL.sel);
+    if (sp.y !== y || sp.m !== m) CAL.sel = mkKey(y, m, 1);
+    renderCalendar();
+  }
+
+  function calFormEls() {
+    return {
+      form: document.getElementById("calForm"), title: document.getElementById("calTitle"),
+      time: document.getElementById("calTime"), tag: document.getElementById("calTag"),
+      owner: document.getElementById("calOwner"), note: document.getElementById("calNote"),
+      msg: document.getElementById("calMsg"), desc: document.getElementById("calFormDesc"),
+      save: document.getElementById("calSaveBtn")
+    };
+  }
+
+  function calOpenNew() {
+    var f = calFormEls();
+    CAL.editing = null;
+    CAL.formDate = CAL.sel || shToday();
+    f.title.value = ""; f.time.value = ""; f.tag.value = CAL_TAGS[0]; f.owner.value = "B"; f.note.value = "";
+    f.msg.className = "nz-msg"; f.msg.textContent = "";
+    f.desc.textContent = "新建到 " + CAL.formDate + " " + weekday(CAL.formDate + "T12:00:00+08:00");
+    f.save.textContent = "保存任务";
+    f.form.hidden = false;
+    setTimeout(function () { f.title.focus(); }, 30);
+  }
+
+  function calOpenEdit(id) {
+    var t = calParse(id), f = calFormEls();
+    CAL.editing = id;
+    CAL.formDate = t.date || CAL.sel || shToday();
+    f.title.value = t.title; f.time.value = t.time || ""; f.note.value = t.note;
+    if (t.tag && CAL_TAGS.indexOf(t.tag) < 0 && !f.tag.querySelector('option[value="' + t.tag.replace(/"/g, "") + '"]')) {
+      var o = document.createElement("option"); o.value = t.tag; o.textContent = t.tag; f.tag.appendChild(o);
+    }
+    f.tag.value = t.tag || CAL_TAGS[0];
+    f.owner.value = t.actionChoice === "A" ? "A" : "B";
+    f.msg.className = "nz-msg"; f.msg.textContent = "";
+    f.desc.textContent = "编辑 " + CAL.formDate + " " + weekday(CAL.formDate + "T12:00:00+08:00") + " 的任务";
+    f.save.textContent = "保存修改";
+    f.form.hidden = false;
+    setTimeout(function () { f.title.focus(); try { f.title.select(); } catch (x) {} }, 30);
+  }
+
+  function calCloseForm() {
+    var f = calFormEls();
+    if (f.form) f.form.hidden = true;
+    CAL.editing = null;
+  }
+
+  function apiCalPatch(id, fields) {
+    return enqueueWrite(function () {
+      var n = NOTES[id] || {};
+      var body = {
+        itemId: id,
+        text: fields.text != null ? fields.text : (n.text || ""),
+        status: fields.status != null ? fields.status : (n.status || "todo"),
+        actionChoice: fields.actionChoice != null ? fields.actionChoice : (n.actionChoice || "")
+      };
+      return fetch(NOTES_API + "/notes", { method: "POST", headers: noteHeaders(), body: JSON.stringify(body) })
+        .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
+        .then(function (res) {
+          if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
+          if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
+          return res.o;
+        });
+    });
+  }
+
+  function calSubmit(e) {
+    if (e) e.preventDefault();
+    var f = calFormEls();
+    var title = f.title.value.trim();
+    if (!title) { f.msg.className = "nz-msg err"; f.msg.textContent = "先写个标题"; f.title.focus(); return; }
+    var payload = {
+      title: title.slice(0, 80),
+      date: isDayKey(CAL.formDate) ? CAL.formDate : (CAL.sel || shToday()),
+      time: f.time.value ? String(f.time.value).slice(0, 5) : "",
+      tag: f.tag.value || "",
+      note: f.note.value.trim().slice(0, 500)
+    };
+    var owner = f.owner.value === "A" ? "A" : "B";
+    var isNew = !CAL.editing;
+    var id = CAL.editing || ("cal:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    var cur = NOTES[id] || {};
+    f.save.disabled = true; f.msg.className = "nz-msg"; f.msg.textContent = "保存中…";
+    apiCalPatch(id, { text: JSON.stringify(payload), status: isNew ? "todo" : (cur.status === "done" ? "done" : "todo"), actionChoice: owner })
+      .then(function () {
+        f.save.disabled = false;
+        CAL.sel = payload.date;
+        var p = keyParts(payload.date); CAL.y = p.y; CAL.m = p.m;
+        calCloseForm();
+        refreshNotesUI();
+        renderCalendar();
+      })
+      .catch(function (err) {
+        f.save.disabled = false; f.msg.className = "nz-msg err"; f.msg.textContent = "保存失败：" + err.message;
+      });
+  }
+
+  function wireCalendar() {
+    var view = document.getElementById("view-calendar");
+    if (!view) return;
+
+    view.addEventListener("click", function (e) {
+      var nav = e.target.closest ? e.target.closest("[data-cal-nav]") : null;
+      if (nav) { calNav(nav.getAttribute("data-cal-nav")); return; }
+
+      var tg = e.target.closest ? e.target.closest("[data-cal-toggle]") : null;
+      if (tg) {
+        var tid = tg.getAttribute("data-cal-toggle");
+        var cur = NOTES[tid];
+        if (!cur) return;
+        tg.disabled = true;
+        apiCalPatch(tid, { status: cur.status === "done" ? "todo" : "done" })
+          .then(function () { refreshNotesUI(); })
+          .catch(function (err) { tg.disabled = false; alert("更新失败：" + err.message); });
+        return;
+      }
+
+      var ed = e.target.closest ? e.target.closest("[data-cal-edit]") : null;
+      if (ed) { calOpenEdit(ed.getAttribute("data-cal-edit")); return; }
+
+      var del = e.target.closest ? e.target.closest("[data-cal-del]") : null;
+      if (del) {
+        var did = del.getAttribute("data-cal-del");
+        if (!confirm("删除这条日程？")) return;
+        del.disabled = true;
+        apiDelete(did).then(function () {
+          if (CAL.editing === did) calCloseForm();
+          refreshNotesUI();
+        }).catch(function (err) { del.disabled = false; alert("删除失败：" + err.message); });
+        return;
+      }
+
+      var day = e.target.closest ? e.target.closest("[data-cal-day]") : null;
+      if (day) { selectDay(day.getAttribute("data-cal-day")); }
+    });
+
+    view.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var c = e.target.closest ? e.target.closest("[data-cal-day]") : null;
+      if (!c || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      e.preventDefault();
+      selectDay(c.getAttribute("data-cal-day"));
+    });
+
+    var f = calFormEls();
+    if (f.form) f.form.addEventListener("submit", calSubmit);
+    var nb = document.getElementById("calNewBtn");
+    if (nb) nb.addEventListener("click", calOpenNew);
+    var cb = document.getElementById("calCancelBtn");
+    if (cb) cb.addEventListener("click", calCloseForm);
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var fm = document.getElementById("calForm");
+      if (fm && !fm.hidden && state.tab === "calendar") calCloseForm();
+    });
+  }
+
   /* ---------------- 备注交互 ---------------- */
   function wireNotes() {
     document.addEventListener("click", function (e) {
@@ -1321,9 +1876,13 @@
       var b = e.target.closest(".tab"); if (!b) return;
       state.tab = b.getAttribute("data-tab");
       Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) { x.classList.toggle("active", x === b); });
-      ["feed", "price", "concert", "tasks"].forEach(function (k) {
+      ["feed", "price", "concert", "tasks", "calendar"].forEach(function (k) {
         document.getElementById("view-" + k).hidden = (k !== state.tab);
       });
+      if (state.tab === "calendar") {
+        renderCalendar();
+        if (NOTES_STATE !== "loading") loadNotes();   /* 切进来先拉一次最新的 KV */
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
@@ -1373,6 +1932,16 @@
     if (saved === "light") { document.documentElement.setAttribute("data-theme", "light"); btn.textContent = "🌙"; }
 
     wireNotes();
+    wireCalendar();
+
+    /* 日历与 Cloudflare KV 保持双向同步：停留在日历页时每 60 秒自动拉一次 */
+    setInterval(function () {
+      if (state.tab !== "calendar" || NOTES_STATE === "loading" || document.hidden) return;
+      loadNotes();
+    }, 60000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && state.tab === "calendar" && NOTES_STATE !== "loading") loadNotes();
+    });
   }
 
   boot();
