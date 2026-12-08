@@ -1236,7 +1236,10 @@
       if (btn.hasAttribute("data-nz-del")) {
         if (!confirm("删除这条备注？")) return;
         btn.disabled = true;
-        apiDelete(id).then(function () { refreshNotesUI(); })
+        apiDelete(id).then(function () {
+          edit.hidden = true; wrap.hidden = false; edit.innerHTML = "";
+          refreshNotesUI();
+        })
           .catch(function (err) { btn.disabled = false; alert("删除失败：" + err.message); });
       }
     });
