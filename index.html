@@ -397,18 +397,7 @@
   .cal-dayhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
   .cal-dayhead h3{margin:0;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
   .cal-daysub{font-size:12px;color:var(--muted);margin-top:2px}
-  .cal-form{display:flex;flex-direction:column;gap:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:11px;padding:11px;margin-bottom:12px}
-  .cal-form[hidden]{display:none}
   .cal-fdesc{font-size:11.5px;color:var(--muted2)}
-  .cal-frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .cal-form input[type=text],.cal-form input[type=time],.cal-form select,.cal-form textarea{
-    font-family:inherit;font-size:13px;color:var(--text);background:var(--panel);border:1px solid var(--line);
-    border-radius:9px;padding:8px 10px;outline:none;transition:.15s;min-width:0;
-  }
-  .cal-form input[type=text]{flex:1 1 160px}
-  .cal-form input[type=time]{flex:0 0 104px}
-  .cal-form textarea{width:100%;min-height:54px;resize:vertical;line-height:1.55}
-  .cal-form input:focus,.cal-form select:focus,.cal-form textarea:focus{border-color:rgba(79,140,255,.55);box-shadow:0 0 0 3px rgba(79,140,255,.13)}
   .cal-list{display:flex;flex-direction:column;gap:8px}
   .cal-item{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:var(--panel2);transition:.14s}
   .cal-item:hover{border-color:var(--line2)}
@@ -454,6 +443,7 @@
   html[data-theme="light"] .cal-vbtn .num{background:rgba(16,32,56,.07)}
   .cal-pane[hidden]{display:none}
   .cal-editor{margin-bottom:14px}
+  .cal-frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .cal-editor[hidden]{display:none}
   .cal-eh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
   .cal-eh h3{margin:0;font-size:15.5px;font-weight:650}
@@ -477,6 +467,8 @@
   .cal-editor input[type=text]{flex:1 1 220px}
   .cal-editor input[type=date]{flex:0 0 145px}
   .cal-editor input[type=time]{flex:0 0 110px}
+  #calTime{flex:0 0 126px}
+  .cal-danger[hidden]{display:none}
   .cal-editor textarea{width:100%;min-height:56px;resize:vertical;line-height:1.55}
   .cal-editor input:focus,.cal-editor select:focus,.cal-editor textarea:focus{border-color:rgba(79,140,255,.55);box-shadow:0 0 0 3px rgba(79,140,255,.13)}
   .cal-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
@@ -675,7 +667,7 @@
         </div>
         <div class="cal-frow">
           <input id="calDate" type="date" aria-label="日期">
-          <input id="calTime" type="time" aria-label="时间（可选）" title="时间（可选，留空表示全天）">
+          <input id="calTime" type="text" inputmode="numeric" maxlength="6" placeholder="09:30（可留空）" autocomplete="off" aria-label="时间（可选，24 小时制，留空＝全天）" title="时间（可选，24 小时制，例如 09:30；留空表示全天）">
           <span class="cal-quick">
             <button type="button" class="nz-btn" data-cal-quick="today">今天</button>
             <button type="button" class="nz-btn" data-cal-quick="tomorrow">明天</button>
@@ -1534,6 +1526,18 @@
     var d = new Date(p.y, p.m - 1, p.d + n);
     return mkKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
   }
+  /* "9:30" / "930" / "0930" / "9点30" 都收，非法返回 null */
+  function normTime(v) {
+    var s = String(v == null ? "" : v).trim().replace(/[：点时]/g, ":").replace(/[.．]/g, ":").replace(/\s/g, "");
+    if (!s) return "";
+    var m = s.match(/^(\d{1,2}):(\d{2})$/);
+    if (!m && /^\d{3,4}$/.test(s)) m = [s, s.slice(0, s.length - 2), s.slice(-2)];
+    if (!m) return null;
+    var h = Number(m[1]), mi = Number(m[2]);
+    if (!(h >= 0 && h < 24 && mi >= 0 && mi < 60)) return null;
+    return pad2(h) + ":" + pad2(mi);
+  }
+
   function projColor(p) {
     if (!p) return "#94a3b8";
     if (CAL_PROJ[p]) return CAL_PROJ[p];
@@ -1984,10 +1988,12 @@
     var els = calFormEls();
     var title = els.title.value.trim();
     if (!title) { els.msg.className = "nz-msg err"; els.msg.textContent = "先写个标题"; els.title.focus(); return; }
+    var tv = normTime(els.time.value);
+    if (tv === null) { els.msg.className = "nz-msg err"; els.msg.textContent = "时间格式不对，写成 09:30 这样（或留空）"; els.time.focus(); return; }
     var payload = calPayload({
       title: title,
       date: isDayKey(els.date.value) ? els.date.value : "",
-      time: els.time.value,
+      time: tv,
       project: els.project.value === "__custom" ? "" : els.project.value,
       priority: CAL_FORM_PRIO,
       remind: !!els.remind.checked,
