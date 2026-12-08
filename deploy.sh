@@ -6,13 +6,14 @@ cd "$(dirname "$0")"
 
 REPO="laydr3am37/replicas-test"
 URL="https://laydr3am37.github.io/replicas-test/"
+MSG="${1:-更新看板数据 $(date '+%Y-%m-%d %H:%M')}"
 
 echo "== 1/4 提交改动"
 git add -A
 if git diff --cached --quiet; then
   echo "   没有改动，直接用现有 commit"
 else
-  git commit -q -m "更新看板数据 $(date '+%Y-%m-%d %H:%M')"
+  git commit -q -m "$MSG"
   echo "   已提交：$(git log -1 --oneline)"
 fi
 
