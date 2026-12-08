@@ -2,9 +2,14 @@
   "meta": {
     "title": "MR.7 数据看板",
     "subtitle": "全网热点 · 演唱会动态 · 数码价格走势",
-    "generated_at": "2026-12-09T02:55:00+08:00",
+    "generated_at": "2026-12-09T06:05:00+08:00",
     "timezone": "Asia/Shanghai",
-    "note": "所有条目来自本地定时任务的真实记录（notes.md / runs / state），不含虚构数据；价格为记录时的公开报道价，以下单页为准。"
+    "note": "所有条目来自本地定时任务的真实记录（notes.md / runs / state），不含虚构数据；价格为记录时的公开报道价，以下单页为准。",
+    "tier_legend": {
+      "worth": "值得拥有",
+      "optional": "可以选择",
+      "skip": "不推荐"
+    }
   },
   "tasks": [
     {
@@ -425,7 +430,8 @@
         "手机",
         "折叠屏",
         "破发"
-      ]
+      ],
+      "tier": "worth"
     },
     {
       "id": "deal-02",
@@ -445,7 +451,8 @@
       "tags": [
         "手机",
         "破发"
-      ]
+      ],
+      "tier": "skip"
     },
     {
       "id": "deal-03",
@@ -465,7 +472,8 @@
       "tags": [
         "二手",
         "手机"
-      ]
+      ],
+      "tier": "skip"
     },
     {
       "id": "deal-04",
@@ -486,7 +494,8 @@
         "平板",
         "国补",
         "神价"
-      ]
+      ],
+      "tier": "worth"
     },
     {
       "id": "deal-05",
@@ -506,7 +515,8 @@
       "tags": [
         "手机",
         "好价"
-      ]
+      ],
+      "tier": "optional"
     },
     {
       "id": "deal-06",
@@ -526,7 +536,8 @@
       "tags": [
         "手机",
         "国补"
-      ]
+      ],
+      "tier": "optional"
     },
     {
       "id": "deal-07",
@@ -546,7 +557,8 @@
       "tags": [
         "笔记本",
         "券"
-      ]
+      ],
+      "tier": "optional"
     },
     {
       "id": "deal-08",
@@ -566,7 +578,8 @@
       "tags": [
         "手机",
         "未达线"
-      ]
+      ],
+      "tier": "skip"
     },
     {
       "id": "deal-09",
@@ -586,7 +599,8 @@
       "tags": [
         "平板",
         "好价"
-      ]
+      ],
+      "tier": "worth"
     },
     {
       "id": "deal-10",
@@ -606,7 +620,8 @@
       "tags": [
         "内存",
         "涨价"
-      ]
+      ],
+      "tier": "skip"
     },
     {
       "id": "deal-11",
@@ -626,7 +641,8 @@
       "tags": [
         "固态",
         "反常价"
-      ]
+      ],
+      "tier": "skip"
     },
     {
       "id": "deal-12",
@@ -646,7 +662,8 @@
       "tags": [
         "手机",
         "涨价"
-      ]
+      ],
+      "tier": "skip"
     },
     {
       "id": "deal-13",
@@ -666,7 +683,8 @@
       "tags": [
         "手机",
         "待核价"
-      ]
+      ],
+      "tier": "optional"
     },
     {
       "id": "deal-14",
@@ -686,7 +704,8 @@
       "tags": [
         "手机",
         "券"
-      ]
+      ],
+      "tier": "worth"
     },
     {
       "id": "concert-01",
@@ -797,6 +816,70 @@
       "tags": [
         "拼盘",
         "已核实空"
+      ]
+    },
+    {
+      "id": "deal-15",
+      "cat": "deal",
+      "topic": "羊毛",
+      "date": "2026-12-09",
+      "title": "JegoTrip 免费 1 日 eSIM：500MB、含中国大陆等 58 个地区",
+      "summary": "Resource Radar 实时榜（抓取时约 5 小时前）条目，标 Free、限量放号，需要蹲补货；有效期与激活规则以官方领取页为准。对 eSTK / 备用流量正好用得上。",
+      "url": "https://radar.zichuanlan.top/",
+      "source": "Resource Radar / NodeSeek",
+      "tier": "worth",
+      "tags": [
+        "eSIM",
+        "免费",
+        "羊毛"
+      ]
+    },
+    {
+      "id": "deal-16",
+      "cat": "deal",
+      "topic": "羊毛",
+      "date": "2026-12-09",
+      "title": "FreeDns 免费域名（可挂 Cloudflare）+ STAR / PERM 永久券兑换码",
+      "summary": "Resource Radar 榜上 6 小时内两条：FreeDns 平台免费域名（可直接挂 CF）、STAR 与 PERM 永久券兑换码（榜上示例 STAR-7EED-002F，以实时码为准）。适合测试站/临时站，主力站别押别人家的免费域名。",
+      "url": "https://radar.zichuanlan.top/",
+      "source": "Resource Radar / NodeLoc",
+      "tier": "worth",
+      "tags": [
+        "域名",
+        "免费",
+        "Cloudflare"
+      ]
+    },
+    {
+      "id": "deal-17",
+      "cat": "deal",
+      "topic": "羊毛",
+      "date": "2026-12-09",
+      "title": "IPYE 免费 IPv6 代理（测试期，LowEndSpirit 放码）",
+      "summary": "Resource Radar 上的 Free ISP IPv6 Proxy 测试招募，标 Testing / Feedback。测试性质、稳定性无保证，拿来当实验或临时出口可以，别当主力线路。",
+      "url": "https://radar.zichuanlan.top/",
+      "source": "Resource Radar / LowEndSpirit",
+      "tier": "optional",
+      "tags": [
+        "代理",
+        "IPv6",
+        "测试"
+      ]
+    },
+    {
+      "id": "deal-18",
+      "cat": "deal",
+      "topic": "羊毛",
+      "date": "2026-12-09",
+      "title": "SCNET（超算互联网）每天签到领 Token",
+      "summary": "Resource Radar 抓到「SCNET 每天签到得 Token」条目（LINUX DO 福利羊毛 · AI credits）：零成本、可日日叠加，顺手签即可，不值得为它专门跑流程。",
+      "url": "https://radar.zichuanlan.top/",
+      "source": "Resource Radar / LINUX DO",
+      "tier": "optional",
+      "tags": [
+        "AI额度",
+        "签到",
+        "羊毛"
       ]
     }
   ],
