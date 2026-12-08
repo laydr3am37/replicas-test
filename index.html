@@ -290,6 +290,42 @@
 
   footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:11.8px;color:var(--muted2);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
+  /* ---------- 备注 / 跟进 ---------- */
+  .nz{margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+  .nz-edit[hidden],.nz-view-wrap[hidden]{display:none}
+  .nz-view{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;font-size:12.6px;line-height:1.55}
+  .nz-pill{font-size:11px;font-weight:650;padding:1px 8px;border-radius:20px;border:1px solid var(--line2);white-space:nowrap}
+  .nz-pill.todo{color:#ffd0ae;background:rgba(249,115,22,.16);border-color:rgba(249,115,22,.3)}
+  .nz-pill.done{color:#b7f5e0;background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.3)}
+  .nz-pill.note{color:#bcd4ff;background:rgba(79,140,255,.16);border-color:rgba(79,140,255,.3)}
+  html[data-theme="light"] .nz-pill.todo{color:#a33c00}
+  html[data-theme="light"] .nz-pill.done{color:#06624a}
+  html[data-theme="light"] .nz-pill.note{color:#1d4ed8}
+  .nz-text{flex:1;min-width:0;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+  .nz-meta{font-size:11px;color:var(--muted2);white-space:nowrap;margin-left:auto}
+  .nz-btn{font-family:inherit;font-size:11.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 10px;cursor:pointer;transition:.15s}
+  .nz-btn:hover{color:var(--text);border-color:var(--line2)}
+  .nz-btn.pri{color:#fff;background:linear-gradient(145deg,var(--accent),var(--accent2));border-color:transparent;font-weight:600}
+  .nz-btn.danger:hover{color:#fff;background:#b91c1c;border-color:#b91c1c}
+  .nz-add{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:11.8px;color:var(--muted2);cursor:pointer;background:transparent;border:0;padding:0}
+  .nz-add:hover{color:var(--accent)}
+  .nz-edit{display:flex;flex-direction:column;gap:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:10px}
+  .nz-edit textarea{width:100%;min-height:66px;resize:vertical;font-family:inherit;font-size:12.8px;line-height:1.55;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none}
+  .nz-edit textarea:focus{border-color:rgba(79,140,255,.55);box-shadow:0 0 0 3px rgba(79,140,255,.13)}
+  .nz-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .nz-msg{font-size:11.5px;color:var(--muted2)}
+  .nz-msg.err{color:#f87171}
+  .icon-btn{position:relative}
+  .icon-btn.has-note::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 2px var(--panel)}
+  .gpanel{position:fixed;top:76px;right:22px;z-index:60;width:392px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 30px 70px -30px rgba(0,0,0,.9);padding:14px 15px 15px}
+  .gpanel[hidden]{display:none}
+  .gpanel .gh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13.5px;font-weight:620}
+  .gpanel textarea{width:100%;min-height:110px;resize:vertical;font-family:inherit;font-size:12.8px;line-height:1.6;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none}
+  .gpanel textarea:focus{border-color:rgba(79,140,255,.55);box-shadow:0 0 0 3px rgba(79,140,255,.13)}
+  .gpanel .gm{font-size:11.5px;color:var(--muted2);margin-top:8px}
+  .gx{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:6px}
+  .gx:hover{color:var(--text);background:var(--panel2)}
+
   @media (max-width:1120px){
     .kpis{grid-template-columns:repeat(2,1fr)}
     .taskbar{grid-template-columns:repeat(3,1fr)}
@@ -321,6 +357,7 @@
     </div>
     <div class="top-actions">
       <div class="stamp"><span class="dot"></span><span id="stamp">数据加载中…</span></div>
+      <button class="icon-btn" id="globalBtn" title="全局待办 / 新想法（写给 P7）" aria-label="全局备注">📝</button>
       <button class="icon-btn" id="themeBtn" title="切换亮色 / 暗色" aria-label="切换主题">☀️</button>
     </div>
   </header>
@@ -407,6 +444,22 @@
       </div>
     </section>
   </main>
+
+  <div class="gpanel" id="globalPanel" hidden>
+    <div class="gh"><span>📝 全局待办 / 新想法</span><button class="gx" id="globalClose" aria-label="关闭">×</button></div>
+    <textarea id="globalText" placeholder="写给 P7 的整体指令、新想法、想加进看板的东西…（例如：把内存条单独拉一个价格曲线）"></textarea>
+    <div class="nz-row" style="margin-top:9px">
+      <select id="globalStatus" aria-label="状态">
+        <option value="todo">待P7跟进</option>
+        <option value="done">已处理</option>
+        <option value="note">备注</option>
+      </select>
+      <button class="nz-btn pri" id="globalSave">保存</button>
+      <button class="nz-btn danger" id="globalClear">删除</button>
+      <span class="nz-msg" id="globalMsg"></span>
+    </div>
+    <div class="gm" id="globalMeta">还没有全局备注。</div>
+  </div>
 
   <footer>
     <div id="footNote">数据仅来自本地盯梢任务记录 · 价格为报道/页面记录价，以下单页为准</div>
@@ -507,6 +560,118 @@
     deal:    { label: "数码神价与破发", emoji: "🏷️", color: "var(--deal)" }
   };
 
+  /* ---------------- 云端备注（Cloudflare Worker + KV） ---------------- */
+  var NOTES_API = "https://mr7-notes-api.laydr3am37.workers.dev";
+  var NOTES_KEY = "mr7-notes-v1-3f7ad9c2";
+  var NOTES = {};
+  var NOTES_STATE = "loading";
+  var NOTES_ERR = "";
+  var STATUS_LABEL = { todo: "待P7跟进", done: "已处理", note: "备注" };
+
+  function notesCount() { return Object.keys(NOTES).length; }
+  function noteHeaders() { return { "Content-Type": "application/json", "X-Notes-Key": NOTES_KEY }; }
+
+  function loadNotes() {
+    NOTES_STATE = "loading";
+    if (typeof fetch !== "function") { NOTES_STATE = "error"; NOTES_ERR = "浏览器不支持 fetch"; return Promise.resolve(); }
+    return fetch(NOTES_API + "/notes", { headers: { "X-Notes-Key": NOTES_KEY }, cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (o) {
+        if (!o || !o.ok) throw new Error((o && o.error) || "bad response");
+        NOTES = o.notes || {};
+        NOTES_STATE = "ready"; NOTES_ERR = "";
+      })
+      .catch(function (e) { NOTES_STATE = "error"; NOTES_ERR = String((e && e.message) || e); })
+      .then(function () { refreshNotesUI(); });
+  }
+
+  function apiSave(id, text, status) {
+    return fetch(NOTES_API + "/notes", {
+      method: "POST",
+      headers: noteHeaders(),
+      body: JSON.stringify({ itemId: id, text: text, status: status })
+    }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
+      .then(function (res) {
+        if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
+        if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
+        return res.o;
+      });
+  }
+
+  function apiDelete(id) {
+    return fetch(NOTES_API + "/notes?itemId=" + encodeURIComponent(id), { method: "DELETE", headers: { "X-Notes-Key": NOTES_KEY, "Content-Type": "application/json" } })
+      .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
+      .then(function (res) {
+        if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
+        delete NOTES[id];
+        return res.o;
+      });
+  }
+
+  function noteZone(id) {
+    var n = NOTES[id];
+    var view = n
+      ? '<div class="nz-view"><span class="nz-pill ' + esc(n.status) + '">' + esc(STATUS_LABEL[n.status] || "备注") + '</span>' +
+        (n.text ? '<span class="nz-text">' + esc(n.text) + '</span>' : '<span class="nz-text" style="color:var(--muted2)">（未写内容）</span>') +
+        '<span class="nz-meta">' + esc(stamp(n.updatedAt)) + '</span></div>' +
+        '<div class="nz-row"><button class="nz-btn" data-nz-edit="' + esc(id) + '">编辑</button>' +
+        '<button class="nz-btn" data-nz-done="' + esc(id) + '">' + (n.status === "done" ? "改回待跟进" : "标为已处理") + '</button></div>'
+      : '<button class="nz-add" data-nz-edit="' + esc(id) + '">📝 备注 / 跟进</button>';
+    return '<div class="nz" data-nz="' + esc(id) + '" data-nz-raw="' + esc((n && n.text) || "") + '" data-nz-status="' + esc((n && n.status) || "todo") + '">' +
+      '<div class="nz-view-wrap">' + view + '</div>' +
+      '<div class="nz-edit" hidden></div></div>';
+  }
+
+  function editorHtml(id) {
+    var n = NOTES[id];
+    return '<textarea placeholder="写点什么，例如：等到 12/12 再看价 / 已比价，可以让 P7 下单" data-nz-textarea="' + esc(id) + '">' + esc((n && n.text) || "") + '</textarea>' +
+      '<div class="nz-row"><select class="nz-status" data-nz-select="' + esc(id) + '">' +
+      ["todo", "done", "note"].map(function (k) {
+        return '<option value="' + k + '"' + ((n && n.status === k) || (!n && k === "todo") ? " selected" : "") + '>' + STATUS_LABEL[k] + "</option>";
+      }).join("") + '</select>' +
+      '<button class="nz-btn pri" data-nz-save="' + esc(id) + '">保存</button>' +
+      '<button class="nz-btn" data-nz-cancel="' + esc(id) + '">取消</button>' +
+      (n ? '<button class="nz-btn danger" data-nz-del="' + esc(id) + '">删除</button>' : "") +
+      '<span class="nz-msg" data-nz-msg="' + esc(id) + '"></span></div>';
+  }
+
+  function refreshNotesUI() {
+    if (document.querySelector(".nz-edit:not([hidden])")) return;
+    renderChips();
+    if (state.tab === "feed") renderFeed();
+    if (state.tab === "concert") renderConcert();
+    updateGlobalBtn();
+  }
+
+  function updateGlobalBtn() {
+    var b = document.getElementById("globalBtn");
+    if (!b) return;
+    var g = NOTES["_global"];
+    b.classList.toggle("has-note", !!g);
+    b.title = g ? "全局待办 / 新想法（已有 1 条）" : "全局待办 / 新想法（写给 P7）";
+    fillGlobalPanel();
+  }
+
+  function fillGlobalPanel() {
+    var t = document.getElementById("globalText");
+    var s = document.getElementById("globalStatus");
+    var meta = document.getElementById("globalMeta");
+    if (!t) return;
+    var g = NOTES["_global"];
+    t.value = (g && g.text) || "";
+    s.value = (g && g.status) || "todo";
+    meta.textContent = g ? (STATUS_LABEL[g.status] || "备注") + " · 更新于 " + stamp(g.updatedAt) : "还没有全局备注。";
+  }
+
+  function globalCard() {
+    var g = NOTES["_global"];
+    if (!g) return "";
+    return '<article class="item" style="--cat:var(--accent);margin-bottom:12px">' +
+      '<div class="top"><span class="badge ghost">📝 全局待办 / 新想法</span>' +
+      '<span class="badge ghost" style="margin-left:auto">' + esc(stamp(g.updatedAt)) + "</span></div>" +
+      noteZone("_global") + "</article>";
+  }
+
   /* ---------------- 启动 ---------------- */
   function start() {
     var m = DATA.meta || {};
@@ -533,6 +698,7 @@
     renderPrice();
 
     wire();
+    loadNotes();
     if (state.inline) {
       var hint = document.getElementById("feedHint");
       if (hint) hint.textContent = "本地打开：使用页面内嵌数据";
@@ -586,14 +752,16 @@
     document.getElementById("catChips").innerHTML = Object.keys(CAT).map(function (k) {
       return '<button class="chip' + (state.cat === k ? " on" : "") + '" data-cat="' + k + '">' +
         CAT[k].emoji + " " + CAT[k].label + ' <span class="c">' + counts[k] + "</span></button>";
-    }).join("");
+    }).join("") +
+      '<button class="chip' + (state.cat === "notes" ? " on" : "") + '" data-cat="notes" title="只看我写过备注、要跟进的条目">📝 有备注 <span class="c">' + notesCount() + "</span></button>";
   }
 
   /* ---------------- 资讯流 ---------------- */
   function filtered() {
     var q = state.q.trim().toLowerCase();
     var list = DATA.items.filter(function (it) {
-      if (state.cat !== "all" && it.cat !== state.cat) return false;
+      if (state.cat === "notes") { if (!NOTES[it.id]) return false; }
+      else if (state.cat !== "all" && it.cat !== state.cat) return false;
       if (!q) return true;
       var hay = [it.title, it.summary, it.topic, it.source, (it.tags || []).join(" ")
         , it.price && it.price.channel, it.price && it.price.unit].join(" ").toLowerCase();
@@ -604,6 +772,14 @@
       var order = { hot: 0, concert: 1, deal: 2 };
       list.sort(function (a, b) { return (order[a.cat] - order[b.cat]) || (toTime(b.date) - toTime(a.date)); });
     } else list.sort(function (a, b) { return toTime(b.date) - toTime(a.date); });
+    if (state.cat === "notes") {
+      list.sort(function (a, b) {
+        var ta = (NOTES[a.id] && NOTES[a.id].updatedAt) || "";
+        var tb = (NOTES[b.id] && NOTES[b.id].updatedAt) || "";
+        var da = ta ? toTime(ta) : 0, db = tb ? toTime(tb) : 0;
+        return (isFinite(db) ? db : 0) - (isFinite(da) ? da : 0);
+      });
+    }
     return list;
   }
 
@@ -626,19 +802,26 @@
       ((it.tags || []).length ? '<div class="tags">' + it.tags.map(function (t) { return '<span class="tag">#' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
       '<div class="foot"><a class="src" href="' + esc(it.url || "#") + '" target="_blank" rel="noopener">' + esc(it.source || "来源") + "</a>" +
       '<span class="sep"></span><span>' + esc(it.price && it.price.channel ? it.price.channel : (it.topic || c.label)) + "</span>" +
-      priceHtml + "</div></article>";
+      priceHtml + "</div>" + noteZone(it.id) + "</article>";
   }
 
   function renderFeed() {
     var list = filtered();
     var box = document.getElementById("feedList");
+    var gcard = state.cat === "notes" ? globalCard() : "";
+    var catLabel = CAT[state.cat] ? CAT[state.cat].label : "有备注";
     document.getElementById("feedCount").innerHTML = "共 <b>" + list.length + "</b> 条" +
-      (state.cat === "all" ? "" : "（" + CAT[state.cat].label + "）") +
+      (state.cat === "all" ? "" : "（" + catLabel + "）") +
       (state.q ? "，关键词「" + esc(state.q) + "」" : "");
-    document.getElementById("feedHint").textContent = state.sort === "cat" ? "按大类分组，组内最新在前" : (state.sort === "asc" ? "最早在前" : "最新在前");
+    document.getElementById("feedHint").textContent = state.cat === "notes"
+      ? "只看写过备注的条目，按备注更新时间排"
+      : (state.sort === "cat" ? "按大类分组，组内最新在前" : (state.sort === "asc" ? "最早在前" : "最新在前"));
 
     if (!list.length) {
-      box.innerHTML = '<div class="empty">没有匹配的条目。换个关键词，或点「全部」看所有记录。</div>';
+      if (gcard) { box.innerHTML = gcard; return; }
+      box.innerHTML = '<div class="empty">' + (state.cat === "notes"
+        ? "还没有任何备注。点任意卡片底部的「📝 备注 / 跟进」写第一条。"
+        : "没有匹配的条目。换个关键词，或点「全部」看所有记录。") + "</div>";
       return;
     }
 
@@ -650,7 +833,7 @@
         html += '<div class="daygroup"><div class="dayhead"><span>' + CAT[c].emoji + " " + CAT[c].label + " · " + sub.length + " 条</span><span class=\"ln\"></span></div>" +
           '<div class="feed">' + sub.map(itemHtml).join("") + "</div></div>";
       });
-      box.innerHTML = html;
+      box.innerHTML = gcard + html;
       return;
     }
 
@@ -660,7 +843,7 @@
       if (!map[k]) { map[k] = []; groups.push(k); }
       map[k].push(it);
     });
-    box.innerHTML = groups.map(function (k) {
+    box.innerHTML = gcard + groups.map(function (k) {
       return '<div class="daygroup"><div class="dayhead"><span>' + k + " · " + weekday(k + "T12:00:00+08:00") + " · " + map[k].length + ' 条</span><span class="ln"></span></div>' +
         '<div class="feed">' + map[k].map(itemHtml).join("") + "</div></div>";
     }).join("");
@@ -892,6 +1075,119 @@
     }).join("");
   }
 
+  /* ---------------- 备注交互 ---------------- */
+  function wireNotes() {
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("[data-nz-edit],[data-nz-save],[data-nz-cancel],[data-nz-del],[data-nz-done]") : null;
+      if (!btn) return;
+      var zone = btn.closest(".nz");
+      if (!zone) return;
+      var id = zone.getAttribute("data-nz");
+      var edit = zone.querySelector(".nz-edit");
+      var wrap = zone.querySelector(".nz-view-wrap");
+
+      if (btn.hasAttribute("data-nz-edit")) {
+        edit.innerHTML = editorHtml(id);
+        edit.hidden = false; wrap.hidden = true;
+        var ta = edit.querySelector("textarea");
+        if (ta) { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (x) {} }
+        return;
+      }
+      if (btn.hasAttribute("data-nz-cancel")) {
+        edit.hidden = true; wrap.hidden = false; edit.innerHTML = "";
+        return;
+      }
+      if (btn.hasAttribute("data-nz-done")) {
+        var n = NOTES[id] || { text: "", status: "todo" };
+        btn.disabled = true;
+        apiSave(id, n.text || "", n.status === "done" ? "todo" : "done").then(function () {
+          btn.disabled = false; refreshNotesUI();
+        }).catch(function (err) {
+          btn.disabled = false; alert("保存失败：" + err.message);
+        });
+        return;
+      }
+      if (btn.hasAttribute("data-nz-save")) {
+        var ta2 = edit.querySelector("textarea");
+        var sel = edit.querySelector("select");
+        var msg = edit.querySelector(".nz-msg");
+        var text = ta2 ? ta2.value : "";
+        var status = sel ? sel.value : "note";
+        if (!text.trim() && !status) { if (msg) msg.textContent = "写点内容或选个状态"; return; }
+        btn.disabled = true;
+        apiSave(id, text, status).then(function () {
+          btn.disabled = false;
+          if (msg) { msg.className = "nz-msg"; msg.textContent = "已保存 ✓"; }
+          setTimeout(function () { refreshNotesUI(); }, 320);
+        }).catch(function (err) {
+          btn.disabled = false;
+          if (msg) { msg.className = "nz-msg err"; msg.textContent = "保存失败：" + err.message; }
+        });
+        return;
+      }
+      if (btn.hasAttribute("data-nz-del")) {
+        if (!confirm("删除这条备注？")) return;
+        btn.disabled = true;
+        apiDelete(id).then(function () { refreshNotesUI(); })
+          .catch(function (err) { btn.disabled = false; alert("删除失败：" + err.message); });
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey)) return;
+      var ta = e.target.closest ? e.target.closest(".nz-edit textarea") : null;
+      if (!ta) return;
+      var zone = ta.closest(".nz");
+      var b = zone && zone.querySelector("[data-nz-save]");
+      if (b) { e.preventDefault(); b.click(); }
+    });
+
+    var gb = document.getElementById("globalBtn");
+    var gp = document.getElementById("globalPanel");
+    var gsave = document.getElementById("globalSave");
+    var gclear = document.getElementById("globalClear");
+    var gclose = document.getElementById("globalClose");
+    var gmsg = document.getElementById("globalMsg");
+    var gta = document.getElementById("globalText");
+    var gsel = document.getElementById("globalStatus");
+    if (!gb || !gp) return;
+
+    function openG() { fillGlobalPanel(); gp.hidden = false; gmsg.className = "nz-msg"; gmsg.textContent = ""; setTimeout(function () { gta.focus(); }, 30); }
+    function closeG() { gp.hidden = true; }
+
+    gb.addEventListener("click", function (e) { e.stopPropagation(); if (gp.hidden) openG(); else closeG(); });
+    gclose.addEventListener("click", closeG);
+    gsave.addEventListener("click", function () {
+      if (!gta.value.trim() && !gsel.value) return;
+      gsave.disabled = true;
+      apiSave("_global", gta.value, gsel.value).then(function () {
+        gsave.disabled = false;
+        gmsg.className = "nz-msg"; gmsg.textContent = "已存到 Cloudflare ✓";
+        updateGlobalBtn();
+        if (state.tab === "feed" && state.cat === "notes") renderFeed();
+      }).catch(function (err) {
+        gsave.disabled = false;
+        gmsg.className = "nz-msg err"; gmsg.textContent = "保存失败：" + err.message;
+      });
+    });
+    gclear.addEventListener("click", function () {
+      if (!confirm("删除全局备注？")) return;
+      apiDelete("_global").then(function () {
+        gta.value = ""; gmsg.className = "nz-msg"; gmsg.textContent = "已删除";
+        updateGlobalBtn();
+        if (state.tab === "feed" && state.cat === "notes") renderFeed();
+      }).catch(function (err) {
+        gmsg.className = "nz-msg err"; gmsg.textContent = "删除失败：" + err.message;
+      });
+    });
+    document.addEventListener("click", function (e) {
+      if (gp.hidden) return;
+      if (gp.contains(e.target) || gb.contains(e.target)) return;
+      closeG();
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !gp.hidden) closeG(); });
+  }
+
   /* ---------------- 交互 ---------------- */
   function wire() {
     document.getElementById("tabs").addEventListener("click", function (e) {
@@ -942,6 +1238,8 @@
     var saved = null;
     try { saved = localStorage.getItem("mr7-dash-theme"); } catch (e) {}
     if (saved === "light") { document.documentElement.setAttribute("data-theme", "light"); btn.textContent = "🌙"; }
+
+    wireNotes();
   }
 
   boot();
