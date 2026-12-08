@@ -1,6 +1,16 @@
 # MR.7 数据看板
 
-纯静态看板：`index.html` + `data.json`，无后端、无外部依赖（图表是手写 SVG），可直接丢到 GitHub Pages / Cloudflare Pages，永久免费。
+**线上地址（已上线）：https://laydr3am37.github.io/replicas-test/**
+
+纯静态看板：`index.html` + `data.json`，无后端、无外部依赖（图表是手写 SVG），托管在 GitHub Pages，永久免费。
+
+## 更新数据（每次只要两步）
+
+```bash
+cd work/mr7-dashboard
+python3 build.py            # 把新 data.json 内嵌进 index.html
+./deploy.sh                 # 提交并推到 GitHub，Pages 自动重建（约 30–60 秒）
+```
 
 ```
 dashboard/
