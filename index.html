@@ -2509,32 +2509,38 @@
         var volLine = "";
         if (macroVol) {
           var vol = (a.volumes || [])[idx];
+          var volTxt = "";
           if (vol != null) {
             var avg = macroAvgVol(a, idx, 30);
             var mult = avg ? (vol / avg) : null;
-            volLine = '<span style="color:#8fa0b5"> · 量 ' + macroVolText(vol) + esc(a.volume_unit || "") +
-              (mult ? "（" + mult.toFixed(2) + "× 30日均量）" : "") + "</span>";
+            volTxt = "量 " + macroVolText(vol) + esc(a.volume_unit || "") +
+              (mult ? " · " + mult.toFixed(2) + "× 30 日均量" : "");
           } else if (a.volume_outliers && a.volume_outliers[idx] != null) {
-            volLine = '<span style="color:#8fa0b5"> · 量口径异常（原始 ' + macroVolText(a.volume_outliers[idx]) + "）</span>";
+            volTxt = "量口径异常（原始 " + macroVolText(a.volume_outliers[idx]) + "）";
           } else if (closed) {
-            volLine = '<span style="color:#6c7d92"> · 休市 · 价格沿用前值</span>';
+            volTxt = "休市 · 价格沿用前值";
           } else if (!a.volume_available) {
-            volLine = '<span style="color:#6c7d92"> · 无公开成交量</span>';
+            volTxt = "无公开成交量";
+          }
+          if (volTxt) {
+            volLine = '<div style="margin-left:15px;font-size:11px;line-height:1.45;color:' +
+              (vol != null ? cssVar("--muted") : cssVar("--muted2")) + '">' + volTxt + "</div>";
           }
         }
         rows.push({
           pct: pct == null ? -1e9 : pct,
-          html: '<div style="display:flex;align-items:baseline;gap:8px;font-size:12px;line-height:1.55">' +
-            '<span style="width:7px;height:7px;border-radius:2px;background:' + (MACRO_COLOR[a.key] || "#888") + ';flex:0 0 auto;transform:translateY(-1px)"></span>' +
-            '<span style="min-width:74px;color:' + cssVar("--text") + '">' + esc(a.emoji + " " + a.name) + '</span>' +
-            '<span style="font-weight:650;font-variant-numeric:tabular-nums;color:' + (p.cls === "u" ? "#f0736a" : p.cls === "d" ? "#2fbf8f" : cssVar("--muted2")) + '">' + p.txt + '</span>' +
-            '<span style="color:' + cssVar("--muted") + ';font-variant-numeric:tabular-nums">' + macroNum(v, a.decimals) + '</span>' +
-            volLine + '</div>'
+          html: '<div style="margin-bottom:5px">' +
+            '<div style="display:flex;align-items:baseline;gap:8px;font-size:12px;line-height:1.5">' +
+              '<span style="width:7px;height:7px;border-radius:2px;background:' + (MACRO_COLOR[a.key] || "#888") + ';flex:0 0 auto;transform:translateY(-1px)"></span>' +
+              '<span style="min-width:66px;color:' + cssVar("--text") + '">' + esc(a.emoji + " " + a.name) + '</span>' +
+              '<span style="min-width:54px;text-align:right;font-weight:650;font-variant-numeric:tabular-nums;color:' + (p.cls === "u" ? "#f0736a" : p.cls === "d" ? "#2fbf8f" : cssVar("--muted2")) + '">' + p.txt + '</span>' +
+              '<span style="color:' + cssVar("--muted") + ';font-variant-numeric:tabular-nums">' + macroNum(v, a.decimals) + '</span>' +
+            "</div>" + volLine + "</div>"
         });
       }
       rows.sort(function (a, b) { return b.pct - a.pct; });
       var head = '<div style="font-size:12px;color:' + cssVar("--muted2") + ';margin-bottom:6px">' + day + " " + macroWeekday(idx) + '</div>';
-      var tail = macroVol ? '<div style="font-size:11px;color:' + cssVar("--muted2") + ';margin-top:5px;border-top:1px solid ' + cssVar("--line") + ';padding-top:4px">量 = 当日真实成交量；x× = 相对近 30 日均量的放量倍数</div>' : "";
+      var tail = macroVol ? '<div style="font-size:10.5px;color:' + cssVar("--muted2") + ';margin-top:6px;border-top:1px solid ' + cssVar("--line") + ';padding-top:5px">量 = 当日真实成交量；x× = 相对近 30 日均量的放量倍数</div>' : "";
       return head + rows.map(function (r) { return r.html; }).join("") + tail;
     };
   }
@@ -2619,7 +2625,7 @@
         backgroundColor: cssVar("--panel") || "#111923",
         borderColor: cssVar("--line2") || "rgba(255,255,255,.13)", borderWidth: 1, padding: [10, 12],
         textStyle: { color: text, fontSize: 12 },
-        extraCssText: "border-radius:11px;box-shadow:0 22px 44px -22px rgba(0,0,0,.85);max-width:360px;",
+        extraCssText: "border-radius:11px;box-shadow:0 22px 44px -22px rgba(0,0,0,.85);max-width:300px;white-space:normal;",
         axisPointer: { type: "line", lineStyle: { color: line, width: 1 } },
         formatter: macroTooltip(from)
       },
