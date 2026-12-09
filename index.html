@@ -2516,6 +2516,8 @@
               (mult ? "（" + mult.toFixed(2) + "× 30日均量）" : "") + "</span>";
           } else if (a.volume_outliers && a.volume_outliers[idx] != null) {
             volLine = '<span style="color:#8fa0b5"> · 量口径异常（原始 ' + macroVolText(a.volume_outliers[idx]) + "）</span>";
+          } else if (closed) {
+            volLine = '<span style="color:#6c7d92"> · 休市 · 价格沿用前值</span>';
           } else if (!a.volume_available) {
             volLine = '<span style="color:#6c7d92"> · 无公开成交量</span>';
           }
