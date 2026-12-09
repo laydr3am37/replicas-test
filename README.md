@@ -16,9 +16,31 @@ python3 build.py            # 把新 data.json 内嵌进 index.html
 dashboard/
 ├── index.html   ← 页面（样式与脚本都内联，另含一份内嵌兜底数据）
 ├── data.json    ← 唯一数据源：条目、价格、任务状态、演唱会进展
-├── build.py     ← 把 data.json 内嵌进 index.html，保证双击本地打开也能看
+├── fetch_macro.py ← 抓 6 个标的近 1 年日线（收盘价 + 成交量）→ public/macro.json
+├── build.py     ← 把 data.json 与 public/macro.json 内嵌进 index.html，保证双击本地打开也能看
 └── README.md
 ```
+
+## 宏观趋势（📈 宏观横向趋势）
+
+六个标的同轴对比：美元指数 DXY、WTI 原油、比特币、标普 500、上证指数、USD/CNY。
+
+- 数据：`fetch_macro.py` 走 Yahoo Finance Chart API v8（免 API Key），近 1 年日线，输出 `public/macro.json`。
+- 切换窗口 7 天 / 30 天（默认）/ 90 天 / 1 年，以窗口起点为 0% 归一化，不同量纲可直接比强弱。
+- 勾选「显示交易量（换手频率）」后，下方出现成交量柱：柱高＝当日成交量 ÷ 该标的近 30 日均量（放量倍数）。
+  外汇（CNY=X）和美元指数（DX-Y.NYB）在公开源没有成交量，如实留 null，图里标「无公开成交量」。
+- 图表库 ECharts 放在 `public/vendor/echarts.min.js`（本地文件，不发外部请求，断网也能开）。
+
+更新宏观数据：
+
+```bash
+cd work/mr7-dashboard
+python3 fetch_macro.py      # 抓最新 1 年日线 → public/macro.json（约 40 秒，逐个请求防限流）
+python3 build.py            # 内嵌到 index.html
+./deploy.sh                 # 推送上线
+```
+
+`fetch_macro.py --check` 只抓取不落盘。抓取失败会退避重试并换 query1/query2 入口；仍失败则不写文件（不会用旧数据冒充新数据）。
 
 ## 本地打开
 

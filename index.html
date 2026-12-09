@@ -2600,7 +2600,7 @@
 
     var yAxes = macroVol
       ? [{ type: "value", scale: true, gridIndex: 0, axisLabel: { color: muted, fontSize: 11, formatter: "{value}%" }, splitLine: { lineStyle: { color: line, type: "dashed", opacity: 0.55 } } },
-         { type: "value", gridIndex: 1, min: 0, max: function (v) { return Math.max(2, Math.min(Math.ceil(v.max + 0.5), 8)); }, splitNumber: 3, axisLabel: { color: muted, fontSize: 10.5, formatter: "{value}×" }, splitLine: { lineStyle: { color: line, type: "dashed", opacity: 0.35 } } }]
+         { type: "value", gridIndex: 1, min: 0, max: function (v) { return Math.max(2, Math.min(Math.ceil((v.max + 0.2) / 2) * 2, 8)); }, splitNumber: 3, axisLabel: { color: muted, fontSize: 10.5, formatter: "{value}×" }, splitLine: { lineStyle: { color: line, type: "dashed", opacity: 0.35 } } }]
       : [{ type: "value", scale: true, axisLabel: { color: muted, fontSize: 11, formatter: "{value}%" }, splitLine: { lineStyle: { color: line, type: "dashed", opacity: 0.55 } } }];
 
     return {
