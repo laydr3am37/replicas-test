@@ -31,7 +31,7 @@ for i in $(seq 1 18); do
 done
 
 echo "== 4/4 线上实测"
-for p in / /data.json /public/hotspots.json /public/concerts.json /public/prices.json; do
+for p in / /data.json /public/hotspots.json /public/concerts.json /public/prices.json /public/macro.json /public/vendor/echarts.min.js; do
   printf "   %-26s " "$p"
   curl -s -o /dev/null -w 'HTTP %{http_code}\n' "${URL%/}$p"
 done
