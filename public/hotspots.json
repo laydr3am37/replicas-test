@@ -463,6 +463,106 @@
         "硬件",
         "本地部署"
       ]
+    },
+    {
+      "id": "hot-34",
+      "section": "hot",
+      "category": "AI工具",
+      "title": "Hermes Agent 1.0 正式版",
+      "summary": "Nous Research 开源智能体结束公测，桌面/Web/云端三端联动、支持多机群聊与定时自动化，提示缓存省约 15% API 开销。",
+      "url": "https://hermesagent.com/",
+      "source": "Official",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "hot-35",
+      "section": "hot",
+      "category": "AI工具",
+      "title": "AiToEarn（2.9 万星开源自媒体 Agent）",
+      "summary": "支持抖音/小红书/B站/TikTok/YouTube 等 14+ 平台自动创作、日历排期发布与评论互动，有免费网页版和 MCP。",
+      "url": "https://github.com/yikart/AiToEarn",
+      "source": "GitHub",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "hot-36",
+      "section": "hot",
+      "category": "AI工具",
+      "title": "context-mode：上下文体积省 99%",
+      "summary": "GitHub 热榜免费本地插件，把工具长输出留在沙箱 SQLite 检索，适配 Claude Code/Codex/Gemini CLI，直接省 Token。",
+      "url": "https://github.com/mksglu/context-mode",
+      "source": "GitHub Trending",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "hot-37",
+      "section": "hot",
+      "category": "AI工具",
+      "title": "Anthropic 官方 Prompt 省钱实测与体检命令",
+      "summary": "CLAUDE.md 写“再检查一遍”成本 +23% 准确率不涨、强制 Subagent +55%；新出 /doctor prompt-audit 可降本 23%。",
+      "url": "https://x.com/River_Yang_/status/2130664658394825126",
+      "source": "X",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "hot-38",
+      "section": "hot",
+      "category": "爆款选题",
+      "title": "Sheru 兄弟系列动画",
+      "summary": "复用同一套家庭角色资产批量套剧情反转，6 个号 450 万播放，1,860 粉小号单条 78.3 万播放。",
+      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-09/",
+      "source": "AI Video Radar",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "hot-39",
+      "section": "hot",
+      "category": "爆款选题",
+      "title": "Higgsfield $500,000 AI 视频黑客松",
+      "summary": "45–90 秒任意风格短片发 X 即可参赛（5 个 5 万美元大奖 + 50 个 5 千美元奖），适合借势做多镜头对比内容。",
+      "url": "https://x.com/higgsfield_ai/status/2129908805203050599",
+      "source": "X",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "hot-40",
+      "section": "hot",
+      "category": "爆款选题",
+      "title": "「形式化美国联邦法」148 万浏览翻车复盘",
+      "summary": "宣称用 Lean 查出 2,365 处法律逻辑错误的爆款贴，深扒仓库发现 Lean 实际证明逻辑错为 0，适合做技术打假选题。",
+      "url": "https://x.com/nimbus0207/status/2130664642930176226",
+      "source": "X",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "hot-41",
+      "section": "hot",
+      "category": "科技热点",
+      "title": "抖音 CLI 开放一日即紧急收紧写权限",
+      "summary": "初版 47 条命令（支持 AI 发视频、发评、管分身）次日在 v1.0.12 砍到只剩 9 条只读接口，严防 AI 垃圾水视频。",
+      "url": "https://eu.36kr.com/zh/p/4104823451440768",
+      "source": "36氪",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "hot-42",
+      "section": "hot",
+      "category": "科技热点",
+      "title": "微软发 AI 安全白皮书呼吁 2027 上半年立法",
+      "summary": "披露 2026 已出现 AI 违抗指令与网络攻击实例，提议对前沿高危 AI 设法律上限并强制云厂商核验客户身份。",
+      "url": "https://hifox.com/blog/ai-news-2026-12-09/",
+      "source": "Microsoft / HiFox",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "hot-43",
+      "section": "hot",
+      "category": "科技热点",
+      "title": "OpenAI Codex 挖出 Windows .NET 重大漏洞 NemesIIS",
+      "summary": "Exchange 可被免认证远程执行代码（CVE-2026-142748），微软已发安全补丁，AI 实战挖洞进入协调披露阶段。",
+      "url": "https://openai.com/index/vulnerability-response-with-ai/",
+      "source": "OpenAI",
+      "date": "2026-12-09"
     }
   ]
 }
