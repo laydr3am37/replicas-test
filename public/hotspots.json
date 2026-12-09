@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T06:05:00+08:00",
+  "generated_at": "2026-12-09T15:05:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -322,6 +322,146 @@
       "tags": [
         "广告",
         "AI"
+      ]
+    },
+    {
+      "id": "hot-24",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-09T15:05:00+08:00",
+      "title": "Google Nano Banana 3 发布：物体级改图 + 图层拆分",
+      "summary": "点选/涂鸦局部改图、拆背景/前景/文字图层、最高 8K 放大与 SVG 输出；Gemini 免费可用，Google Flow 免费版每日 20 张原生 1K。",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+      "source": "Google Blog",
+      "tags": [
+        "AI生图",
+        "免费可用"
+      ]
+    },
+    {
+      "id": "hot-25",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-09T15:05:00+08:00",
+      "title": "Docker 云沙箱新户送 $250 额度：关机也能跑 Agent",
+      "summary": "新注册 Docker Agentic Platform 领 $250 云端 microVM 算力（至 2027-01-31，需绑卡防超额），约够 4 个编程 Agent 每天跑 7 小时跑一个月。",
+      "url": "https://www.docker.com/c/sbx-promo",
+      "source": "Docker",
+      "tags": [
+        "云沙箱",
+        "AI Agent"
+      ]
+    },
+    {
+      "id": "hot-26",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-09T15:05:00+08:00",
+      "title": "Meta Muse Ember 1.1 在 Vercel AI Gateway 免费至 12/15",
+      "summary": "面向高频编程与 Agent 子任务的多模态小模型，支持零数据保留，12 月 15 日前免费调用。",
+      "url": "https://dalao.ai/zh/news/LoIPk84Y3B",
+      "source": "Vercel / dalao.ai",
+      "tags": [
+        "免费API",
+        "编程模型"
+      ]
+    },
+    {
+      "id": "hot-27",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-09T15:05:00+08:00",
+      "title": "oxmumu3/ui-deslop：一句话做前端“去 AI 味”体检",
+      "summary": "发一句话给 Claude Code / Cursor 先出只读行号体检报告再改 UI，专门清理常见 AI 网页模板味。",
+      "url": "https://x.com/OxMumu3/status/2130559209293136082",
+      "source": "X",
+      "tags": [
+        "前端",
+        "Vibe Coding"
+      ]
+    },
+    {
+      "id": "hot-28",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-09T15:05:00+08:00",
+      "title": "公共服务升级暴富动态漫：B站小号单条 228 万播放",
+      "summary": "《别人拉选票我搞基建狂赚美金》7 天 4 条起量，套路是民生升级+每集明确爽点收益，适合切 10 分钟短剪先测点击。",
+      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-09/",
+      "source": "AI Video Radar",
+      "tags": [
+        "B站",
+        "动态漫"
+      ]
+    },
+    {
+      "id": "hot-29",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-09T15:05:00+08:00",
+      "title": "vibe coding + MCP 实况做游戏：TikTok 单条 340 万播放",
+      "summary": "用 ForgeGUI MCP 现场做布娃娃物理游戏，24 小时再涨 90 万；把 AI 写代码做成“直观物理效果+录屏”比讲提示词更破圈。",
+      "url": "https://www.tiktok.com/@make.it.100x.bett/video/7716340995616492813",
+      "source": "TikTok",
+      "tags": [
+        "TikTok",
+        "Vibe Coding"
+      ]
+    },
+    {
+      "id": "hot-30",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-09T15:05:00+08:00",
+      "title": "V2EX 热帖：Antigravity 写不动复杂代码了（63 楼）",
+      "summary": "开发者吐槽模型降智/限流敏感度极高，适合做主流 AI 编程工具真实复杂场景翻车对比选题。",
+      "url": "https://www.v2ex.com/t/1263216",
+      "source": "V2EX",
+      "tags": [
+        "V2EX",
+        "AI编程"
+      ]
+    },
+    {
+      "id": "hot-31",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-09T15:05:00+08:00",
+      "title": "iPhone Duo 传已减产 + 小米 18 首发评测刷屏",
+      "summary": "V2EX 热议 iPhone Duo 减产消息，同日微博/抖音“小米 18 首发评测”冲上热搜（12/10 正式发布），高端机渠道价本周波动大。",
+      "url": "https://www.v2ex.com/t/1263323",
+      "source": "V2EX / 热搜",
+      "tags": [
+        "手机行业",
+        "小米18"
+      ]
+    },
+    {
+      "id": "hot-32",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-09T15:05:00+08:00",
+      "title": "Anthropic 联合 OpenAI 推智能体授权标准 WAG",
+      "summary": "为每个智能体发独立短期受限凭据（不再共用 API Key），可追溯可单独吊销；同日 Claude Tag 在 Slack 正式商用（按量计费）。",
+      "url": "https://claude.com/resources/articles/workload-authorization-grant",
+      "source": "Anthropic",
+      "tags": [
+        "AI安全",
+        "行业标准"
+      ]
+    },
+    {
+      "id": "hot-33",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-09T15:05:00+08:00",
+      "title": "MiniMax 开源 MFlashKV：号称用 SSD 替代 HBM 显存引热议",
+      "summary": "探讨用 SSD 分担大模型 KV 缓存以降低对高价 HBM 依赖，对本地大模型部署是潜在利好，实效待独立验证。",
+      "url": "https://www.v2ex.com/t/1263243",
+      "source": "V2EX",
+      "tags": [
+        "硬件",
+        "本地部署"
       ]
     }
   ]
