@@ -1869,6 +1869,7 @@
   }
 
   function applyUnlockUI() {
+    AUTH.unlocked = true;
     PRIV_STATE = "ready";
     setPrivateData(true);
     updateLockChrome();
