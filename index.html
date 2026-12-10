@@ -535,6 +535,48 @@
   .atable .nz-meta{margin-left:0}
   @media (max-width:880px){.atable{min-width:780px}}
 
+  /* ---- 资产：工具栏按钮 / 行内操作 / 新增·编辑弹窗 ---- */
+  .asset-tools{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+  .abtn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:12.8px;font-weight:620;color:var(--text);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 13px;cursor:pointer;transition:.15s;white-space:nowrap;line-height:1.3}
+  .abtn:hover{border-color:rgba(79,140,255,.55);transform:translateY(-1px)}
+  .abtn.pri{color:#fff;background:linear-gradient(145deg,var(--accent),var(--accent2));border-color:transparent;box-shadow:0 10px 22px -14px rgba(79,140,255,.95)}
+  .abtn.pri:hover{filter:brightness(1.07);border-color:transparent}
+  .abtn[disabled]{opacity:.55;cursor:default;transform:none}
+  .arowacts{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 2px}
+  .arowacts .nz-btn{font-size:11.3px;padding:3px 9px}
+  .aflag{font-size:9.6px;font-weight:700;letter-spacing:.3px;padding:1px 6px;border-radius:5px;border:1px solid;white-space:nowrap;line-height:1.5}
+  .aflag.custom{color:#ffe6b3;background:rgba(240,180,41,.15);border-color:rgba(240,180,41,.32)}
+  .aflag.edited{color:#bcd4ff;background:rgba(79,140,255,.16);border-color:rgba(79,140,255,.32)}
+  html[data-theme="light"] .aflag.custom{color:#8a5a00}
+  html[data-theme="light"] .aflag.edited{color:#1d4ed8}
+  .anote{font-size:11.9px;color:var(--muted);margin-top:5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+
+  .amask{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:26px 16px 40px;overflow:auto;background:rgba(4,8,14,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .amask[hidden]{display:none}
+  .apanel{width:min(760px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:0 40px 90px -34px rgba(0,0,0,.9);animation:apop .16s ease-out}
+  @keyframes apop{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+  .ahd{display:flex;align-items:center;gap:10px;padding:15px 20px;border-bottom:1px solid var(--line)}
+  .ahd h3{margin:0;font-size:15px;font-weight:650;letter-spacing:.2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ahd .x{margin-left:auto;border:0;background:transparent;color:var(--muted2);font-size:21px;line-height:1;cursor:pointer;padding:2px 9px;border-radius:8px}
+  .ahd .x:hover{color:var(--text);background:var(--panel2)}
+  .abody{padding:16px 20px 2px;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+  .af{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .af.wide{grid-column:1 / -1}
+  .af label{font-size:11.6px;color:var(--muted2);font-weight:620;letter-spacing:.2px}
+  .af label b{color:var(--hot);font-weight:700}
+  .af input,.af select,.af textarea{width:100%;font-family:inherit;font-size:13px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;outline:none;min-width:0;transition:.15s}
+  .af textarea{min-height:56px;resize:vertical;line-height:1.55}
+  .af input:focus,.af select:focus,.af textarea:focus{border-color:rgba(79,140,255,.55);box-shadow:0 0 0 3px rgba(79,140,255,.13)}
+  .af input[type=date]{color-scheme:dark}
+  html[data-theme="light"] .af input[type=date]{color-scheme:light}
+  .af .hint{font-size:10.8px;color:var(--muted2);line-height:1.45}
+  .aft{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 20px 17px;border-top:1px solid var(--line);margin-top:15px}
+  .aft .msg{font-size:12px;color:var(--muted)}
+  .aft .msg.err{color:#f87171}
+  .aft .msg.ok{color:#34d399}
+  .aft .sp{flex:1}
+  @media (max-width:640px){.abody{grid-template-columns:1fr}.amask{padding:12px 10px 30px}}
+
   /* ---------- 📈 宏观趋势 ---------- */
   .macro-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
   .macro-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:650;letter-spacing:.2px}
@@ -904,6 +946,9 @@
           <input id="assetSearch" type="search" placeholder="搜索名称 / 规格 / 标签，例如：域名、VPS、iPhone" autocomplete="off">
           <button class="clr" id="clearAssetSearch" aria-label="清空">×</button>
         </div>
+        <div class="asset-tools">
+          <button class="abtn pri" id="assetAddBtn" title="新增一项资产，存到云端 KV">＋ 新增资产</button>
+        </div>
       </div>
 
       <div class="feedmeta">
@@ -921,18 +966,54 @@
       <div class="flow" style="margin-top:14px">
         <div class="card card-pad">
           <h4>怎么改这份清单</h4>
-          <p>数据只在 <code>public/assets.json</code> 的 <code>assets[]</code> 里；改完跑 <code>python3 build.py &amp;&amp; ./deploy.sh</code> 即上线。定时任务和 P7 都只动这一个文件，不碰 <code>data.json</code>。</p>
+          <p>直接在网页上改：右上「＋ 新增资产」加一条，每行「✏️ 编辑」改名称、状态、价格、日期、备注。改动存到 Cloudflare KV（<code>asset_edit:&lt;id&gt;</code> / <code>asset_custom:&lt;id&gt;</code>），换设备打开也在。</p>
         </div>
         <div class="card card-pad">
           <h4>状态与提醒口径</h4>
-          <p>状态取 <code>running / available / reviewing / pending / frozen</code>；<code>remindDate</code> 已过或 7 天内到期标黄，过期标红，整行也跟着高亮。</p>
+          <p>状态取 <code>running / available / reviewing / pending / frozen</code>；<code>remindDate</code> 7 天内到期标黄、已过标红，整行也跟着高亮。带「已改」「新增」标的行是页面改过的。</p>
         </div>
         <div class="card card-pad">
-          <h4>在页面上写备注</h4>
-          <p>每行右下角「📝 备注 / 跟进」写的内容存云端，P7 下次巡检能看到；要改价格、日期就直接改 <code>assets.json</code>。</p>
+          <h4>备注与默认值</h4>
+          <p>每行「📝 备注 / 跟进」写给 P7 看（存 <code>asset:&lt;id&gt;</code>）；「✏️ 编辑」里的备注只属于这项资产。编辑过的内置项可点「↺ 还原」回到 <code>public/assets.json</code> 默认值。</p>
         </div>
       </div>
     </section>
+
+    <div class="amask" id="assetModal" hidden>
+      <div class="apanel" role="dialog" aria-modal="true" aria-labelledby="assetModalTitle">
+        <div class="ahd">
+          <h3 id="assetModalTitle">新增资产</h3>
+          <button class="x" id="assetModalX" aria-label="关闭">×</button>
+        </div>
+        <form id="assetForm" autocomplete="off" novalidate>
+          <div class="abody">
+            <div class="af wide"><label for="afName">名称 <b>*</b></label><input id="afName" type="text" maxlength="80" placeholder="例如：1TB NVMe SSD / example.com"></div>
+            <div class="af wide"><label for="afSpec">规格 / 说明</label><input id="afSpec" type="text" maxlength="200" placeholder="例如：京东京造 · PCIe4 · 5 年保"></div>
+            <div class="af"><label for="afCat">分类</label><select id="afCat"><option value="domain">🌐 域名</option><option value="cloud">☁️ VPS与云</option><option value="device">📱 设备</option><option value="software">🧩 软件与服务</option></select></div>
+            <div class="af"><label for="afStatus">状态</label><select id="afStatus"><option value="running">运行中</option><option value="available">可用</option><option value="reviewing">审核中</option><option value="pending">待核验</option><option value="frozen">已停用</option></select></div>
+            <div class="af"><label for="afPrice">价格</label><input id="afPrice" type="text" maxlength="40" placeholder="¥0 / 自有 / 既有账单"></div>
+            <div class="af"><label for="afCycle">计费周期</label><input id="afCycle" type="text" maxlength="60" placeholder="月付 / 年付 / 一次性购入"></div>
+            <div class="af"><label for="afMonthly">折算月费（元）</label><input id="afMonthly" type="number" step="0.01" min="0" placeholder="留空＝不并入固定支出统计"></div>
+            <div class="af"><label for="afStatusText">状态文案（可选）</label><input id="afStatusText" type="text" maxlength="24" placeholder="留空用状态默认文案"></div>
+            <div class="af"><label for="afApplied">申请 / 入手日期</label><input id="afApplied" type="date"></div>
+            <div class="af"><label for="afMaint">最近维护日期</label><input id="afMaint" type="date"></div>
+            <div class="af"><label for="afRemind">维护 / 续费提醒日</label><input id="afRemind" type="date"></div>
+            <div class="af"><label for="afUrgency">关注级别</label><select id="afUrgency"><option value="low">普通</option><option value="high">重点关注（进「需跟进」）</option></select></div>
+            <div class="af wide"><label for="afMaintNote">维护提醒内容</label><input id="afMaintNote" type="text" maxlength="200" placeholder="例如：12-20 前确认续费 / 到期前 7 天提醒"></div>
+            <div class="af wide"><label for="afNote">备注</label><textarea id="afNote" maxlength="600" placeholder="怎么用、账号在哪台机、下次要干什么…"></textarea></div>
+            <div class="af wide"><label for="afTags">标签（逗号分隔）</label><input id="afTags" type="text" maxlength="120" placeholder="SSD, 京东, 保修到 2029"></div>
+          </div>
+          <div class="aft">
+            <button type="submit" class="abtn pri" id="assetSaveBtn">保存</button>
+            <button type="button" class="abtn" id="assetCancelBtn">取消</button>
+            <button type="button" class="nz-btn danger" id="assetResetBtn" hidden>↺ 还原默认</button>
+            <button type="button" class="nz-btn danger" id="assetDeleteBtn" hidden>删除这项</button>
+            <span class="sp"></span>
+            <span class="msg" id="assetFormMsg"></span>
+          </div>
+        </form>
+      </div>
+    </div>
   </main>
 
   <div class="gpanel" id="globalPanel" hidden>
@@ -1086,13 +1167,18 @@
     }).join("") + "</div>";
   }
 
-  function actionCount(k) {
-    return Object.keys(NOTES).filter(function (id) { return id.indexOf("cal:") !== 0 && id.indexOf("asset:") !== 0 && NOTES[id] && NOTES[id].actionChoice === k; }).length;
+  /* 资产编辑用的 itemId 前缀：asset_edit: 内置条目覆盖 / asset_custom: 页面新增条目 */
+  function isAssetMetaKey(id) {
+    return id.indexOf("asset_edit:") === 0 || id.indexOf("asset_custom:") === 0;
   }
 
-  /* 普通资讯流只算资讯条目，日历（cal:）与资产（asset:）的备注单独统计，互不污染 */
+  function actionCount(k) {
+    return Object.keys(NOTES).filter(function (id) { return id.indexOf("cal:") !== 0 && id.indexOf("asset:") !== 0 && !isAssetMetaKey(id) && NOTES[id] && NOTES[id].actionChoice === k; }).length;
+  }
+
+  /* 普通资讯流只算资讯条目，日历（cal:）、资产备注（asset:）与资产编辑数据单独统计，互不污染 */
   function notesCount() {
-    return Object.keys(NOTES).filter(function (id) { return id.indexOf("cal:") !== 0 && id.indexOf("asset:") !== 0; }).length;
+    return Object.keys(NOTES).filter(function (id) { return id.indexOf("cal:") !== 0 && id.indexOf("asset:") !== 0 && !isAssetMetaKey(id); }).length;
   }
   function noteHeaders() { return { "Content-Type": "application/json", "X-Notes-Key": NOTES_KEY }; }
 
@@ -1192,6 +1278,7 @@
   }
 
   function refreshNotesUI() {
+    if (NOTES_STATE === "ready") syncAssetOverlay();
     updateCalBadge();
     if (document.querySelector(".nz-edit:not([hidden])")) return;
     renderChips();
@@ -2549,6 +2636,123 @@
   };
   var ASSET_STATUS = { running: "运行中", available: "可用", reviewing: "审核中", pending: "待核验", frozen: "已停用" };
 
+  /* ---- 页面新增 / 编辑资产 ----
+     存 Cloudflare KV（复用 /notes）：asset_edit:<id> = 覆盖内置条目，asset_custom:<id> = 用户新增条目。
+     public/assets.json 仍是基线与默认值，这里只做叠加、不写回公开文件；KV 不可用时退 localStorage。
+     注意：改价、改日期都在这里，跟行内「📝 备注 / 跟进」的 asset:<id> 互不影响。 */
+  var ASSET_LS_KEY = "mr7-asset-overlay-v1";
+  var ASSET_EDIT = {};      /* id -> 整条资产（覆盖 assets.json 同 id 那项） */
+  var ASSET_CUSTOM = {};    /* id -> 整条资产（页面新增） */
+  var ASSET_TOUCH = {};     /* id -> true：本机改过、还没成功推上云端 */
+  var ASSET_TS = {};        /* id -> 本机副本时间戳（防 KV 最终一致期误删） */
+  var ASSET_FORM = { mode: "new", id: null };
+
+  function mix() {
+    var o = {};
+    for (var i = 0; i < arguments.length; i++) {
+      var s = arguments[i];
+      if (!s) continue;
+      for (var k in s) { if (Object.prototype.hasOwnProperty.call(s, k)) o[k] = s[k]; }
+    }
+    return o;
+  }
+
+  function loadAssetLocal() {
+    try {
+      var raw = localStorage.getItem(ASSET_LS_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && o.edit && typeof o.edit === "object") ASSET_EDIT = o.edit;
+      if (o && o.custom && typeof o.custom === "object") ASSET_CUSTOM = o.custom;
+      if (o && o.touch && typeof o.touch === "object") ASSET_TOUCH = o.touch;
+      if (o && o.ts && typeof o.ts === "object") ASSET_TS = o.ts;
+    } catch (e) {}
+  }
+  function saveAssetLocal() {
+    try {
+      localStorage.setItem(ASSET_LS_KEY, JSON.stringify({ edit: ASSET_EDIT, custom: ASSET_CUSTOM, touch: ASSET_TOUCH, ts: ASSET_TS }));
+    } catch (e) {}
+  }
+  loadAssetLocal();
+
+  function assetFromNote(id, text) {
+    var t = String(text || "").trim();
+    if (!t || t.charAt(0) !== "{") return null;
+    try {
+      var o = JSON.parse(t);
+      if (!o || typeof o !== "object" || !o.name) return null;
+      o.id = id;
+      return o;
+    } catch (e) { return null; }
+  }
+
+  /* 把 KV 里的资产改动并到本机；本机没推成功的补推一次 */
+  function syncAssetOverlay() {
+    if (NOTES_STATE !== "ready") return;
+    var changed = false;
+    Object.keys(NOTES).forEach(function (k) {
+      var isEdit = k.indexOf("asset_edit:") === 0;
+      var isCustom = k.indexOf("asset_custom:") === 0;
+      if (!isEdit && !isCustom) return;
+      var id = k.slice(isEdit ? 11 : 13);
+      if (!id || ASSET_TOUCH[id]) return;
+      var a = assetFromNote(id, (NOTES[k] && NOTES[k].text) || "");
+      if (!a) return;
+      if (isEdit) ASSET_EDIT[id] = a; else ASSET_CUSTOM[id] = a;
+      ASSET_TS[id] = Date.now();
+      changed = true;
+    });
+    /* 云端已删、且本机很久没动过的，跟着清掉（15 分钟内刚改的先留着，躲 KV 最终一致） */
+    var now = Date.now();
+    Object.keys(ASSET_EDIT).forEach(function (id) {
+      if (!ASSET_TOUCH[id] && !NOTES["asset_edit:" + id] && now - (ASSET_TS[id] || 0) > 900000) { delete ASSET_EDIT[id]; changed = true; }
+    });
+    Object.keys(ASSET_CUSTOM).forEach(function (id) {
+      if (!ASSET_TOUCH[id] && !NOTES["asset_custom:" + id] && now - (ASSET_TS[id] || 0) > 900000) { delete ASSET_CUSTOM[id]; changed = true; }
+    });
+    if (changed) saveAssetLocal();
+    Object.keys(ASSET_TOUCH).forEach(function (id) { assetKvPush(id, true); });
+  }
+
+  /* 合并后的清单：assets.json 基线 → 内置覆盖 → 页面新增 */
+  function assetList() {
+    var base = (ASSETS && ASSETS.assets) || [];
+    var out = base.map(function (a) {
+      var e = ASSET_EDIT[a.id];
+      return e ? mix(a, e, { id: a.id, _edited: true }) : a;
+    });
+    Object.keys(ASSET_CUSTOM).forEach(function (id) {
+      var c = ASSET_CUSTOM[id];
+      if (c) out.push(mix(c, { id: id, _custom: true }));
+    });
+    return out;
+  }
+  function findAsset(id) {
+    var list = assetList();
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; }
+    return null;
+  }
+  function updateAssetBadge() {
+    var n = document.getElementById("cAssets");
+    if (n && ASSETS) n.textContent = assetList().length;
+  }
+
+  /* 推一条资产改动到 KV；silent=true 时失败不抛错（留给下次重试） */
+  function assetKvPush(id, silent) {
+    var custom = !!ASSET_CUSTOM[id];
+    var a = custom ? ASSET_CUSTOM[id] : ASSET_EDIT[id];
+    if (!a) return Promise.resolve();
+    var key = (custom ? "asset_custom:" : "asset_edit:") + id;
+    var text = JSON.stringify(a);
+    if (text.length > 3800) return Promise.reject(new Error("内容太长（云端单条上限 4000 字）"));
+    ASSET_TOUCH[id] = true; ASSET_TS[id] = Date.now(); saveAssetLocal();
+    return apiSave(key, text, "note").then(function () {
+      delete ASSET_TOUCH[id]; ASSET_TS[id] = Date.now(); saveAssetLocal();
+    }).catch(function (err) {
+      if (!silent) throw err;
+    });
+  }
+
   function loadAssets() {
     function inlineAssets() {
       var el = document.getElementById("fallback-assets");
@@ -2559,8 +2763,7 @@
     }
     function done(o) {
       ASSETS = o; ASSETS_STATE = "ready"; ASSETS_ERR = "";
-      var n = document.getElementById("cAssets");
-      if (n) n.textContent = o.assets.length;
+      updateAssetBadge();
       renderAssetChips();
       if (state.tab === "assets") renderAssets();
     }
@@ -2606,7 +2809,7 @@
   function renderAssetChips() {
     var el = document.getElementById("assetChips");
     if (!el) return;
-    var all = (ASSETS && ASSETS.assets) || [];
+    var all = assetList();
     var c = { all: all.length, domain: 0, cloud: 0, device: 0, software: 0 };
     all.forEach(function (a) { if (c[a.cat] != null) c[a.cat]++; });
     var needN = all.filter(assetNeed).length;
@@ -2620,11 +2823,11 @@
   function assetFiltered() {
     var q = (state.aq || "").trim().toLowerCase();
     var order = { domain: 0, cloud: 1, device: 2, software: 3 };
-    var list = ((ASSETS && ASSETS.assets) || []).filter(function (a) {
+    var list = assetList().filter(function (a) {
       if (state.acat !== "all" && a.cat !== state.acat) return false;
       if (state.aneed && !assetNeed(a)) return false;
       if (!q) return true;
-      var hay = [a.name, a.spec, a.statusText, a.maintenanceNote, (a.tags || []).join(" ")].join(" ").toLowerCase();
+      var hay = [a.name, a.spec, a.statusText, a.maintenanceNote, a.note, (a.tags || []).join(" ")].join(" ").toLowerCase();
       return hay.indexOf(q) >= 0;
     });
     list.sort(function (a, b) {
@@ -2646,10 +2849,18 @@
     var rcls = d == null ? "none" : (d < 0 ? "late" : (d <= 7 ? "soon" : "none"));
     var rtxt = d == null ? "无定期提醒"
       : (d < 0 ? "⚠️ 已逾期 " + Math.abs(d) + " 天" : (d === 0 ? "⏰ 今天到期" : "⏳ 还有 " + d + " 天"));
+    var flag = a._custom ? '<span class="aflag custom">新增</span>' : (a._edited ? '<span class="aflag edited">已改</span>' : "");
+    var acts = '<div class="arowacts">' +
+      '<button class="nz-btn" data-aedit="' + esc(a.id) + '" title="改名称、状态、价格、日期、备注">✏️ 编辑</button>' +
+      (a._custom
+        ? '<button class="nz-btn danger" data-adel="' + esc(a.id) + '" title="从云端和本机删除这项">删除</button>'
+        : (a._edited ? '<button class="nz-btn" data-areset="' + esc(a.id) + '" title="恢复 public/assets.json 默认值">↺ 还原</button>' : "")) +
+      '</div>';
     return '<tr class="' + (assetNeed(a) ? "need" : "") + '">' +
-      '<td><div class="aname">' + esc(a.name) + "</div>" +
+      '<td><div class="aname">' + esc(a.name) + flag + "</div>" +
         '<div class="aspec">' + esc(a.spec) + "</div>" +
         ((a.tags || []).length ? '<div class="atags">' + a.tags.map(function (t) { return '<span class="tag">#' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
+        (a.note ? '<div class="anote">' + esc(a.note) + "</div>" : "") +
       "</td>" +
       '<td><span class="acat">' + c.emoji + " " + c.label + "</span></td>" +
       '<td><div class="aprice">' + esc(a.price || "—") + '</div><div class="acycle">' + esc(a.cycle || "") + "</div></td>" +
@@ -2657,7 +2868,7 @@
       '<td><div class="adate">' + (a.appliedDate ? esc(a.appliedDate) : "—") +
         (a.maintDate ? "<small>维护 " + esc(a.maintDate) + "</small>" : (a.appliedDate ? "<small>申请 / 入手</small>" : "<small>未记录日期</small>")) + "</div></td>" +
       '<td><div class="aremind"><span class="ard ' + rcls + '">' + esc(rtxt) + "</span>" +
-        '<div>' + esc(a.maintenanceNote || "—") + "</div>" + noteZone("asset:" + a.id) + "</div></td></tr>";
+        '<div>' + esc(a.maintenanceNote || "—") + "</div>" + acts + noteZone("asset:" + a.id) + "</div></td></tr>";
   }
 
   function renderAssets() {
@@ -2674,7 +2885,7 @@
       rows.innerHTML = '<tr><td colspan="6"><div class="empty">资产数据没读至：' + esc(ASSETS_ERR) + "。先跑一次 python3 build.py 把 public/assets.json 内嵌进来。</div></td></tr>";
       return;
     }
-    var all = (ASSETS && ASSETS.assets) || [];
+    var all = assetList();
     var active = all.filter(function (a) { return a.status === "running" || a.status === "available"; }).length;
     var needN = all.filter(assetNeed).length;
     var monthly = 0, known = 0, unknown = 0;
@@ -2708,11 +2919,153 @@
       (state.acat === "all" ? "" : "（" + ASSET_CAT[state.acat].label + "）") +
       (state.aneed ? "（只看需跟进）" : "") +
       (state.aq ? "，关键词「" + esc(state.aq) + "」" : "");
-    document.getElementById("assetHint").textContent = "状态与提醒来自 public/assets.json" +
-      (ASSETS.meta && ASSETS.meta.updated_at ? " · 更新于 " + ASSETS.meta.updated_at : "");
+    var nEdit = Object.keys(ASSET_EDIT).length, nNew = Object.keys(ASSET_CUSTOM).length;
+    document.getElementById("assetHint").innerHTML = "状态与提醒来自 public/assets.json" +
+      (ASSETS.meta && ASSETS.meta.updated_at ? " · 更新于 " + esc(ASSETS.meta.updated_at) : "") +
+      (nEdit + nNew ? " · 页面改动 <b>" + nEdit + "</b> 项 / 新增 <b>" + nNew + "</b> 项" : "") +
+      (NOTES_STATE === "error" ? " · 云端暂不可用，改动只存本机" : (NOTES_STATE === "loading" ? " · 云端数据载入中" : ""));
     rows.innerHTML = list.length
       ? list.map(assetRow).join("")
       : '<tr><td colspan="6"><div class="empty">没有符合条件的资产。清一下筛选或搜索再看看。</div></td></tr>';
+  }
+
+  /* ---------------- 新增 / 编辑资产弹窗 ---------------- */
+  function afv(id) { var el = document.getElementById(id); return el ? String(el.value == null ? "" : el.value).trim() : ""; }
+  function afs(id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? "" : String(v); }
+
+  function openAssetForm(mode, id) {
+    var mask = document.getElementById("assetModal");
+    if (!mask) return;
+    var a = mode === "edit" ? findAsset(id) : null;
+    if (mode === "edit" && !a) return;
+    ASSET_FORM = { mode: mode === "edit" ? "edit" : "new", id: mode === "edit" ? id : null };
+    var custom = !!(a && a._custom);
+    afs("afName", a ? a.name : "");
+    afs("afSpec", a ? a.spec : "");
+    afs("afCat", a && ASSET_CAT[a.cat] ? a.cat : "software");
+    afs("afStatus", a && ASSET_STATUS[a.status] ? a.status : "running");
+    afs("afStatusText", a ? a.statusText : "");
+    afs("afPrice", a ? a.price : "");
+    afs("afCycle", a ? a.cycle : "");
+    afs("afMonthly", a && a.amountMonthly != null && isFinite(a.amountMonthly) ? a.amountMonthly : "");
+    afs("afApplied", a ? a.appliedDate : "");
+    afs("afMaint", a ? a.maintDate : "");
+    afs("afRemind", a ? a.remindDate : "");
+    afs("afUrgency", a && a.urgency === "high" ? "high" : "low");
+    afs("afMaintNote", a ? a.maintenanceNote : "");
+    afs("afNote", a ? a.note : "");
+    afs("afTags", a && (a.tags || []).length ? a.tags.join(", ") : "");
+    document.getElementById("assetModalTitle").textContent = a ? "编辑资产 · " + a.name : "新增资产";
+    var del = document.getElementById("assetDeleteBtn");
+    if (del) del.hidden = !custom;
+    var rst = document.getElementById("assetResetBtn");
+    if (rst) rst.hidden = !(a && a._edited);
+    var msg = document.getElementById("assetFormMsg");
+    if (msg) { msg.className = "msg"; msg.textContent = a && a._edited ? "已改过：保存会覆盖 assets.json 默认值" : ""; }
+    var sb = document.getElementById("assetSaveBtn");
+    if (sb) { sb.disabled = false; sb.textContent = "保存"; }
+    mask.hidden = false;
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { var n = document.getElementById("afName"); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (x) {} } }, 40);
+  }
+
+  function closeAssetForm() {
+    var mask = document.getElementById("assetModal");
+    if (mask) mask.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function readAssetForm() {
+    var raw = afv("afMonthly");
+    var num = raw === "" ? null : Number(raw);
+    if (num != null && (!isFinite(num) || num < 0)) num = null;
+    return {
+      name: afv("afName").slice(0, 80),
+      spec: afv("afSpec").slice(0, 200),
+      cat: afv("afCat") || "software",
+      price: afv("afPrice").slice(0, 40),
+      cycle: afv("afCycle").slice(0, 60),
+      amountMonthly: num,
+      status: afv("afStatus") || "running",
+      statusText: afv("afStatusText").slice(0, 24),
+      appliedDate: afv("afApplied") || null,
+      maintDate: afv("afMaint") || null,
+      remindDate: afv("afRemind") || null,
+      maintenanceNote: afv("afMaintNote").slice(0, 200),
+      note: afv("afNote").slice(0, 600),
+      urgency: afv("afUrgency") === "high" ? "high" : "low",
+      tags: afv("afTags").split(/[,，、\n]+/).map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 8)
+    };
+  }
+
+  function assetUiRefresh() {
+    updateAssetBadge();
+    renderAssetChips();
+    renderAssets();
+  }
+
+  function submitAssetForm(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var msg = document.getElementById("assetFormMsg");
+    var o = readAssetForm();
+    if (!o.name) {
+      if (msg) { msg.className = "msg err"; msg.textContent = "名称不能为空"; }
+      var n0 = document.getElementById("afName");
+      if (n0) n0.focus();
+      return false;
+    }
+    var id = ASSET_FORM.id, custom;
+    if (ASSET_FORM.mode === "edit" && id) {
+      custom = !!ASSET_CUSTOM[id];
+    } else {
+      id = "custom-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      custom = true;
+    }
+    o.id = id;
+    if (custom) { ASSET_CUSTOM[id] = o; delete ASSET_EDIT[id]; }
+    else { ASSET_EDIT[id] = o; }
+    ASSET_TS[id] = Date.now();
+    saveAssetLocal();
+    ASSET_FORM = { mode: "edit", id: id };   /* 连点保存不会重复新增 */
+    assetUiRefresh();
+    var btn = document.getElementById("assetSaveBtn");
+    if (btn) btn.disabled = true;
+    if (msg) { msg.className = "msg"; msg.textContent = "保存中…"; }
+    assetKvPush(id, false).then(function () {
+      if (btn) btn.disabled = false;
+      if (msg) { msg.className = "msg ok"; msg.textContent = "已保存 ✓"; }
+      setTimeout(closeAssetForm, 420);
+    }).catch(function (err) {
+      if (btn) btn.disabled = false;
+      if (msg) { msg.className = "msg err"; msg.textContent = "已存本机，云端同步失败：" + ((err && err.message) || err) + "；联网后再点保存会补推"; }
+    });
+    return false;
+  }
+
+  function deleteAsset(id) {
+    if (!id || !ASSET_CUSTOM[id]) return;
+    if (!confirm("删除「" + (ASSET_CUSTOM[id].name || "这项资产") + "」？云端和本机一起删。")) return;
+    var msg = document.getElementById("assetFormMsg");
+    if (msg) { msg.className = "msg"; msg.textContent = "删除中…"; }
+    apiDelete("asset_custom:" + id).then(function () {
+      delete ASSET_CUSTOM[id]; delete ASSET_EDIT[id]; delete ASSET_TOUCH[id]; delete ASSET_TS[id];
+      saveAssetLocal(); assetUiRefresh(); closeAssetForm();
+    }).catch(function (err) {
+      if (msg) { msg.className = "msg err"; msg.textContent = "删除失败：" + ((err && err.message) || err); }
+    });
+  }
+
+  function resetAsset(id) {
+    if (!id || !ASSET_EDIT[id]) return;
+    if (!confirm("还原成 public/assets.json 里的默认值？")) return;
+    var msg = document.getElementById("assetFormMsg");
+    if (msg) { msg.className = "msg"; msg.textContent = "还原中…"; }
+    apiDelete("asset_edit:" + id).then(function () {
+      delete ASSET_EDIT[id]; delete ASSET_TOUCH[id]; delete ASSET_TS[id];
+      saveAssetLocal(); assetUiRefresh(); closeAssetForm();
+    }).catch(function (err) {
+      if (msg) { msg.className = "msg err"; msg.textContent = "还原失败：" + ((err && err.message) || err); }
+    });
   }
 
   function wireAssets() {
@@ -2733,6 +3086,33 @@
     if (clr) clr.addEventListener("click", function () {
       inp.value = ""; state.aq = ""; clr.classList.remove("show"); inp.focus(); renderAssets();
     });
+
+    /* 新增 / 编辑 / 删除 / 还原 */
+    var addBtn = document.getElementById("assetAddBtn");
+    if (addBtn) addBtn.addEventListener("click", function () { openAssetForm("new"); });
+    var rows = document.getElementById("assetRows");
+    if (rows) rows.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-aedit],[data-areset],[data-adel]") : null;
+      if (!b) return;
+      if (b.hasAttribute("data-aedit")) { openAssetForm("edit", b.getAttribute("data-aedit")); return; }
+      if (b.hasAttribute("data-areset")) { resetAsset(b.getAttribute("data-areset")); return; }
+      if (b.hasAttribute("data-adel")) deleteAsset(b.getAttribute("data-adel"));
+    });
+
+    var mask = document.getElementById("assetModal");
+    if (mask) {
+      mask.addEventListener("click", function (e) { if (e.target === mask) closeAssetForm(); });
+      var mx = document.getElementById("assetModalX"); if (mx) mx.addEventListener("click", closeAssetForm);
+      var mc = document.getElementById("assetCancelBtn"); if (mc) mc.addEventListener("click", closeAssetForm);
+      var mf = document.getElementById("assetForm"); if (mf) mf.addEventListener("submit", submitAssetForm);
+      var md = document.getElementById("assetDeleteBtn"); if (md) md.addEventListener("click", function () { deleteAsset(ASSET_FORM.id); });
+      var mr = document.getElementById("assetResetBtn"); if (mr) mr.addEventListener("click", function () { resetAsset(ASSET_FORM.id); });
+      document.addEventListener("keydown", function (e) {
+        if (mask.hidden) return;
+        if (e.key === "Escape") { closeAssetForm(); return; }
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submitAssetForm(); }
+      });
+    }
   }
 
   function macroNum(v, dec) {
@@ -3015,6 +3395,7 @@
         renderAssetChips();
         renderAssets();
         if (ASSETS_STATE !== "loading") loadAssets();   /* 切进来拉一次最新的 assets.json */
+        if (NOTES_STATE !== "loading") loadNotes();     /* 同时拉一次云端资产改动 */
       }
       if (state.tab === "calendar") {
         renderCalendar();

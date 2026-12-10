@@ -40,9 +40,20 @@ dashboard/
 | `appliedDate` / `maintDate` | 申请（入手）日期 / 最近维护日期，`YYYY-MM-DD` |
 | `remindDate` | 下次维护/续费提醒日，已过标红、7 天内标黄 |
 | `maintenanceNote` | 维护提醒正文 |
+| `note` | 页面「✏️ 编辑」里的备注（可空；只属于这项资产） |
 | `urgency` | `high` 时整行高亮并进「需跟进」 |
 
 改完必须跑一次 `python3 build.py` 再 `./deploy.sh`（`build.py` 会把它内嵌进 `index.html`，`file://` 打开也不丢数据）。
+
+### 在网页上新增 / 编辑（2026-12-10 上线）
+
+- 右上「＋ 新增资产」：加一条全新资产；每行「✏️ 编辑」：改名称、规格、分类、价格、计费周期、折算月费、状态与状态文案、申请 / 维护 / 提醒日期、关注级别、维护提醒内容、备注、标签。
+- 改动存 Cloudflare KV（复用备注后端 `/notes`，不需要改 Worker）：
+  - `asset_edit:<id>` —— 覆盖 `assets.json` 里同 id 的那一项（整条 JSON）；
+  - `asset_custom:<id>` —— 页面新增的整条资产。
+- 页面渲染顺序：`assets.json` 基线 → KV 覆盖 → KV 新增；`assets.json` 仍是默认值，页面上改过的内置项点「↺ 还原」即回到默认；新增项点「删除」从云端和本机一起删。
+- KV 不可用时自动退 `localStorage`（键 `mr7-asset-overlay-v1`），下次联网打开会自动补推上去。
+- 行内「📝 备注 / 跟进」仍是 `asset:<id>`（给 P7 巡检看），与编辑数据互不影响；定时任务 `📝-看板待办与备注跟进` 只认 `todo` / `A`，资产编辑数据存成 `note`，不会唤醍主 Agent。
 
 > 这份文件是公开的：不写账号、邮箱、手机号、IP、卡号；阿里云只写「2 ECS + RDS/Redis + 2 OSS」，不写主账号。
 
