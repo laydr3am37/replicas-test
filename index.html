@@ -955,13 +955,22 @@
   .pindots i{width:11px;height:11px;border-radius:50%;background:var(--panel3);border:1px solid var(--line2);transition:.15s}
   .pindots i.on{background:var(--accent);border-color:transparent;box-shadow:0 0 0 3px rgba(79,140,255,.16)}
   .pinerr{min-height:17px;font-size:11.8px;color:#ff7b72;margin-bottom:6px}
+  .pinrow{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
   .pininput{
-    width:100%;text-align:center;font-size:22px;letter-spacing:10px;font-family:inherit;
+    flex:1 1 auto;min-width:0;width:100%;text-align:center;font-size:22px;letter-spacing:10px;font-family:inherit;
     color:var(--text);background:var(--panel2);border:1px solid var(--line2);border-radius:12px;
-    padding:9px 12px;outline:none;margin:2px 0 8px;
+    padding:9px 12px;outline:none;
   }
   .pininput::placeholder{color:var(--muted2);letter-spacing:8px}
   .pininput:focus{border-color:rgba(79,140,255,.6);box-shadow:0 0 0 3px rgba(79,140,255,.14)}
+  .pineye{
+    flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;font-size:17px;line-height:1;
+    cursor:pointer;color:var(--muted);background:var(--panel2);border:1px solid var(--line2);border-radius:12px;
+    transition:.12s;padding:0;
+  }
+  .pineye:hover{background:var(--panel3);color:var(--text)}
+  .pineye.on{color:var(--text);border-color:rgba(79,140,255,.6);background:rgba(79,140,255,.12)}
+  .pinver{margin-top:8px;font-size:10.5px;color:var(--muted2);letter-spacing:.3px}
   .pinkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}
   .pinkey{
     cursor:pointer;font-family:inherit;font-size:17px;font-weight:600;color:var(--text);height:46px;
@@ -1511,7 +1520,10 @@
     <h3 id="pinTitle">私人看板已锁定</h3>
     <p class="psub" id="pinSub">输入 4-6 位密码，查看日历 . 资产 . 演唱会 . 盯梢任务</p>
     <div class="pindots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <input class="pininput" id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" aria-label="4-6 位数字密码">
+    <div class="pinrow">
+      <input class="pininput" id="pinInput" type="password" name="mr7_pin_unlock" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="6" placeholder="••••" aria-label="4-6 位数字密码">
+      <button type="button" class="pineye" id="pinEye" aria-label="显示密码" aria-pressed="false" title="显示 / 隐藏密码" tabindex="-1">👁</button>
+    </div>
     <div class="pinerr" id="pinErr"></div>
     <div class="pinkeys" id="pinKeys">
       <button class="pinkey" data-k="1">1</button><button class="pinkey" data-k="2">2</button><button class="pinkey" data-k="3">3</button>
@@ -1524,6 +1536,7 @@
       <button class="pinkey ok" data-k="ok" style="grid-column:span 2">🔓 解锁</button>
     </div>
     <label class="pinremember"><input type="checkbox" id="pinRemember" checked> 这台设备记住 30 天，不用反复输</label>
+    <div class="pinver" id="pinVer">页面版本 2026-12-11 06:00</div>
   </div>
 </div>
 
@@ -1767,18 +1780,32 @@
       .catch(function () { return null; });   /* null = 网络没通，不代表会话失效 */
   }
   function authLogin(pin) {
-    return fetch(NOTES_API + "/auth/login", {
+    var opts = {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pin: pin })
-    }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
-      .then(function (res) {
-        if (!res.o || !res.o.ok) {
-          var err = new Error((res.o && res.o.error) || ("HTTP " + res.s));
-          err.code = (res.o && res.o.error) || ("http_" + res.s);
-          throw err;
-        }
-        AUTH.token = res.o.token; AUTH.exp = res.o.exp || 0; AUTH.unlocked = true; authSave();
-        return res.o;
+      body: JSON.stringify({ pin: pin }), cache: "no-store"
+    };
+    var ctrl = null, timer = null;
+    try {
+      if (typeof AbortController === "function") {
+        ctrl = new AbortController(); opts.signal = ctrl.signal;
+        timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000);
+      }
+    } catch (e) {}
+    function done() { if (timer) { clearTimeout(timer); timer = null; } }
+    return fetch(NOTES_API + "/auth/login", opts)
+      /* 请求根本没成（断网 / 被拦 / 超时）单独归类，不再当成“密码不对” */
+      .catch(function () { done(); var e = new Error("network"); e.code = "network"; throw e; })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (o) {
+          done();
+          if (!o || !o.ok) {
+            var err = new Error((o && o.error) || ("HTTP " + r.status));
+            err.code = (o && o.error) || ("http_" + r.status);
+            throw err;
+          }
+          AUTH.token = o.token; AUTH.exp = o.exp || 0; AUTH.unlocked = true; authSave();
+          return o;
+        });
       });
   }
   function authLogout() {
@@ -1916,10 +1943,22 @@
   }
 
   /* ---- PIN 弹窗 ---- */
+  /* 唯一数据源就是输入框 #pinInput：屏幕数字键、实体键盘、粘贴都只改这一处，
+     PIN.buf 仅是它的镜像（画圆点用），任何时刻都等于输入框里清洗后的数字。
+     这样两个来源再也不会互相覆盖、也不会把用户输入悄悄吞掉。 */
   var PIN = { buf: "", busy: false };
-  function pinSync() {
-    var inp = document.getElementById("pinInput");
+  function pinInputEl() { return document.getElementById("pinInput"); }
+  function pinClean(v) { return String(v == null ? "" : v).replace(/[^0-9]/g, "").slice(0, 6); }
+  function pinCaretEnd() {
+    var inp = pinInputEl();
+    if (!inp) return;
+    try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {}
+  }
+  function pinSet(v) {
+    PIN.buf = pinClean(v);
+    var inp = pinInputEl();
     if (inp && inp.value !== PIN.buf) inp.value = PIN.buf;
+    pinCaretEnd();
     var box = document.getElementById("pinDots");
     if (!box) return;
     var kids = box.children;
@@ -1928,49 +1967,60 @@
       kids[i].style.opacity = (i < 4 || i < PIN.buf.length) ? "1" : ".35";
     }
   }
-  function pinDots() { pinSync(); }
+  function pinDots() { pinSet(PIN.buf); }
   function pinErr(msg) {
     var e = document.getElementById("pinErr");
     if (e) e.textContent = msg || "";
     var box = document.getElementById("pinBox");
     if (msg && box) { box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); }
   }
+  /* 👁 显示 / 隐藏自己输的那几位，肉眼核对用 */
+  function pinShow(show) {
+    var inp = pinInputEl();
+    var eye = document.getElementById("pinEye");
+    if (inp) inp.type = show ? "text" : "password";
+    if (eye) {
+      eye.textContent = show ? "🙈" : "👁";
+      eye.classList.toggle("on", !!show);
+      eye.setAttribute("aria-pressed", show ? "true" : "false");
+      eye.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+    }
+  }
   function openPin() {
     if (AUTH.unlocked) return;
-    PIN.buf = ""; pinErr(""); pinDots();
+    pinErr(""); pinShow(false); pinSet("");
     var m = document.getElementById("pinMask");
     if (m) m.hidden = false;
     var sub = document.getElementById("pinSub");
     if (sub) sub.textContent = "输入 4-6 位密码，查看日历 · 资产 · 演唱会 · 盯梢任务";
-    var inp = document.getElementById("pinInput");
-    if (inp) { inp.value = ""; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 40); }
+    var inp = pinInputEl();
+    if (inp) { inp.value = ""; PIN.buf = ""; setTimeout(function () { try { inp.focus(); pinCaretEnd(); } catch (e) {} }, 40); }
   }
   function closePin() {
     var m = document.getElementById("pinMask");
     if (m) m.hidden = true;
-    PIN.buf = ""; pinErr("");
-    var inp = document.getElementById("pinInput");
-    if (inp) inp.value = "";     /* 不在页面里留密码 */
-    pinDots();
+    pinErr("");
+    pinSet("");        /* 缓冲和输入框一起清空，不在页面里留密码 */
+    pinShow(false);
   }
   function pinPush(k) {
     if (PIN.busy) return;
     if (k === "cancel") { closePin(); return; }
-    if (k === "clear") { PIN.buf = ""; pinErr(""); pinDots(); return; }
-    if (k === "back") { PIN.buf = PIN.buf.slice(0, -1); pinErr(""); pinDots(); return; }
+    if (k === "clear") { pinErr(""); pinSet(""); return; }
+    if (k === "back") { pinErr(""); pinSet(PIN.buf.slice(0, -1)); return; }
     if (k === "ok") { pinSubmit(); return; }
-    if (/^\d$/.test(k) && PIN.buf.length < 6) { PIN.buf += k; pinErr(""); pinDots(); }
+    if (/^[0-9]$/.test(k) && PIN.buf.length < 6) { pinErr(""); pinSet(PIN.buf + k); }
   }
   function pinSubmit() {
     if (PIN.busy) return;
-    /* 以输入框实际内容为准：键盘逐字输入偶发丢键时不至于变成一个错密码 */
-    var inp = document.getElementById("pinInput");
-    if (inp && inp.value) PIN.buf = String(inp.value).replace(/\D/g, "").slice(0, 6);
-    if (PIN.buf.length < 4) { pinErr("密码是 4-6 位数字"); return; }
+    /* 以输入框实际内容为准，先清洗（去掉空格、非数字、超过 6 位） */
+    pinSet(pinInputEl() ? pinInputEl().value : PIN.buf);
+    var pin = PIN.buf;
+    if (pin.length < 4) { pinErr("密码是 4-6 位数字（现在 " + pin.length + " 位）"); return; }
     PIN.busy = true;
     var btn = document.querySelector('.pinkey.ok');
     if (btn) btn.textContent = "验证中…";
-    authLogin(PIN.buf).then(function () {
+    authLogin(pin).then(function () {
       PIN.busy = false;
       pinErr("");
       closePin();
@@ -1981,11 +2031,16 @@
     }).catch(function (err) {
       PIN.busy = false;
       if (btn) btn.textContent = "🔓 解锁";
-      var c = err && err.code;
+      var c = (err && err.code) || "";
+      /* 每种失败说清楚是哪一种，不再一律“密码不对” */
       if (c === "too_many_attempts") pinErr("试太多次了，15 分钟后再试");
       else if (c === "pin_not_configured") pinErr("后端还没设密码，先找 P7");
-      else pinErr("密码不对，再试一次");
-      PIN.buf = ""; pinDots();
+      else if (c === "network") pinErr("连不上后端（网络或节点被拦），换个网络 / 节点再试");
+      else if (c === "bad_pin" || c === "http_401") pinErr("密码不对，再试一次（这次提交了 " + pin.length + " 位数字）");
+      else pinErr("解锁失败：" + (c || (err && err.message) || "未知错误"));
+      pinSet("");      /* 输错就彻底清空，下一次从 0 开始，不会残留旧值 */
+      var inp = pinInputEl();
+      if (inp) { try { inp.focus(); } catch (e) {} }
     });
   }
 
@@ -5002,13 +5057,27 @@
     var pinInput = document.getElementById("pinInput");
     if (pinInput) {
       pinInput.addEventListener("input", function () {
-        var v = String(pinInput.value || "").replace(/\D/g, "").slice(0, 6);
-        PIN.buf = v; pinErr(""); pinSync();
+        pinErr(""); pinSet(pinInput.value);
       });
       pinInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") { e.preventDefault(); pinSubmit(); }
       });
+      /* 密码框获得焦点时浏览器常会把原有内容全选，接着输入就会把屏幕键盘敲的那几位整体替掉；
+         这里把光标固定到末尾，保证“接着输＝往后追加”。 */
+      ["focus", "click", "mouseup", "touchend", "select"].forEach(function (ev) {
+        pinInput.addEventListener(ev, function () { setTimeout(pinCaretEnd, 0); }, true);
+      });
+      pinInput.addEventListener("paste", function () {
+        setTimeout(function () { pinErr(""); pinSet(pinInput.value); }, 0);
+      });
     }
+    var pinEyeBtn = document.getElementById("pinEye");
+    if (pinEyeBtn) pinEyeBtn.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var inp = pinInputEl();
+      pinShow(!inp || inp.type === "password");
+      if (inp) { try { inp.focus(); pinCaretEnd(); } catch (err) {} }
+    });
     document.addEventListener("click", function (e) {
       var t = e.target.closest("[data-openlock]");
       if (t) { e.preventDefault(); openPin(); }
@@ -5068,8 +5137,13 @@
       var m = document.getElementById("pinMask");
       var pinOpen = m && !m.hidden;
       if (pinOpen) {
-        if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pinPush(e.key); return; }
-        if (e.key === "Backspace") { e.preventDefault(); pinPush("back"); return; }
+        /* 在输入框里打字就交给输入框自己（input 事件再同步）；只在焦点不在输入框时接管数字题 */
+        var inpEl = pinInputEl();
+        var typingInField = !!(inpEl && (e.target === inpEl || document.activeElement === inpEl));
+        if (!typingInField) {
+          if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pinPush(e.key); return; }
+          if (e.key === "Backspace") { e.preventDefault(); pinPush("back"); return; }
+        }
         if (e.key === "Enter") { e.preventDefault(); pinSubmit(); return; }
       }
       if (e.key === "Escape") {
