@@ -2026,11 +2026,24 @@
     var p = document.getElementById("blockPanel"); if (!p) return;
     p.hidden = false;
     var bb = document.getElementById("blockBtn"); if (bb) bb.setAttribute("aria-expanded", "true");
+    /* 面板挂在 🚫 按钮下方，不遮住右边的布局切换和 ⋯ */
+    var bar = p.closest(".filterbar");
+    if (bar && bb) {
+      var br = bar.getBoundingClientRect(), qr = bb.getBoundingClientRect();
+      var w = Math.min(430, Math.max(260, br.width - 28));
+      var left = Math.min(Math.max(8, qr.left - br.left), Math.max(8, br.width - w - 8));
+      p.style.left = left + "px"; p.style.right = "auto"; p.style.width = w + "px";
+    }
     if (prefill != null) {
       var inp = document.getElementById("blockInput");
       if (inp) { inp.value = prefill; inp.focus(); if (inp.select) inp.select(); }
     }
     updateFeedChrome();
+    /* 从下方卡片点 🚫 时，把面板带到视野里 */
+    var r = p.getBoundingClientRect();
+    if (r.top < 8 || r.bottom > (window.innerHeight || 800)) {
+      if (bar && bar.scrollIntoView) bar.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
   }
   function closeBlockPanel() {
     var p = document.getElementById("blockPanel"); if (!p) return;
@@ -4061,7 +4074,8 @@
     /* 点别处收起面板 / 菜单，Esc 也行 */
     document.addEventListener("click", function (e) {
       if (!e.target.closest) return;
-      if (!e.target.closest("#blockPanel") && !e.target.closest("#blockBtn") && !e.target.closest("#mmBlockBtn")) closeBlockPanel();
+      var fromQuick = e.target.closest("[data-qblock]");
+      if (!fromQuick && !e.target.closest("#blockPanel") && !e.target.closest("#blockBtn") && !e.target.closest("#mmBlockBtn")) closeBlockPanel();
       if (!e.target.closest("#moreMenu") && !e.target.closest("#moreBtn")) closeMoreMenu();
     });
     document.addEventListener("keydown", function (e) {
