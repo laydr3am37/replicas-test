@@ -1,14 +1,26 @@
 #!/usr/bin/env bash
-# 一条命令完成 MR.7 数据看板的发布：提交 → 推送 → 等 Pages 重建 → 线上实测。
+# 一条命令完成 MR.7 数据看板的发布：构建 → 私人数据进 KV → 提交 → 推送 → 等 Pages 重建 → 线上实测。
 # 站点已开通（main / 根目录，构建类型 legacy），推送后 GitHub 会自动重建，不用再调 /pages。
+#
+# 分层（2026-12-11 起）：
+#   公开：热点 / 数码神价 / 价格走势 / 宏观趋势  → 进仓库、上 GitHub Pages
+#   私人：日历清单 / 资产与价格 / 演唱会动态 / 盯梢任务 / 备注 → 只进 Cloudflare KV，PIN 解锁才给
+#   所以 data.json、public/assets.json、public/concerts.json 都 .gitignore 掉，绝不入库。
 set -euo pipefail
 cd "$(dirname "$0")"
 
 REPO="laydr3am37/replicas-test"
 URL="https://laydr3am37.github.io/replicas-test/"
+API="https://mr7-notes-api.laydr3am37.workers.dev"
 MSG="${1:-更新看板数据 $(date '+%Y-%m-%d %H:%M')}"
 
-echo "== 1/4 提交改动"
+echo "== 0/5 构建（公开部分内嵌 + public/feed.json）"
+python3 build.py
+
+echo "== 1/5 私人数据推进 Cloudflare KV"
+python3 sync_private.py || echo "   !! 私人数据没同步成功：线上私人页会是上一次的数据，其余照常发布"
+
+echo "== 2/5 提交改动"
 git add -A
 if git diff --cached --quiet; then
   echo "   没有改动，直接用现有 commit"
@@ -17,12 +29,12 @@ else
   echo "   已提交：$(git log -1 --oneline)"
 fi
 
-echo "== 2/4 推送到 main"
+echo "== 3/5 推送到 main"
 git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/${REPO}.git"
 git push -q -u origin main
 echo "   已推送：$(git rev-parse --short HEAD)"
 
-echo "== 3/4 等 Pages 重建（等到最新构建的 commit 就是本地 HEAD，最多约 4 分钟）"
+echo "== 4/5 等 Pages 重建（等到最新构建的 commit 就是本地 HEAD，最多约 4 分钟）"
 HEAD_SHA=$(git rev-parse HEAD)
 SHORT=${HEAD_SHA:0:7}
 BUILT=""
@@ -39,11 +51,22 @@ if [ -z "$BUILT" ]; then
   echo "   !! 4 分钟内没等到 ${SHORT} 的 built 状态，继续做线上实测，以实测结果为准"
 fi
 
-echo "== 4/4 线上实测"
-for p in / /data.json /public/hotspots.json /public/concerts.json /public/prices.json /public/macro.json /public/assets.json /public/vendor/echarts.min.js; do
-  printf "   %-26s " "$p"
+echo "== 5/5 线上实测"
+for p in / /public/feed.json /public/hotspots.json /public/prices.json /public/macro.json /public/vendor/echarts.min.js; do
+  printf "   %-30s " "$p"
   curl -s -o /dev/null -w 'HTTP %{http_code}\n' "${URL%/}$p"
 done
+echo "   --- 私人数据必须 404（不再公开） ---"
+for p in /data.json /public/assets.json /public/concerts.json; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "${URL%/}$p")
+  printf "   %-30s HTTP %s" "$p" "$code"
+  if [ "$code" = "404" ]; then echo "  ✓ 不公开"; else echo "  !! 仍在公开（要删掉/加 .gitignore 再推）"; fi
+done
+echo "   --- Worker 门禁 ---"
+printf "   %-30s " "/private 无 token"
+curl -s -o /dev/null -w 'HTTP %{http_code}（应为 401）\n' "${API}/private"
+printf "   %-30s " "/notes 无 token"
+curl -s -o /dev/null -w 'HTTP %{http_code}（应为 401）\n' "${API}/notes"
 
 # 线上 index.html 必须和本地字节一致（加 ?v= 绕开 CDN 缓存；不一致多半是还没刷完，稍后重跑即可）
 hash_of() {
@@ -54,7 +77,7 @@ hash_of() {
 }
 LOCAL_HASH=$(hash_of < index.html)
 REMOTE_HASH=$(curl -s "${URL%/}/?v=${SHORT}" | hash_of)
-printf "   %-26s " "index.html 内容"
+printf "   %-30s " "index.html 内容"
 if [ "$LOCAL_HASH" = "$REMOTE_HASH" ]; then
   echo "与本地一致 ✓（${SHORT}）"
 else

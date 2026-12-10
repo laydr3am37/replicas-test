@@ -1,0 +1,12 @@
+# 私人数据 / 凭证：绝不进仓库，也不上 GitHub Pages
+data.json
+public/assets.json
+public/concerts.json
+.notes-service.key
+.secrets/
+
+# 构建 / 临时
+.upload-meta.json
+.kv-tmp
+*.tmp
+__pycache__/
