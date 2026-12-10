@@ -542,8 +542,9 @@
   .abtn.pri{color:#fff;background:linear-gradient(145deg,var(--accent),var(--accent2));border-color:transparent;box-shadow:0 10px 22px -14px rgba(79,140,255,.95)}
   .abtn.pri:hover{filter:brightness(1.07);border-color:transparent}
   .abtn[disabled]{opacity:.55;cursor:default;transform:none}
-  .arowacts{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 2px}
-  .arowacts .nz-btn{font-size:11.3px;padding:3px 9px}
+  .arowhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .arowhead .ard{margin-bottom:0}
+  .arowhead .nz-btn{margin-left:auto;font-size:11.2px;padding:2px 8px}
   .aflag{font-size:9.6px;font-weight:700;letter-spacing:.3px;padding:1px 6px;border-radius:5px;border:1px solid;white-space:nowrap;line-height:1.5}
   .aflag.custom{color:#ffe6b3;background:rgba(240,180,41,.15);border-color:rgba(240,180,41,.32)}
   .aflag.edited{color:#bcd4ff;background:rgba(79,140,255,.16);border-color:rgba(79,140,255,.32)}
@@ -2850,12 +2851,12 @@
     var rtxt = d == null ? "无定期提醒"
       : (d < 0 ? "⚠️ 已逾期 " + Math.abs(d) + " 天" : (d === 0 ? "⏰ 今天到期" : "⏳ 还有 " + d + " 天"));
     var flag = a._custom ? '<span class="aflag custom">新增</span>' : (a._edited ? '<span class="aflag edited">已改</span>' : "");
-    var acts = '<div class="arowacts">' +
+    var acts = '<span class="arowhead"><span class="ard ' + rcls + '">' + esc(rtxt) + "</span>" +
       '<button class="nz-btn" data-aedit="' + esc(a.id) + '" title="改名称、状态、价格、日期、备注">✏️ 编辑</button>' +
       (a._custom
-        ? '<button class="nz-btn danger" data-adel="' + esc(a.id) + '" title="从云端和本机删除这项">删除</button>'
-        : (a._edited ? '<button class="nz-btn" data-areset="' + esc(a.id) + '" title="恢复 public/assets.json 默认值">↺ 还原</button>' : "")) +
-      '</div>';
+        ? '<button class="nz-btn danger" data-adel="' + esc(a.id) + '" title="从云端和本机删除这项">🗑</button>'
+        : (a._edited ? '<button class="nz-btn" data-areset="' + esc(a.id) + '" title="恢复 public/assets.json 默认值">↺</button>' : "")) +
+      "</span>";
     return '<tr class="' + (assetNeed(a) ? "need" : "") + '">' +
       '<td><div class="aname">' + esc(a.name) + flag + "</div>" +
         '<div class="aspec">' + esc(a.spec) + "</div>" +
@@ -2867,8 +2868,8 @@
       '<td><span class="sb ' + cls + '">' + esc(a.statusText || ASSET_STATUS[a.status] || a.status) + "</span></td>" +
       '<td><div class="adate">' + (a.appliedDate ? esc(a.appliedDate) : "—") +
         (a.maintDate ? "<small>维护 " + esc(a.maintDate) + "</small>" : (a.appliedDate ? "<small>申请 / 入手</small>" : "<small>未记录日期</small>")) + "</div></td>" +
-      '<td><div class="aremind"><span class="ard ' + rcls + '">' + esc(rtxt) + "</span>" +
-        '<div>' + esc(a.maintenanceNote || "—") + "</div>" + acts + noteZone("asset:" + a.id) + "</div></td></tr>";
+      '<td><div class="aremind">' + acts +
+        '<div>' + esc(a.maintenanceNote || "—") + "</div>" + noteZone("asset:" + a.id) + "</div></td></tr>";
   }
 
   function renderAssets() {
