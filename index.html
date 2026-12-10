@@ -343,7 +343,11 @@
   body.detail-open .dr{transform:translateX(0);visibility:visible}
   @media (min-width:1240px){
     body.detail-open .dr-scrim{opacity:0;pointer-events:none}
-    body.detail-open .app{padding-right:calc(28px + var(--drawer-w) + 10px)}
+    /* 抽屉常驻时把看板整体右移占满：内容区让出抽屉宽度，不留中间空档 */
+    body.detail-open .app{
+      max-width:calc(1320px + var(--drawer-w));
+      padding-right:calc(28px + var(--drawer-w) + 10px);
+    }
   }
   .dr-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:14px 15px 12px;border-bottom:1px solid var(--line)}
   .dr-x{
