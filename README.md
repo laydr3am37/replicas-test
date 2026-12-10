@@ -16,10 +16,35 @@ python3 build.py            # 把新 data.json 内嵌进 index.html
 dashboard/
 ├── index.html   ← 页面（样式与脚本都内联，另含一份内嵌兜底数据）
 ├── data.json    ← 唯一数据源：条目、价格、任务状态、演唱会进展
+├── public/assets.json ← 资产与价格清单（设备 / 域名 / VPS / 软件），单独一文件
 ├── fetch_macro.py ← 抓 6 个标的近 1 年日线（收盘价 + 成交量）→ public/macro.json
-├── build.py     ← 把 data.json 与 public/macro.json 内嵌进 index.html，保证双击本地打开也能看
+├── build.py     ← 把 data.json、public/macro.json、public/assets.json 内嵌进 index.html，保证双击本地打开也能看
 └── README.md
 ```
+
+## 资产与价格（💳 资产与价格）
+
+九项资产（域名 / VPS 与云 / 设备 / 软件与服务）的状态、价格与计费、申请日期、维护提醒都在 `public/assets.json` 的 `assets[]` 里；页面顶部分类筛选可切，KPI 看跟踪总数、在运行数、月度·年度固定支出、待处理与维护提醒数。
+
+字段（给定时任务和 P7 直接改）：
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | 唯一标识，页面备注以 `asset:<id>` 存进 KV |
+| `name` / `spec` | 名称 / 规格说明 |
+| `cat` | `domain` / `cloud` / `device` / `software` |
+| `price` / `cycle` | 价格文本（如 `¥0`、`自有`、`既有账单`）/ 计费周期 |
+| `amountMonthly` | 折算成每月人民币的数额，用来算固定支出；填 `null` 表示按既有账单、不并入统计 |
+| `status` | `running` / `available` / `reviewing` / `pending` / `frozen` |
+| `statusText` | 页面显示的状态文案（可自定义，如「审核中」） |
+| `appliedDate` / `maintDate` | 申请（入手）日期 / 最近维护日期，`YYYY-MM-DD` |
+| `remindDate` | 下次维护/续费提醒日，已过标红、7 天内标黄 |
+| `maintenanceNote` | 维护提醒正文 |
+| `urgency` | `high` 时整行高亮并进「需跟进」 |
+
+改完必须跑一次 `python3 build.py` 再 `./deploy.sh`（`build.py` 会把它内嵌进 `index.html`，`file://` 打开也不丢数据）。
+
+> 这份文件是公开的：不写账号、邮箱、手机号、IP、卡号；阿里云只写「2 ECS + RDS/Redis + 2 OSS」，不写主账号。
 
 ## 宏观趋势（📈 宏观横向趋势）
 
@@ -81,6 +106,7 @@ npx wrangler pages deploy dashboard --project-name mr7-dashboard
 - `items[]`：`cat` 取 `hot`（热点）/ `concert`（演唱会）/ `deal`（数码）。`date` 用 `2026-12-08T22:05:00+08:00` 或 `2026-12-07` 都行；`price` 可带 `now / list / channel / unit`。
 - `prices[]`：`official` 发售价 + `current` 当前最低价 + `series[]`（`points: [[日期, 价格], …]`），点一多会自动连成折线；同一天多个渠道价用 `steps[]`。
 - `concerts[]`：两个演唱会盯梢的范围、状态、已核实事实、时间线。
+- `public/assets.json`：`meta` + `assets[]`，资产与价格清单（字段见上一节），与 `data.json` 分开，避免多人/多任务改同一文件时冲突。
 
 ## 每次盯梢后怎么追加
 
