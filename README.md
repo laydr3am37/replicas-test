@@ -21,6 +21,8 @@
 - 密码是 4-6 位数字，值只存在 vault（`DASHBOARD_PIN`），Worker 里只存 `HMAC-SHA256(pin+盐, pepper)`；pepper 与校验值都在 KV（`auth:pepper` / `auth:pin`），代码和仓库里没有任何 PIN。
 - 浏览器：右上「🔓 解锁」或点任何上锁页签 → 弹层输入密码 → 拿到 30 天会话 token（`localStorage` 的 `mr7-auth-v1`，勾掉「记住 30 天」就只本次有效）；右上「🔒 锁定」立即收起并让云端作废所有会话（epoch+1）。
 - 登录限速：同一 IP 15 分钟内错 8 次 → 429，15 分钟后自动解除。
+- 弹窗输入（2026-12-11 修）：`#pinInput` 是唯一数据源，屏幕数字键、实体键盘、粘贴都只往它追加；输入用 `beforeinput` 接管，避免密码框获得焦点时浏览器全选旧值、一敲就把已输的几位整体替换（曾导致“输对也提示密码不对”）。`PIN.buf` 只是它的镜像。
+- 失败提示按原因分：`密码不对（这次提交了 N 位数字）` / `连不上后端（网络或节点被拦）` / `试太多次了，15 分钟后再试`；输错后输入框和圆点一起清空。弹窗旁 👁 可明/暗切换核对，底部有 `页面版本` 便于确认拿到的是哪一版。
 - 接口：`POST /auth/login`、`GET /auth/status`、`POST /auth/logout`、`GET /private`、`GET/POST/DELETE /notes`；浏览器一律带 `Authorization: Bearer <token>`。
 - 本机脚本（定时任务）用 `X-Service-Key`：值在 `work/mr7-dashboard/.notes-service.key`（600，gitignore，**绝不写进聊天/文档/提交**），对应 KV 的 `auth:service`。
 
