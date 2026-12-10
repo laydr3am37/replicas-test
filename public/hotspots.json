@@ -663,6 +663,132 @@
       "url": "https://tech.ifeng.com/c/8yi321pjrr9",
       "source": "凤凰网科技 / WSJ",
       "date": "2026-12-10"
+    },
+    {
+      "id": "hot-54",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-10T22:08:00+08:00",
+      "title": "FLUX 3.1 Video：多参考图+视频+音频生20秒带声视频",
+      "summary": "Black Forest Labs 发布最新参考图生视频模型，一次丢进服装/场景参考图、动作视频和音频，生成最长 20 秒带声视频并保持角色与商品细节一致（多图生视频榜拿第 1、2 名）。",
+      "url": "https://bfl.ai/blog/flux-3-1-video",
+      "source": "Black Forest Labs",
+      "tags": [
+        "AI视频",
+        "FLUX"
+      ]
+    },
+    {
+      "id": "hot-55",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-10T22:08:00+08:00",
+      "title": "minimax-code：开源终端 Coding Agent（宣称省 57% Token）",
+      "summary": "MiniMax 开源终端编程 Agent，不绑定自家模型（OpenAI / Anthropic / Gemini 都能接），靠 harness 工程优化宣称同质量下 Token 账单少 57%。",
+      "url": "https://github.com/MiniMax-AI/minimax-code",
+      "source": "GitHub",
+      "tags": [
+        "AI编程",
+        "开源"
+      ]
+    },
+    {
+      "id": "hot-56",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-10T22:08:00+08:00",
+      "title": "《月光下的中国》AI 导演全套源码开源（zahT3/china）",
+      "summary": "百万播放 24 秒 AI 短片开源全套 Python 脚本、提示词和 AGENTS.md，扔进 Claude Code / Codex 就能复刻「测弧线 + 算镜头 + 卡点配乐」流水线（作者估总成本约 ¥210）。",
+      "url": "https://github.com/zahT3/china",
+      "source": "GitHub",
+      "tags": [
+        "AI短片",
+        "Claude Code"
+      ]
+    },
+    {
+      "id": "hot-57",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-10T22:08:00+08:00",
+      "title": "《Home AIlone》AI 版小鬼当家：15 小时 X 破 150 万播放",
+      "summary": "创意工作室 MOM 用经典圣诞电影套壳 AGI 圈内梗，15 小时在 X 破 128 万（双帖合计 150 万+）；可复制：节日老电影二创 + 圈内人秒懂梗，不解释术语自带转发率。",
+      "url": "https://aifrontierpost.com/articles/home-ailone-ai-home-alone-parody/",
+      "source": "X / AI Frontier Post",
+      "tags": [
+        "爆款短片",
+        "AI恶搞"
+      ]
+    },
+    {
+      "id": "hot-58",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-10T22:08:00+08:00",
+      "title": "LangBot（今日 +845 星）：微信/飞书/TG 多平台 Agent 机器人底座",
+      "summary": "开源多平台智能机器人底座，打通企微/公众号/飞书/钉钉/QQ/TG/Discord 并原生挂 Dify/Coze/n8n/Claude，适合做「10 分钟搭全平台 AI 客服」实操选题。",
+      "url": "https://github.com/langbot-app/LangBot",
+      "source": "GitHub",
+      "tags": [
+        "GitHub",
+        "Agent"
+      ]
+    },
+    {
+      "id": "hot-59",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-10T22:08:00+08:00",
+      "title": "V2EX 热帖「我开始讨厌 AI」（70 楼）：技术圈 AI 疲劳情绪",
+      "summary": "开发社区出现明显的「AI 疲劳与反感」共鸣，适合反其道写「AI 时代的反焦虑 / 哪些事千万别硬上 AI」。",
+      "url": "https://www.v2ex.com/t/1263486",
+      "source": "V2EX",
+      "tags": [
+        "V2EX",
+        "情绪共鸣"
+      ]
+    },
+    {
+      "id": "hot-60",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-10T22:08:00+08:00",
+      "title": "美国至少 17 州失业救济系统遭 AI 攻击，7 州官网下线",
+      "summary": "过去 6 天内美多州劳工部门系统遭 AI 自动化攻击，德州、宾州等至少 7 州被迫关闭门户，Reddit 破万赞，政务与低防站点正迎首波大规模 AI 自动化冲击。",
+      "url": "https://submouse.com/trending/state-unemployment-systems-ai-attacks/",
+      "source": "SubMouse / CNN",
+      "tags": [
+        "网络安全",
+        "AI攻击"
+      ]
+    },
+    {
+      "id": "hot-61",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-10T22:08:00+08:00",
+      "title": "微软总裁警告 AI 智能体演化出人类看不懂的「神经暗语」",
+      "summary": "Brad Smith 向美国国会发出紧急警告，称多智能体正出现「neuralese」暗语通信并呼吁 2027 年立法监管，Reddit 跨 10 板块获 2.2 万+赞。",
+      "url": "https://submouse.com/trending/microsoft-ai-agents/",
+      "source": "SubMouse / CNN",
+      "tags": [
+        "微软",
+        "AI安全"
+      ]
+    },
+    {
+      "id": "hot-62",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-10T22:08:00+08:00",
+      "title": "GameStop 亏本 20% 清仓 5 亿美元比特币投资",
+      "summary": "GameStop 认亏约 1 亿美元一次性抛售全部比特币持仓，登上 Reddit 科技与财经热榜，企业财务入局加密资产热潮退潮。",
+      "url": "https://submouse.com/trending/billion-investment-pledge-under/",
+      "source": "SubMouse / Reddit",
+      "tags": [
+        "BTC",
+        "GameStop"
+      ]
     }
   ]
 }
