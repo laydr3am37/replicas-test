@@ -1536,7 +1536,7 @@
       <button class="pinkey ok" data-k="ok" style="grid-column:span 2">🔓 解锁</button>
     </div>
     <label class="pinremember"><input type="checkbox" id="pinRemember" checked> 这台设备记住 30 天，不用反复输</label>
-    <div class="pinver" id="pinVer">页面版本 2026-12-11 06:00</div>
+    <div class="pinver" id="pinVer">页面版本 2026-12-11 · PIN 修复版</div>
   </div>
 </div>
 
@@ -5056,19 +5056,37 @@
     });
     var pinInput = document.getElementById("pinInput");
     if (pinInput) {
+      /* 关键：不再让浏览器自己插入数字。beforeinput 一律接管：
+         手打 / 手机虚拟键盘 / 粘贴都变成「在末尾追加」，
+         彻底避开密码框获得焦点时「全选后一敲就被整体替换」这个坑。 */
+      pinInput.addEventListener("beforeinput", function (e) {
+        var t = e.inputType || "";
+        var d = e.data == null ? "" : String(e.data);
+        if ((t === "insertText" || t === "insertCompositionText" || t === "insertReplacementText") && /[0-9]/.test(d)) {
+          e.preventDefault(); pinErr(""); pinSet(PIN.buf + d.replace(/[^0-9]/g, ""));
+          return;
+        }
+        if (t === "deleteContentBackward") { e.preventDefault(); pinErr(""); pinSet(PIN.buf.slice(0, -1)); return; }
+        if (t === "deleteContentForward" || t === "deleteWordBackward" || t === "deleteSoftLineBackward") {
+          e.preventDefault(); pinErr(""); pinSet(t === "deleteWordBackward" || t === "deleteSoftLineBackward" ? "" : PIN.buf); return;
+        }
+        if (t === "insertLineBreak" || t === "insertParagraph") { e.preventDefault(); pinSubmit(); return; }
+      });
+      /* 兼底：万一浏览器没走 beforeinput（比如自动填充），以输入框实际内容清洗后同步 */
       pinInput.addEventListener("input", function () {
         pinErr(""); pinSet(pinInput.value);
       });
       pinInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") { e.preventDefault(); pinSubmit(); }
       });
-      /* 密码框获得焦点时浏览器常会把原有内容全选，接着输入就会把屏幕键盘敲的那几位整体替掉；
-         这里把光标固定到末尾，保证“接着输＝往后追加”。 */
+      /* 双击 / 长按 / 全选后输入也不应把已有数字吞掉：把光标固定到末尾 */
       ["focus", "click", "mouseup", "touchend", "select"].forEach(function (ev) {
-        pinInput.addEventListener(ev, function () { setTimeout(pinCaretEnd, 0); }, true);
+        pinInput.addEventListener(ev, function () { pinCaretEnd(); setTimeout(pinCaretEnd, 0); }, true);
       });
-      pinInput.addEventListener("paste", function () {
-        setTimeout(function () { pinErr(""); pinSet(pinInput.value); }, 0);
+      pinInput.addEventListener("paste", function (e) {
+        var txt = "";
+        try { txt = (e.clipboardData || window.clipboardData).getData("text") || ""; } catch (err) {}
+        if (txt) { e.preventDefault(); pinErr(""); pinSet(PIN.buf + txt.replace(/[^0-9]/g, "")); }
       });
     }
     var pinEyeBtn = document.getElementById("pinEye");
