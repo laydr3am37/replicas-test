@@ -1428,7 +1428,7 @@
         </div>
         <div class="card card-pad">
           <h4>备注与默认值</h4>
-          <p>每行「📝 备注 / 跟进」写给 P7 看（存 <code>asset:&lt;id&gt;</code>）；「✏️ 编辑」里的备注只属于这项资产。编辑过的内置项可点「↺ 还原」回到 <code>public/assets.json</code> 默认值。</p>
+          <p>每行「📝 备注 / 跟进」写给 P7 看（存 <code>asset:&lt;id&gt;</code>）；「✏️ 编辑」里的备注只属于这项资产。编辑过的内置项可点「↺ 还原」回到默认值。</p>
         </div>
       </div>
     </section>
@@ -1922,6 +1922,9 @@
     var m = document.getElementById("pinMask");
     if (m) m.hidden = true;
     PIN.buf = ""; pinErr("");
+    var inp = document.getElementById("pinInput");
+    if (inp) inp.value = "";     /* 不在页面里留密码 */
+    pinDots();
   }
   function pinPush(k) {
     if (PIN.busy) return;
@@ -4393,7 +4396,7 @@
       (state.aneed ? "（只看需跟进）" : "") +
       (state.aq ? "，关键词「" + esc(state.aq) + "」" : "");
     var nEdit = Object.keys(ASSET_EDIT).length, nNew = Object.keys(ASSET_CUSTOM).length;
-    document.getElementById("assetHint").innerHTML = "状态与提醒来自 public/assets.json" +
+    document.getElementById("assetHint").innerHTML = "状态与提醒来自 Cloudflare KV（解锁后拉取）" +
       (ASSETS.meta && ASSETS.meta.updated_at ? " · 更新于 " + esc(ASSETS.meta.updated_at) : "") +
       (nEdit + nNew ? " · 页面改动 <b>" + nEdit + "</b> 项 / 新增 <b>" + nNew + "</b> 项" : "") +
       (NOTES_STATE === "error" ? " · 云端暂不可用，改动只存本机" : (NOTES_STATE === "loading" ? " · 云端数据载入中" : ""));
