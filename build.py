@@ -10,6 +10,7 @@
 用法（在任意目录执行）：
     python3 build.py
 """
+import datetime
 import json
 import pathlib
 import re
@@ -36,10 +37,36 @@ def embed(html: str, script_id: str, payload: str) -> str:
     return pat.sub(lambda m: m.group(1) + payload + m.group(3), html, count=1)
 
 
+def latest_item_time(data: dict):
+    """最新一条条目的时间（页面顶部「数据同步」用它，比 meta 里的旧时间靠谱）。"""
+    best = None
+    for it in data.get("items") or []:
+        raw = str(it.get("date") or "").strip()
+        if not raw:
+            continue
+        if len(raw) == 10:
+            raw += "T00:00:00+08:00"
+        try:
+            t = datetime.datetime.fromisoformat(raw)
+        except ValueError:
+            continue
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=8)))
+        if best is None or t > best:
+            best = t
+    return best
+
+
 def public_projection(data: dict) -> dict:
     """公开部分：去掉任务、演唱会（含演唱会条目）与档期。"""
     out = {k: v for k, v in data.items() if k not in PRIVATE_KEYS and k != "items"}
     out["items"] = [i for i in (data.get("items") or []) if i.get("cat") != "concert"]
+    latest = latest_item_time(data)
+    if latest is not None:
+        stamp_txt = latest.astimezone(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
+        out["generated_at"] = stamp_txt
+        if isinstance(out.get("meta"), dict):
+            out["meta"]["generated_at"] = stamp_txt
     return out
 
 
