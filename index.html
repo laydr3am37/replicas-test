@@ -8,14 +8,14 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
 <style>
   :root{
-    --bg:#0a0e14; --bg2:#0e141d;
-    --header-bg:rgba(10,14,20,.84);
-    --panel:#111923; --panel2:#16202c; --panel3:#1b2836;
-    --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.13);
-    --text:#e8eef6; --muted:#8fa0b5; --muted2:#6c7d92;
+    --bg:#14181f; --bg2:#191f28;
+    --header-bg:rgba(20,24,31,.86);
+    --panel:#1b222d; --panel2:#232c39; --panel3:#2a3543;
+    --line:rgba(255,255,255,.085); --line2:rgba(255,255,255,.15);
+    --text:#e9eff7; --muted:#98a8bd; --muted2:#7d8da2;
     --accent:#4f8cff; --accent2:#7c5cff;
     --hot:#f97316; --concert:#a855f7; --deal:#10b981;
-    --shadow:0 18px 40px -24px rgba(0,0,0,.9);
+    --shadow:0 18px 40px -24px rgba(0,0,0,.72);
     --radius:14px;
   }
   html[data-theme="light"]{
@@ -154,7 +154,7 @@
     background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 16px 13px;
     position:relative;overflow:hidden;transition:.16s;
   }
-  .item:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 22px 40px -28px rgba(0,0,0,.85)}
+  .item:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 22px 40px -28px rgba(0,0,0,.7)}
   .item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cat,var(--accent));opacity:.9}
   .item .top{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
   .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;letter-spacing:.2px;white-space:nowrap}
@@ -170,8 +170,30 @@
   .item p{margin:0 0 10px;font-size:12.8px;color:var(--muted);line-height:1.6}
   .item .foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted2)}
   .item .foot .sep{width:3px;height:3px;border-radius:50%;background:var(--muted2);opacity:.6}
+  .item .foot .src{color:var(--muted)}
   .item .foot a.src{color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--line2)}
   .item .foot a.src:hover{color:var(--accent);text-decoration-color:var(--accent)}
+  /* 标题即原帖链接：平时跟正文同色，悬停才给下划线信号，不要默认蓝紫下划线 */
+  .item h4 a.ttl{color:inherit;text-decoration:none;transition:color .15s}
+  .item h4 a.ttl:hover{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--accent)}
+  /* 「🔗 原帖」外链药丸：紧跟来源标签，一眼可见、点开即原文（新标签页） */
+  .item .foot a.orig, .cfoot a.orig{
+    display:inline-flex;align-items:center;gap:3px;
+    color:var(--accent);background:rgba(79,140,255,.13);
+    border:1px solid rgba(79,140,255,.3);border-radius:20px;
+    padding:2px 8px;font-size:11px;font-weight:600;line-height:1.45;
+    text-decoration:none;white-space:nowrap;transition:.15s;
+  }
+  .item .foot a.orig:hover, .cfoot a.orig:hover{
+    color:var(--text);background:rgba(79,140,255,.26);border-color:rgba(79,140,255,.55);text-decoration:none;
+  }
+  .item .foot a.orig .arw, .cfoot a.orig .arw{font-size:10px;opacity:.85}
+  html[data-theme="light"] .item .foot a.orig, html[data-theme="light"] .cfoot a.orig{
+    color:#1d4ed8;background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.24);
+  }
+  html[data-theme="light"] .item .foot a.orig:hover, html[data-theme="light"] .cfoot a.orig:hover{
+    color:#12307a;background:rgba(37,99,235,.16);border-color:rgba(37,99,235,.48);
+  }
   .pricechip{
     display:inline-flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums;
     background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 9px;margin-left:auto;
@@ -1453,8 +1475,27 @@
     return list;
   }
 
+  /* 只认 http(s) 的原帖地址，别让 javascript:/相对路径被当成链接 */
+  function safeUrl(u) {
+    var s = String(u == null ? "" : u).trim();
+    return /^https?:\/\//i.test(s) ? s : "";
+  }
+  function hostOf(u) {
+    try { return String(new URL(u).host || "").replace(/^www\./, ""); } catch (e) { return ""; }
+  }
+  /* 统一的「🔗 原帖 ↗」药丸；没有合法 http(s) 地址就不渲染 */
+  function origPill(u) {
+    var s = safeUrl(u);
+    if (!s) return "";
+    var host = hostOf(s);
+    var tip = "打开原帖" + (host ? "：" + host : "") + "（新标签页）";
+    return '<a class="orig" href="' + esc(s) + '" target="_blank" rel="noopener noreferrer"' +
+      ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">🔗 原帖 <span class="arw">↗</span></a>';
+  }
+
   function itemHtml(it) {
     var c = CAT[it.cat] || CAT.hot;
+    var u = safeUrl(it.url);
     var priceHtml = "";
     if (it.price && (it.price.now != null || it.price.list != null)) {
       var n = it.price.now, l = it.price.list;
@@ -1468,10 +1509,13 @@
       (it.price && it.price.unit ? '<span class="badge ghost">' + esc(it.price.unit) + "</span>" : "") +
       tierBadge(it) +
       '<span class="badge ghost" style="margin-left:auto">' + esc(stamp(it.date)) + "</span></div>" +
-      "<h4>" + (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a>" : esc(it.title)) + "</h4>" +
+      "<h4>" + (u ? '<a class="ttl" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" title="打开原帖 ↗">' + esc(it.title) + "</a>" : esc(it.title)) + "</h4>" +
       "<p>" + esc(it.summary) + "</p>" +
       ((it.tags || []).length ? '<div class="tags">' + it.tags.map(function (t) { return '<span class="tag">#' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
-      '<div class="foot"><a class="src" href="' + esc(it.url || "#") + '" target="_blank" rel="noopener">' + esc(it.source || "来源") + "</a>" +
+      '<div class="foot">' + (u
+        ? '<a class="src" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(it.source || hostOf(u)) + "</a>"
+        : '<span class="src">' + esc(it.source || "来源") + "</span>") +
+      origPill(u) +
       '<span class="sep"></span><span>' + esc(it.price && it.price.channel ? it.price.channel : (it.topic || c.label)) + "</span>" +
       priceHtml + "</div>" + actionRow(it.id) + noteZone(it.id) + "</article>";
   }
@@ -1694,7 +1738,7 @@
     }).join("") || '<div class="row"><span class="b"></span><span>暂无备注。</span></div>';
 
     document.getElementById("priceSources").innerHTML = (p.sources || []).map(function (s) {
-      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + " ↗</a>";
+      return '<a href="' + esc(safeUrl(s.url) || "#") + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + " ↗</a>";
     }).join("");
 
     /* 折扣对比 */
@@ -1730,7 +1774,8 @@
         }).join("") + "</div>" +
         (trows ? '<div class="timeline">' + trows + "</div>" : "") +
         '<div class="cfoot"><span>最近核对 ' + esc(stamp(c.checked_at)) + " · 下次 " + esc(stamp(c.next_at)) + "</span>" +
-        (c.source ? '<a href="' + esc(c.source.url) + '" target="_blank" rel="noopener">' + esc(c.source.label) + " ↗</a>" : "") +
+        (c.source ? '<a href="' + esc(safeUrl(c.source.url) || "#") + '" target="_blank" rel="noopener noreferrer">' + esc(c.source.label) + " ↗</a>" : "") +
+        origPill(c.source && c.source.url) +
         "</div></div></article>";
     }).join("");
 
