@@ -10,7 +10,7 @@
       "optional": "可以选择",
       "skip": "不推荐"
     },
-    "generatedAt": "2026-12-09 22:08"
+    "generatedAt": "2026-12-10T15:06:57+08:00"
   },
   "calendar_promo": [
     {
@@ -27,14 +27,14 @@
       "status": "ok",
       "status_text": "准点运行",
       "schedule": "每天 15:00 / 22:00",
-      "last_run": "2026-12-09T15:05:00+08:00",
-      "next_run": "2026-12-09T22:00:00+08:00",
-      "last_result": "已推送 15:05 期 10 条",
-      "count": 33,
+      "last_run": "2026-12-10T15:06:57+08:00",
+      "next_run": "2026-12-10T22:00:00+08:00",
+      "last_result": "已推送 15:06 期 10 条",
+      "count": 53,
       "count_unit": "条已推",
       "health": "正常",
       "note": "7 天自动去重，不发纯代码/模型权重链接",
-      "lastRun": "2026-12-09 22:08"
+      "lastRun": "2026-12-10 15:06"
     },
     {
       "id": "deal",
@@ -1146,6 +1146,106 @@
         "河源",
         "跨年拼盘"
       ]
+    },
+    {
+      "id": "hot-44",
+      "section": "hot",
+      "category": "AI工具",
+      "title": "Midjourney V9 正式发布：打字实时预览 + 4K 放大",
+      "summary": "全社区迁移至 V9，新增 Thinking Mode、段落级排版与实时预览，兼容 V8.2 sref 与情绪板。",
+      "url": "https://hifox.com/blog/ai-news-2026-12-10/",
+      "source": "HiFox / Midjourney",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "hot-45",
+      "section": "hot",
+      "category": "AI工具",
+      "title": "Anthropic 上线 Claude Explore 公测",
+      "summary": "Artifacts 变为可搜索、一键 Make your own 改编的共享工具库，Team/Enterprise 支持组织内复用。",
+      "url": "https://claude.com/resources/articles/explore-artifacts",
+      "source": "Anthropic",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "hot-46",
+      "section": "hot",
+      "category": "AI工具",
+      "title": "Google AI Ultra 试点免 Key 直连 7 款编码工具",
+      "summary": "至 2027-01-09，Ultra 订阅者可在 Hermes Agent、OpenCode、OpenClaw 等直调 Gemini 4，享独立额度。",
+      "url": "https://hifox.com/blog/ai-news-2026-12-10/",
+      "source": "HiFox / Google",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "hot-47",
+      "section": "hot",
+      "category": "AI工具",
+      "title": "Cloudflare 开源新版 security-audit-skill",
+      "summary": "10 个真实已知漏洞盲测直接挖出 7 个，兼容 Claude Code / Codex / OpenCode。",
+      "url": "https://blog.cloudflare.com/new-security-audit-skill/",
+      "source": "Cloudflare",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "hot-48",
+      "section": "hot",
+      "category": "爆款选题",
+      "title": "B 站「小孩语录观察」759 粉小号单条 130 万播放",
+      "summary": "父母蹲下来听小孩说话的真实观察短片，成本极低且共鸣强，可拆方言版/父女版批量做。",
+      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-10/",
+      "source": "AI Video Radar",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "hot-49",
+      "section": "hot",
+      "category": "爆款选题",
+      "title": "B 站「把 2026 AI 带回 2008 破案」单条 319 万播放",
+      "summary": "3.3 万粉做出电影感长视频，未来技术×历史悬案自带信息差，前 60 秒案发现场钩子可测完播率。",
+      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-10/",
+      "source": "AI Video Radar",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "hot-50",
+      "section": "hot",
+      "category": "爆款选题",
+      "title": "31 秒火柴人科普短剧：23 分钟纯 AI 成片",
+      "summary": "Claude 写剧本 + Canvas 逐帧画图 + 本地 Kokoro 配音，23 分钟做出 531 站假备份钓鱼科普短片。",
+      "url": "https://x.com/atmirr/status/2130921633674035480",
+      "source": "X @atmirr",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "hot-51",
+      "section": "hot",
+      "category": "科技热点",
+      "title": "OpenAI 明日（12/11）关停 o3 与 GPT-5 全系列",
+      "summary": "o3、o3-pro、gpt-5/mini/nano 明日退役，官方指定迁移至 gpt-6.2-sol / gpt-6.1-terra / gpt-6-luna。",
+      "url": "https://hifox.com/blog/ai-news-2026-12-10/",
+      "source": "HiFox / OpenAI",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "hot-52",
+      "section": "hot",
+      "category": "科技热点",
+      "title": "Google 全球推开企业智能体 Gemini agent 与 Minis",
+      "summary": "Minis 拥有独立企业邮箱，支持并列接入 Claude Opus/Sonnet 5.5，可云端持续运行。",
+      "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion",
+      "source": "Google",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "hot-53",
+      "section": "hot",
+      "category": "科技热点",
+      "title": "中国开放模型占 OpenRouter 编程支出 34% & 美联储加息 25 基点",
+      "summary": "月之暗面、智谱、DeepSeek 合计占 OpenRouter 编程模型支出 34%；中文全网 8 平台热榜第一为美联储加息 25 基点。",
+      "url": "https://tech.ifeng.com/c/8yi321pjrr9",
+      "source": "凤凰网科技 / WSJ",
+      "date": "2026-12-10"
     }
   ],
   "prices": [
@@ -1475,5 +1575,5 @@
       ]
     }
   ],
-  "generated_at": "2026-12-10T08:10:00+08:00"
+  "generated_at": "2026-12-10T15:06:57+08:00"
 }
