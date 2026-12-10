@@ -2945,7 +2945,8 @@
     afs("afSpec", a ? a.spec : "");
     afs("afCat", a && ASSET_CAT[a.cat] ? a.cat : "software");
     afs("afStatus", a && ASSET_STATUS[a.status] ? a.status : "running");
-    afs("afStatusText", a ? a.statusText : "");
+    var stDef = a && ASSET_STATUS[a.status] ? ASSET_STATUS[a.status] : "";
+    afs("afStatusText", a && a.statusText && a.statusText !== stDef ? a.statusText : "");
     afs("afPrice", a ? a.price : "");
     afs("afCycle", a ? a.cycle : "");
     afs("afMonthly", a && a.amountMonthly != null && isFinite(a.amountMonthly) ? a.amountMonthly : "");
@@ -3108,6 +3109,13 @@
       var mf = document.getElementById("assetForm"); if (mf) mf.addEventListener("submit", submitAssetForm);
       var md = document.getElementById("assetDeleteBtn"); if (md) md.addEventListener("click", function () { deleteAsset(ASSET_FORM.id); });
       var mr = document.getElementById("assetResetBtn"); if (mr) mr.addEventListener("click", function () { resetAsset(ASSET_FORM.id); });
+      /* 改状态时把仍是默认文案的状态文本清掉，不然状态标签看起来没变 */
+      var stSel = document.getElementById("afStatus"), stText = document.getElementById("afStatusText");
+      if (stSel && stText) stSel.addEventListener("change", function () {
+        var t = String(stText.value || "").trim(), isDef = !t;
+        if (!isDef) { for (var k in ASSET_STATUS) { if (ASSET_STATUS[k] === t) { isDef = true; break; } } }
+        if (isDef) stText.value = "";
+      });
       document.addEventListener("keydown", function (e) {
         if (mask.hidden) return;
         if (e.key === "Escape") { closeAssetForm(); return; }
