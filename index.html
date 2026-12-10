@@ -1852,6 +1852,7 @@
     renderCalendar();
     renderAssetChips();
     renderAssets();
+    updateAssetBadge();
     updateCalBadge();
   }
 
@@ -3295,6 +3296,13 @@
   }
 
   function updateCalBadge() {
+    if (!AUTH.unlocked) {
+      [["cCal", "–"], ["cCalList", "–"], ["cCalHist", "–"]].forEach(function (pair) {
+        var el = document.getElementById(pair[0]);
+        if (el) el.textContent = pair[1];
+      });
+      return;
+    }
     var loading = NOTES_STATE === "loading";
     var p = loading ? "–" : String(calPending().length);
     var h = loading ? "–" : String(calHistory().length);
@@ -4185,7 +4193,9 @@
   }
   function updateAssetBadge() {
     var n = document.getElementById("cAssets");
-    if (n && ASSETS) n.textContent = assetList().length;
+    if (!n) return;
+    if (!AUTH.unlocked || !ASSETS) { n.textContent = "–"; return; }
+    n.textContent = assetList().length;
   }
 
   /* 推一条资产改动到 KV；silent=true 时失败不抛错（留给下次重试） */
