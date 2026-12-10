@@ -4251,6 +4251,7 @@
   function wire() {
     document.getElementById("tabs").addEventListener("click", function (e) {
       var b = e.target.closest(".tab"); if (!b) return;
+      if (b.getAttribute("data-tab") !== state.tab) closeDetail();   /* 切页签时收起详情抽屉 */
       state.tab = b.getAttribute("data-tab");
       Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) { x.classList.toggle("active", x === b); });
       ["feed", "price", "macro", "concert", "tasks", "calendar", "assets"].forEach(function (k) {
