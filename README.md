@@ -2,29 +2,64 @@
 
 **线上地址（已上线）：https://laydr3am37.github.io/replicas-test/**
 
-纯静态看板：`index.html` + `data.json`，无后端、无外部依赖（图表是手写 SVG），托管在 GitHub Pages，永久免费。
+纯静态看板：`index.html` + `public/feed.json`，无后端图表依赖（图表是手写 SVG + 本地 ECharts），托管在 GitHub Pages，永久免费。
+私人数据（日历 / 资产 / 演唱会 / 盯梢任务 / 备注）存在 Cloudflare Worker + KV，**输入 4-6 位密码才加载**。
 
-## 更新数据（每次只要两步）
+## 分层（2026-12-11 起，重要）
+
+| 层 | 内容 | 存放 | 谁能看 |
+| --- | --- | --- | --- |
+| 公开 | 全网热点、数码神价/羊毛、价格走势、宏观趋势 | 仓库 + GitHub Pages（`index.html`、`public/feed.json`、`public/hotspots.json`、`public/prices.json`、`public/macro.json`） | 任何人 |
+| 私人 | 日历清单、资产与价格、演唱会动态、盯梢任务、所有备注与 A/B/C 决策 | Cloudflare KV（键 `private_v1`、`all_notes`） | 只有输入看板密码后拿到的 30 天会话 |
+
+- 私人源文件 `data.json`、`public/assets.json`、`public/concerts.json` 已 **gitignore + 取消跟踪**，不再进仓库、不会被 Pages 公开（线上访问返回 404）。
+- `build.py` 只把「公开部分」写进 `index.html` 和 `public/feed.json`；私人部分由 `sync_private.py` 推进 KV。
+- 页面上锁时：演唱会条目被物理移出 `DATA.items`（搜索也搜不到），盯梢任务条 / 演唱会 / 日历 / 资产页签显示 🔒 占位，KPI 换成「私人模块已锁定」，备注与 A/B/C 变成「🔒 解锁后可写」。
+
+## 密码门禁
+
+- 密码是 4-6 位数字，值只存在 vault（`DASHBOARD_PIN`），Worker 里只存 `HMAC-SHA256(pin+盐, pepper)`；pepper 与校验值都在 KV（`auth:pepper` / `auth:pin`），代码和仓库里没有任何 PIN。
+- 浏览器：右上「🔓 解锁」或点任何上锁页签 → 弹层输入密码 → 拿到 30 天会话 token（`localStorage` 的 `mr7-auth-v1`，勾掉「记住 30 天」就只本次有效）；右上「🔒 锁定」立即收起并让云端作废所有会话（epoch+1）。
+- 登录限速：同一 IP 15 分钟内错 8 次 → 429，15 分钟后自动解除。
+- 接口：`POST /auth/login`、`GET /auth/status`、`POST /auth/logout`、`GET /private`、`GET/POST/DELETE /notes`；浏览器一律带 `Authorization: Bearer <token>`。
+- 本机脚本（定时任务）用 `X-Service-Key`：值在 `work/mr7-dashboard/.notes-service.key`（600，gitignore，**绝不写进聊天/文档/提交**），对应 KV 的 `auth:service`。
+
+## 更新数据（每次只要一条命令）
 
 ```bash
 cd work/mr7-dashboard
-python3 build.py            # 把新 data.json 内嵌进 index.html
-./deploy.sh                 # 提交并推到 GitHub，Pages 自动重建（约 30–60 秒）
+./deploy.sh "说明文字"     # 构建 → 私人数据进 KV → 提交推送 → 等 Pages → 线上实测
 ```
+
+`deploy.sh` 会依次：
+1. `python3 build.py` —— 公开部分内嵌进 `index.html`，并写 `public/feed.json`（`meta.generated_at` 取最新条目时间）。
+2. `python3 sync_private.py` —— 把资产 / 演唱会 / 任务 / 档期 / 演唱会条目 PUT 到 Worker `/private`（缺口令文件就跳过并提示）。
+3. `git add -A` + commit + push `main`。
+4. 等 `pages/builds/latest` 的 commit 变成本地 HEAD 的 `built`。
+5. 实测：公开文件 200、`/data.json` `/public/assets.json` `/public/concerts.json` 必须 404、Worker `/private` 与 `/notes` 无 token 必须 401、线上 `index.html` 与本地字节一致。
+
+## 目录
 
 ```
 dashboard/
-├── index.html   ← 页面（样式与脚本都内联，另含一份内嵌兜底数据）
-├── data.json    ← 唯一数据源：条目、价格、任务状态、演唱会进展
-├── public/assets.json ← 资产与价格清单（设备 / 域名 / VPS / 软件），单独一文件
-├── fetch_macro.py ← 抓 6 个标的近 1 年日线（收盘价 + 成交量）→ public/macro.json
-├── build.py     ← 把 data.json、public/macro.json、public/assets.json 内嵌进 index.html，保证双击本地打开也能看
-└── README.md
+├── index.html        ← 页面（样式与脚本内联，含公开兜底数据）
+├── data.json         ← 本地全量源：条目 / 价格 / 任务 / 演唱会（gitignore，不进仓库）
+├── public/
+│   ├── feed.json     ← build.py 生成的公开数据（页面优先读它）
+│   ├── hotspots.json / prices.json / macro.json
+│   ├── assets.json   ← 资产清单源（gitignore）
+│   └── concerts.json ← 演唱会导出（gitignore）
+├── build.py          ← 公开部分内嵌 + public/feed.json
+├── sync_private.py   ← 私人数据 → Worker /private（带 X-Service-Key）
+├── fetch_macro.py    ← 抓 6 个标的近 1 年日线 → public/macro.json
+├── deploy.sh         ← 一键发布 + 线上实测
+├── .notes-service.key← 本机脚本口令（600，gitignore）
+└── .gitignore
 ```
 
-## 资产与价格（💳 资产与价格）
+## 资产与价格（💳 资产与价格，解锁后可见）
 
-九项资产（域名 / VPS 与云 / 设备 / 软件与服务）的状态、价格与计费、申请日期、维护提醒都在 `public/assets.json` 的 `assets[]` 里；页面顶部分类筛选可切，KPI 看跟踪总数、在运行数、月度·年度固定支出、待处理与维护提醒数。
+九项资产（域名 / VPS 与云 / 设备 / 软件与服务）在 `public/assets.json` 的 `assets[]`（本地源，不进仓库）；解锁后页面从 Worker `/private` 拉取。
 
 字段（给定时任务和 P7 直接改）：
 
@@ -34,7 +69,7 @@ dashboard/
 | `name` / `spec` | 名称 / 规格说明 |
 | `cat` | `domain` / `cloud` / `device` / `software` |
 | `price` / `cycle` | 价格文本（如 `¥0`、`自有`、`既有账单`）/ 计费周期 |
-| `amountMonthly` | 折算成每月人民币的数额，用来算固定支出；填 `null` 表示按既有账单、不并入统计 |
+| `amountMonthly` | 折算成每月人民币的数额；`null` 表示按既有账单、不并入统计 |
 | `status` | `running` / `available` / `reviewing` / `pending` / `frozen` |
 | `statusText` | 页面显示的状态文案（可自定义，如「审核中」） |
 | `appliedDate` / `maintDate` | 申请（入手）日期 / 最近维护日期，`YYYY-MM-DD` |
@@ -43,101 +78,65 @@ dashboard/
 | `note` | 页面「✏️ 编辑」里的备注（可空；只属于这项资产） |
 | `urgency` | `high` 时整行高亮并进「需跟进」 |
 
-改完必须跑一次 `python3 build.py` 再 `./deploy.sh`（`build.py` 会把它内嵌进 `index.html`，`file://` 打开也不丢数据）。
+### 在网页上新增 / 编辑
 
-### 在网页上新增 / 编辑（2026-12-10 上线）
-
-- 右上「＋ 新增资产」：加一条全新资产；每行「✏️ 编辑」：改名称、规格、分类、价格、计费周期、折算月费、状态与状态文案、申请 / 维护 / 提醒日期、关注级别、维护提醒内容、备注、标签。
-- 改动存 Cloudflare KV（复用备注后端 `/notes`，不需要改 Worker）：
-  - `asset_edit:<id>` —— 覆盖 `assets.json` 里同 id 的那一项（整条 JSON）；
-  - `asset_custom:<id>` —— 页面新增的整条资产。
-- 页面渲染顺序：`assets.json` 基线 → KV 覆盖 → KV 新增；`assets.json` 仍是默认值，页面上改过的内置项点「↺ 还原」即回到默认；新增项点「删除」从云端和本机一起删。
-- KV 不可用时自动退 `localStorage`（键 `mr7-asset-overlay-v1`），下次联网打开会自动补推上去。
-- 行内「📝 备注 / 跟进」仍是 `asset:<id>`（给 P7 巡检看），与编辑数据互不影响；定时任务 `📝-看板待办与备注跟进` 只认 `todo` / `A`，资产编辑数据存成 `note`，不会唤醍主 Agent。
-
-> 这份文件是公开的：不写账号、邮箱、手机号、IP、卡号；阿里云只写「2 ECS + RDS/Redis + 2 OSS」，不写主账号。
+- 解锁后右上「＋ 新增资产」：加一条全新资产；每行「✏️ 编辑」：改名称、规格、分类、价格、计费周期、折算月费、状态与状态文案、申请 / 维护 / 提醒日期、关注级别、维护提醒内容、备注、标签。
+- 改动存 Cloudflare KV（复用 `/notes`，要登录会话）：`asset_edit:<id>` 覆盖内置项，`asset_custom:<id>` 是页面新增项。
+- 渲染顺序：`/private` 里的 `assets` 基线 → KV 覆盖 → KV 新增；内置项点「↺ 还原」回默认，新增项点「删除」从云端和本机一起删。
+- KV 不可用时退 `localStorage`（键 `mr7-asset-overlay-v1`），下次联网打开自动补推。
+- 行内「📝 备注 / 跟进」仍是 `asset:<id>`（给 P7 巡检看）。定时任务 `📝-看板待办与备注跟进` 只认 `todo` / `A`，资产编辑数据存成 `note`，不会唤醒主 Agent。
 
 ## 宏观趋势（📈 宏观横向趋势）
 
 六个标的同轴对比：美元指数 DXY、WTI 原油、比特币、标普 500、上证指数、USD/CNY。
 
 - 数据：`fetch_macro.py` 走 Yahoo Finance Chart API v8（免 API Key），近 1 年日线，输出 `public/macro.json`。
-- 切换窗口 7 天 / 30 天（默认）/ 90 天 / 1 年，以窗口起点为 0% 归一化，不同量纲可直接比强弱。
-- 勾选「显示交易量（换手频率）」后，下方出现成交量柱：柱高＝当日成交量 ÷ 该标的近 30 日均量（放量倍数）。
-  外汇（CNY=X）和美元指数（DX-Y.NYB）在公开源没有成交量，如实留 null，图里标「无公开成交量」。
-- 图表库 ECharts 放在 `public/vendor/echarts.min.js`（本地文件，不发外部请求，断网也能开）。
-
-更新宏观数据：
+- 切换窗口 7 / 30 / 90 天 / 1 年，以窗口起点为 0% 归一化；「显示交易量」看放量倍数（外汇与美元指数无公开成交量，如实留空）。
+- 图表库 `public/vendor/echarts.min.js`（本地文件，不发外部请求）。
 
 ```bash
-cd work/mr7-dashboard
-python3 fetch_macro.py      # 抓最新 1 年日线 → public/macro.json（约 40 秒，逐个请求防限流）
-python3 build.py            # 内嵌到 index.html
-./deploy.sh                 # 推送上线
+python3 fetch_macro.py && ./deploy.sh "宏观数据更新"
 ```
 
-`fetch_macro.py --check` 只抓取不落盘。抓取失败会退避重试并换 query1/query2 入口；仍失败则不写文件（不会用旧数据冒充新数据）。
+## 资讯流：筛选、三种布局与右侧详情
 
-## 资讯流：三种布局与右侧详情
+**筛选条（主行）**：`分类 ▾`（多选弹层，两列网格带条数：AI工具 / 爆款选题 / 科技热点 / 数码神价 / 破发 / 羊毛 / 行情·静默 / 演唱会；锁定时不出现演唱会）· `时间 ▾`（全部 / 24 小时内 / 7 天内 / 30 天内）· `排序 ▾`（最新在前 / 最早在前 / 按大类分组）· `🎛️ 高级筛选` · `🔵 未读` · `🚫 屏蔽词` · 搜索框。
 
-- `☰ 列表`：一行只放「未读点 + 分类/主题徽章 + 标题 + 一句摘要 + 来源·主题 + 时间 + 🚫/🙈/↗」；A/B/C 决策与备注不在行里，已选过决策的只显示一个小字母（`A`/`B`/`C`），写过备注的显示 `📝`。点这一行（标题也算）＝选中 + 标已读 + 打开右侧详情抽屉。
-- 右侧详情抽屉：分类徽章、完整标题、来源·日期时间、完整摘要、标签、`决策 A · 由P7完成 / B · 我自己完成 / C · 不要`、`备注 / 跟进` 编辑器，底部固定一条「打开原帖 ↗」（新标签页）+ 标已读/未读、🙈 隐藏、🚫 屏蔽，以及 ↑ 上一条 / ↓ 下一条。宽屏（≥1240px）是常驻右侧栏，窄屏是带遮罩的滑出抽屉；`×`、Esc 关闭，↑/↓ 翻条目。
-- `▦ 2 列` / `▦ 3 列`：完整卡片，标题直达原帖、`🔗 原帖 ↗` 与行内 A/B/C + 备注照旧（这里的标题是链接，点标题开原帖而不是详情）。
+- `🎛️ 高级筛选` 展开第二层：**来源类型**（全网热点 / 数码神价 / 演唱会，多选）· **初筛评级**（值得拥有 / 可以选择 / 不推荐）· **状态**（有备注 / 待P7执行）+「↺ 重置筛选」。
+- 分类是**多选**：选多个＝取并集；`清空` 回到全部。
 
-列表行与详情里的 A/B/C、备注都写同一套 Cloudflare KV（`/notes`），换布局或换设备后一致。
+**布局**：默认 `☰ 列表`（一行：未读点 + 分类徽章 + 标题 + 一句摘要 + 来源·主题 + 时间 + 🚫/🙈/↗）；`▦ 2 列` / `▦ 3 列` 是完整卡片。手动切过布局会记住（`layout` + `chosen` 存 localStorage/KV，没手动选过不会被旧默认值带回 2 列）。
+
+**右侧详情抽屉**：列表里点一行、卡片里点任意非交互区域（链接 / 按钮 / 标签 / A·B·C / 备注除外）都会选中并打开抽屉，内容长时整条抽屉滚动，底部「打开原帖」工具条吸底、不留空白。宽屏常驻右侧栏，窄屏带遮罩滑出；`×`、Esc 关闭，↑/↓ 翻条目。
+
+备注与 A/B/C 都写同一套 Cloudflare KV（`/notes`），换布局或换设备一致；锁定状态下只显示「🔒 解锁后可写」。
 
 ## 本地打开
 
-- 直接双击 `index.html`：用页面内嵌数据渲染（`file://` 下 fetch 会被浏览器拦，脚本已处理）。
-- 想让它读 `data.json`：`cd dashboard && python3 -m http.server 8080`，打开 http://localhost:8080 。
-
-改了 `data.json` 之后一定要跑一次：
-
-```bash
-python3 dashboard/build.py
-```
-
-否则页面仍显示旧的内嵌数据（仅影响 `file://` 打开，走 HTTP 时始终读最新 `data.json`）。
-
-## 部署（二选一，都免费）
-
-**GitHub Pages**
-
-```bash
-gh repo create mr7-dashboard --public --source dashboard --push   # 或先建仓再 git push
-gh api -X POST repos/{owner}/mr7-dashboard/pages -f 'source[branch]=main' -f 'source[path]=/'
-```
-
-网址是 `https://<用户名>.github.io/mr7-dashboard/`。
-
-**Cloudflare Pages**
-
-```bash
-npx wrangler pages deploy dashboard --project-name mr7-dashboard
-```
-
-网址是 `https://mr7-dashboard.pages.dev/`。
+- 双击 `index.html`：用页面内嵌的**公开**数据渲染（`file://` 下 fetch 被拦，私人模块本来也不该在本地文件里出现）。
+- 想走 HTTP：`cd work/mr7-dashboard && python3 -m http.server 8080`，打开 http://localhost:8080 （本地源是 `public/feed.json`）。
 
 ## 数据结构
 
-- `meta`：标题、生成时间、口径说明。
-- `tasks[]`：5 个定时盯梢任务的状态、排程、最近/下次运行、最近结果、收录数。
-- `items[]`：`cat` 取 `hot`（热点）/ `concert`（演唱会）/ `deal`（数码）。`date` 用 `2026-12-08T22:05:00+08:00` 或 `2026-12-07` 都行；`price` 可带 `now / list / channel / unit`。
-- `prices[]`：`official` 发售价 + `current` 当前最低价 + `series[]`（`points: [[日期, 价格], …]`），点一多会自动连成折线；同一天多个渠道价用 `steps[]`。
-- `concerts[]`：两个演唱会盯梢的范围、状态、已核实事实、时间线。
-- `public/assets.json`：`meta` + `assets[]`，资产与价格清单（字段见上一节），与 `data.json` 分开，避免多人/多任务改同一文件时冲突。
+- `meta`：标题、生成时间、口径说明；`build.py` 发布时会把 `generated_at` 改成最新条目时间（页面顶部「数据同步」也取这个）。
+- `tasks[]`：5 个定时盯梢任务的状态、排程、最近/下次运行、最近结果、收录数（**私人**）。
+- `items[]`：`cat` 取 `hot`（热点）/ `concert`（演唱会，**私人**）/ `deal`（数码）；`date` 用 `2026-12-08T22:05:00+08:00` 或 `2026-12-07` 都行；`price` 可带 `now / list / channel / unit`；`tier` 是初筛评级。
+- `prices[]`：`official` 发售价 + `current` 当前最低价 + `series[]`（`points: [[日期, 价格], …]`）。
+- `concerts[]`：两个演唱会盯梢的范围、状态、已核实事实、时间线（**私人**）。
+- `public/assets.json`：`meta` + `assets[]`（**私人**，字段见上）。
 
 ## 每次盯梢后怎么追加
 
-1. 新条目 `push` 进 `items`（`id` 不要重复）。
+1. 新条目 `push` 进 `data.json` 的 `items`（`id` 不要重复）。
 2. 价格有变化就 `push` 一个点进对应产品的 `series[].points`，并更新 `current / current_date`。
-3. 更新对应 `tasks[]` 的 `last_run / next_run / last_result` 和 `meta.generated_at`。
-4. `python3 dashboard/build.py`，提交并推送。
+3. 更新对应 `tasks[]` 的 `last_run / next_run / last_result` 和 `meta.generatedAt`。
+4. `./deploy.sh "说明"`（它会自动 build + 同步私人数据 + 推送 + 实测）。
 
 > 数据全部来自本地定时任务的真实记录（`scheduled-actions/*/notes.md`、`runs/`、`state/`）；不要写入没有出处的价格或条目。
 
 ## 注意
 
-- 这个目录是要挂到公网（`*.github.io` / `*.pages.dev`）的，**手机号、地址、账号一律脱敏**，只留 `+86 157****8375` 这种形式；应急联系人也只写称呼。
-- 预览图：`preview.png`（资讯流首页，1440×950）。
-- 页面无任何外部请求（字体用系统字体、图表手写 SVG），断网也能开。
+- 这个仓库是公开的：`index.html`、`public/feed.json` 里**不得**出现手机号、地址、账号、IP、卡号、Token、PIN。
+- 私人数据只放本地（gitignore）与 Cloudflare KV；`data.json`、`public/assets.json`、`public/concerts.json`、`.notes-service.key` 永远不要 `git add -f`。
+- 历史遗留：2026-12-11 之前的旧提交里仍带过当时的 `data.json` / `public/assets.json` / `public/concerts.json`（含当时的任务、演唱会、资产数据）。要彻底清掉需要重写 git 历史 + force push，属于用户拍板的事，没做。
+- 页面默认无外部请求（字体用系统字体、图表本地），断网也能开。
