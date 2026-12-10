@@ -955,6 +955,13 @@
   .pindots i{width:11px;height:11px;border-radius:50%;background:var(--panel3);border:1px solid var(--line2);transition:.15s}
   .pindots i.on{background:var(--accent);border-color:transparent;box-shadow:0 0 0 3px rgba(79,140,255,.16)}
   .pinerr{min-height:17px;font-size:11.8px;color:#ff7b72;margin-bottom:6px}
+  .pininput{
+    width:100%;text-align:center;font-size:22px;letter-spacing:10px;font-family:inherit;
+    color:var(--text);background:var(--panel2);border:1px solid var(--line2);border-radius:12px;
+    padding:9px 12px;outline:none;margin:2px 0 8px;
+  }
+  .pininput::placeholder{color:var(--muted2);letter-spacing:8px}
+  .pininput:focus{border-color:rgba(79,140,255,.6);box-shadow:0 0 0 3px rgba(79,140,255,.14)}
   .pinkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}
   .pinkey{
     cursor:pointer;font-family:inherit;font-size:17px;font-weight:600;color:var(--text);height:46px;
@@ -1503,7 +1510,8 @@
     </div>
     <h3 id="pinTitle">私人看板已锁定</h3>
     <p class="psub" id="pinSub">输入 4-6 位密码，查看日历 . 资产 . 演唱会 . 盯梢任务</p>
-    <div class="pindots" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="pindots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <input class="pininput" id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" aria-label="4-6 位数字密码">
     <div class="pinerr" id="pinErr"></div>
     <div class="pinkeys" id="pinKeys">
       <button class="pinkey" data-k="1">1</button><button class="pinkey" data-k="2">2</button><button class="pinkey" data-k="3">3</button>
@@ -1881,17 +1889,18 @@
 
   /* ---- PIN 弹窗 ---- */
   var PIN = { buf: "", busy: false };
-  function pinDots() {
+  function pinSync() {
+    var inp = document.getElementById("pinInput");
+    if (inp && inp.value !== PIN.buf) inp.value = PIN.buf;
     var box = document.getElementById("pinDots");
     if (!box) return;
     var kids = box.children;
-    var n = Math.max(4, PIN.buf.length);
     for (var i = 0; i < kids.length; i++) {
-      kids[i].style.display = i < 6 ? "" : "none";
-      kids[i].style.opacity = (i < 4 || i < PIN.buf.length) ? "1" : ".35";
       kids[i].classList.toggle("on", i < PIN.buf.length);
+      kids[i].style.opacity = (i < 4 || i < PIN.buf.length) ? "1" : ".35";
     }
   }
+  function pinDots() { pinSync(); }
   function pinErr(msg) {
     var e = document.getElementById("pinErr");
     if (e) e.textContent = msg || "";
@@ -1905,6 +1914,8 @@
     if (m) m.hidden = false;
     var sub = document.getElementById("pinSub");
     if (sub) sub.textContent = "输入 4-6 位密码，查看日历 · 资产 · 演唱会 · 盯梢任务";
+    var inp = document.getElementById("pinInput");
+    if (inp) { inp.value = ""; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 40); }
   }
   function closePin() {
     var m = document.getElementById("pinMask");
@@ -4928,6 +4939,16 @@
       var b = e.target.closest("[data-k]"); if (!b) return;
       pinPush(b.getAttribute("data-k"));
     });
+    var pinInput = document.getElementById("pinInput");
+    if (pinInput) {
+      pinInput.addEventListener("input", function () {
+        var v = String(pinInput.value || "").replace(/\D/g, "").slice(0, 6);
+        PIN.buf = v; pinErr(""); pinSync();
+      });
+      pinInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); pinSubmit(); }
+      });
+    }
     document.addEventListener("click", function (e) {
       var t = e.target.closest("[data-openlock]");
       if (t) { e.preventDefault(); openPin(); }
