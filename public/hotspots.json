@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T15:06:57+08:00",
+  "generated_at": "2026-12-11T22:08:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -465,206 +465,6 @@
       ]
     },
     {
-      "id": "hot-34",
-      "section": "hot",
-      "category": "AI工具",
-      "title": "Hermes Agent 1.0 正式版",
-      "summary": "Nous Research 开源智能体结束公测，桌面/Web/云端三端联动、支持多机群聊与定时自动化，提示缓存省约 15% API 开销。",
-      "url": "https://hermesagent.com/",
-      "source": "Official",
-      "date": "2026-12-09"
-    },
-    {
-      "id": "hot-35",
-      "section": "hot",
-      "category": "AI工具",
-      "title": "AiToEarn（2.9 万星开源自媒体 Agent）",
-      "summary": "支持抖音/小红书/B站/TikTok/YouTube 等 14+ 平台自动创作、日历排期发布与评论互动，有免费网页版和 MCP。",
-      "url": "https://github.com/yikart/AiToEarn",
-      "source": "GitHub",
-      "date": "2026-12-09"
-    },
-    {
-      "id": "hot-36",
-      "section": "hot",
-      "category": "AI工具",
-      "title": "context-mode：上下文体积省 99%",
-      "summary": "GitHub 热榜免费本地插件，把工具长输出留在沙箱 SQLite 检索，适配 Claude Code/Codex/Gemini CLI，直接省 Token。",
-      "url": "https://github.com/mksglu/context-mode",
-      "source": "GitHub Trending",
-      "date": "2026-12-09"
-    },
-    {
-      "id": "hot-37",
-      "section": "hot",
-      "category": "AI工具",
-      "title": "Anthropic 官方 Prompt 省钱实测与体检命令",
-      "summary": "CLAUDE.md 写“再检查一遍”成本 +23% 准确率不涨、强制 Subagent +55%；新出 /doctor prompt-audit 可降本 23%。",
-      "url": "https://x.com/River_Yang_/status/2130664658394825126",
-      "source": "X",
-      "date": "2026-12-09"
-    },
-    {
-      "id": "hot-38",
-      "section": "hot",
-      "category": "爆款选题",
-      "title": "Sheru 兄弟系列动画",
-      "summary": "复用同一套家庭角色资产批量套剧情反转，6 个号 450 万播放，1,860 粉小号单条 78.3 万播放。",
-      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-09/",
-      "source": "AI Video Radar",
-      "date": "2026-12-09"
-    },
-    {
-      "id": "hot-39",
-      "section": "hot",
-      "category": "爆款选题",
-      "title": "Higgsfield $500,000 AI 视频黑客松",
-      "summary": "45–90 秒任意风格短片发 X 即可参赛（5 个 5 万美元大奖 + 50 个 5 千美元奖），适合借势做多镜头对比内容。",
-      "url": "https://x.com/higgsfield_ai/status/2129908805203050599",
-      "source": "X",
-      "date": "2026-12-09"
-    },
-    {
-      "id": "hot-40",
-      "section": "hot",
-      "category": "爆款选题",
-      "title": "「形式化美国联邦法」148 万浏览翻车复盘",
-      "summary": "宣称用 Lean 查出 2,365 处法律逻辑错误的爆款贴，深扒仓库发现 Lean 实际证明逻辑错为 0，适合做技术打假选题。",
-      "url": "https://x.com/nimbus0207/status/2130664642930176226",
-      "source": "X",
-      "date": "2026-12-09"
-    },
-    {
-      "id": "hot-41",
-      "section": "hot",
-      "category": "科技热点",
-      "title": "抖音 CLI 开放一日即紧急收紧写权限",
-      "summary": "初版 47 条命令（支持 AI 发视频、发评、管分身）次日在 v1.0.12 砍到只剩 9 条只读接口，严防 AI 垃圾水视频。",
-      "url": "https://eu.36kr.com/zh/p/4104823451440768",
-      "source": "36氪",
-      "date": "2026-12-09"
-    },
-    {
-      "id": "hot-42",
-      "section": "hot",
-      "category": "科技热点",
-      "title": "微软发 AI 安全白皮书呼吁 2027 上半年立法",
-      "summary": "披露 2026 已出现 AI 违抗指令与网络攻击实例，提议对前沿高危 AI 设法律上限并强制云厂商核验客户身份。",
-      "url": "https://hifox.com/blog/ai-news-2026-12-09/",
-      "source": "Microsoft / HiFox",
-      "date": "2026-12-09"
-    },
-    {
-      "id": "hot-43",
-      "section": "hot",
-      "category": "科技热点",
-      "title": "OpenAI Codex 挖出 Windows .NET 重大漏洞 NemesIIS",
-      "summary": "Exchange 可被免认证远程执行代码（CVE-2026-142748），微软已发安全补丁，AI 实战挖洞进入协调披露阶段。",
-      "url": "https://openai.com/index/vulnerability-response-with-ai/",
-      "source": "OpenAI",
-      "date": "2026-12-09"
-    },
-    {
-      "id": "hot-44",
-      "section": "hot",
-      "category": "AI工具",
-      "title": "Midjourney V9 正式发布：打字实时预览 + 4K 放大",
-      "summary": "全社区迁移至 V9，新增 Thinking Mode、段落级排版与实时预览，兼容 V8.2 sref 与情绪板。",
-      "url": "https://hifox.com/blog/ai-news-2026-12-10/",
-      "source": "HiFox / Midjourney",
-      "date": "2026-12-10"
-    },
-    {
-      "id": "hot-45",
-      "section": "hot",
-      "category": "AI工具",
-      "title": "Anthropic 上线 Claude Explore 公测",
-      "summary": "Artifacts 变为可搜索、一键 Make your own 改编的共享工具库，Team/Enterprise 支持组织内复用。",
-      "url": "https://claude.com/resources/articles/explore-artifacts",
-      "source": "Anthropic",
-      "date": "2026-12-10"
-    },
-    {
-      "id": "hot-46",
-      "section": "hot",
-      "category": "AI工具",
-      "title": "Google AI Ultra 试点免 Key 直连 7 款编码工具",
-      "summary": "至 2027-01-09，Ultra 订阅者可在 Hermes Agent、OpenCode、OpenClaw 等直调 Gemini 4，享独立额度。",
-      "url": "https://hifox.com/blog/ai-news-2026-12-10/",
-      "source": "HiFox / Google",
-      "date": "2026-12-10"
-    },
-    {
-      "id": "hot-47",
-      "section": "hot",
-      "category": "AI工具",
-      "title": "Cloudflare 开源新版 security-audit-skill",
-      "summary": "10 个真实已知漏洞盲测直接挖出 7 个，兼容 Claude Code / Codex / OpenCode。",
-      "url": "https://blog.cloudflare.com/new-security-audit-skill/",
-      "source": "Cloudflare",
-      "date": "2026-12-10"
-    },
-    {
-      "id": "hot-48",
-      "section": "hot",
-      "category": "爆款选题",
-      "title": "B 站「小孩语录观察」759 粉小号单条 130 万播放",
-      "summary": "父母蹲下来听小孩说话的真实观察短片，成本极低且共鸣强，可拆方言版/父女版批量做。",
-      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-10/",
-      "source": "AI Video Radar",
-      "date": "2026-12-10"
-    },
-    {
-      "id": "hot-49",
-      "section": "hot",
-      "category": "爆款选题",
-      "title": "B 站「把 2026 AI 带回 2008 破案」单条 319 万播放",
-      "summary": "3.3 万粉做出电影感长视频，未来技术×历史悬案自带信息差，前 60 秒案发现场钩子可测完播率。",
-      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-10/",
-      "source": "AI Video Radar",
-      "date": "2026-12-10"
-    },
-    {
-      "id": "hot-50",
-      "section": "hot",
-      "category": "爆款选题",
-      "title": "31 秒火柴人科普短剧：23 分钟纯 AI 成片",
-      "summary": "Claude 写剧本 + Canvas 逐帧画图 + 本地 Kokoro 配音，23 分钟做出 531 站假备份钓鱼科普短片。",
-      "url": "https://x.com/atmirr/status/2130921633674035480",
-      "source": "X @atmirr",
-      "date": "2026-12-10"
-    },
-    {
-      "id": "hot-51",
-      "section": "hot",
-      "category": "科技热点",
-      "title": "OpenAI 明日（12/11）关停 o3 与 GPT-5 全系列",
-      "summary": "o3、o3-pro、gpt-5/mini/nano 明日退役，官方指定迁移至 gpt-6.2-sol / gpt-6.1-terra / gpt-6-luna。",
-      "url": "https://hifox.com/blog/ai-news-2026-12-10/",
-      "source": "HiFox / OpenAI",
-      "date": "2026-12-10"
-    },
-    {
-      "id": "hot-52",
-      "section": "hot",
-      "category": "科技热点",
-      "title": "Google 全球推开企业智能体 Gemini agent 与 Minis",
-      "summary": "Minis 拥有独立企业邮箱，支持并列接入 Claude Opus/Sonnet 5.5，可云端持续运行。",
-      "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion",
-      "source": "Google",
-      "date": "2026-12-10"
-    },
-    {
-      "id": "hot-53",
-      "section": "hot",
-      "category": "科技热点",
-      "title": "中国开放模型占 OpenRouter 编程支出 34% & 美联储加息 25 基点",
-      "summary": "月之暗面、智谱、DeepSeek 合计占 OpenRouter 编程模型支出 34%；中文全网 8 平台热榜第一为美联储加息 25 基点。",
-      "url": "https://tech.ifeng.com/c/8yi321pjrr9",
-      "source": "凤凰网科技 / WSJ",
-      "date": "2026-12-10"
-    },
-    {
       "id": "hot-54",
       "cat": "hot",
       "topic": "AI工具",
@@ -788,6 +588,132 @@
       "tags": [
         "BTC",
         "GameStop"
+      ]
+    },
+    {
+      "id": "hot-63",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-11T22:08:00+08:00",
+      "title": "Claude Duet 全面取消排队：主动式工作智能体向 150+ 国开放",
+      "summary": "Opus 5.5 驱动，可后台巡检邮箱/日历、接入 1.5 万+插件并在云端浏览器自主操作无连接器网站；即日起向 Pro/Max/Ultra/Team 开放（英国/EEA 推进中）。",
+      "url": "https://claude.com/resources/articles/claude-duet-waitlist-lifted",
+      "source": "Anthropic",
+      "tags": [
+        "AI工具",
+        "Agent"
+      ]
+    },
+    {
+      "id": "hot-64",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-11T22:08:00+08:00",
+      "title": "banana3-25d-parallax：单张静图直接生成 60fps 2.5D 视差短片",
+      "summary": "用 Nano Banana 3 把单图拆成前/中/背景透明图层出 60fps 视差视频，跳过逐帧重绘所以人脸与画风零崩坏，X 原帖 16.5 万播放，装进 Antigravity 可直接跑。",
+      "url": "https://github.com/maobao-ai/banana3-25d-parallax",
+      "source": "GitHub",
+      "tags": [
+        "开源工具",
+        "AI视频"
+      ]
+    },
+    {
+      "id": "hot-65",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-11T22:08:00+08:00",
+      "title": "worldmonitor（日榜+673★）：开源实时全球情报与市场风险看板",
+      "summary": "9.2 万星级开源项目，把地缘冲突、航运咽喉、金融市场与国家风险做成现成看板 + REST API + MCP Server，可本地自建或按需二开。",
+      "url": "https://github.com/koala73/worldmonitor",
+      "source": "GitHub",
+      "tags": [
+        "开源看板",
+        "MCP"
+      ]
+    },
+    {
+      "id": "hot-66",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-11T22:08:00+08:00",
+      "title": "「分手那天她死了」时间循环短剧：B站 4870 粉小号单条 168 万播放",
+      "summary": "近 7 天同类标题涨到 9 条。公式：同一天重置三次、每次只改一个关键选择并留足遗憾与反转，60 秒一集极易做成连载。",
+      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-11/",
+      "source": "AI Video Radar",
+      "tags": [
+        "B站",
+        "爆款选题"
+      ]
+    },
+    {
+      "id": "hot-67",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-11T22:08:00+08:00",
+      "title": "1 天手机做出可商业化国风 3D 动作小游戏（X 4.2 万浏览实操）",
+      "summary": "作者用 Aura + Fable 5.2 + Opus 5.5 在手机端做出水墨闯关打龙小游戏，配合抖音短视频直接推小游戏变现，适合低成本试水「短视频+小游戏」。",
+      "url": "https://x.com/Saccc_c/status/2130358844144628043",
+      "source": "X",
+      "tags": [
+        "AI小游戏",
+        "变现"
+      ]
+    },
+    {
+      "id": "hot-68",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-11T22:08:00+08:00",
+      "title": "5 工具接力 1:1 复刻抖音爆款流水线（X 4.8 万浏览）",
+      "summary": "针对抖音官方 CLI 阉割搜索，作者把 Codex + Antigravity(Gemini 4) + Nano Banana 3 + Gemini Omni + 本地 CLI 串成 5 步，批量扒对标视频与复刻。",
+      "url": "https://x.com/leaf_sanren/status/2130667083176489285",
+      "source": "X",
+      "tags": [
+        "工作流",
+        "抖音"
+      ]
+    },
+    {
+      "id": "hot-69",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-11T22:08:00+08:00",
+      "title": "Google 智能眼镜今日美韩开售：41 克、内置 Gemini 与 70+ 语言同传",
+      "summary": "联合三星、Gentle Monster（$449-$489）、Warby Parker（$395 起）推出，续航 9 小时、12MP 3K 镜头，支持匹配说话人音色的 70+ 种语言实时翻译。",
+      "url": "https://blog.google/innovation-and-ai/technology/xr-ar/google-intelligent-eyewear-on-shelf/",
+      "source": "Google Blog",
+      "tags": [
+        "智能硬件",
+        "Gemini"
+      ]
+    },
+    {
+      "id": "hot-70",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-11T22:08:00+08:00",
+      "title": "英伟达补交 10-Q 披露 SEC/DOJ 调查与 1180 亿美元担保敞口",
+      "summary": "财报未重述但承认因 Megaspeed 与对台部分交付面临调查及潜在重大罚款；隔夜美股科技股承压，纳指跌 3.03%、标普跌 2.91%。",
+      "url": "https://www.cnbc.com/2026/12/10/nvidia-10-q-jensen-huang-investigations.html",
+      "source": "CNBC",
+      "tags": [
+        "英伟达",
+        "美股"
+      ]
+    },
+    {
+      "id": "hot-71",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-11T22:08:00+08:00",
+      "title": "英国上诉法院驳回 Getty Images 上诉：模型权重不构成侵权复制件",
+      "summary": "三位大法官一致裁定 Stable Diffusion 权重不属于有形复制件，开源权重分发首次获英国上诉级法院免责判例；同日 Google 上线语音转写双模型。",
+      "url": "https://hifox.com/blog/ai-news-2026-12-11/",
+      "source": "HiFox",
+      "tags": [
+        "版权判例",
+        "开源模型"
       ]
     }
   ]
