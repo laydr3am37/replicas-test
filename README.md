@@ -19,6 +19,15 @@
 - `build.py` 只把「公开部分」写进 `index.html` 和 `public/feed.json`；私人部分由 `sync_private.py` 推进 KV。
 - 页面上锁时：演唱会条目被物理移出 `DATA.items`（搜索也搜不到），盯梢任务条 / 演唱会 / 日历 / 资产页签显示 🔒 占位，KPI 换成「私人模块已锁定」，备注与 A/B/C 变成「🔒 解锁后可写」。
 
+## 私有动态页签（`extraTabs`，2026-12-12 起）
+
+「🖥️ 设备与额度」这类模块**没有写进 `index.html`**：页签名字、条数、每条内容全部由 `GET /private` 的 `data.extraTabs` 下发，解锁后才用 DOM API 把按钮和 `<section>` 建出来，锁定时连节点一起删除（不是 `hidden`）。所以公开源码、`public/*.json`、未登录抓包里搜不到入口文案与设备名。
+
+- 结构：`extraTabs = [{ id, label, items: [{ name, purpose, status, expiry_or_reset, quota_summary, updated_at }] }]`；每条只认这 6 个字段，多一字段一律剔除，值只留纯文本（去 `<` `>` 与控制字符）。
+- 三道清洗：`worker-v2.js` 在 `PUT /private` 与 `GET /private` 各过滤一次（**该版代码尚未上线**，见 `work/mr7-notes-worker/README.md`）；`sync_private.py` 与 `seed.py --private` 写 KV 前用同一个 `clean_extra_tabs()`。前端渲染一律 `textContent` / `createTextNode`，不用 `innerHTML`。
+- 渲染：将关停标红置顶，在线/待机/未解锁/待接入分别绿/黄/灰，枚举外按灰色渲染；「待核实」自动灰字弱化；`updated_at` 缺失或超 30 天打「数据可能过期」。桌面两列、≤800px 单列。
+- ⚠️ 维护提醒：定时任务改 `data.json` 时只改 `items` / `prices` / `meta` / `tasks` 等键，**不要整体重建字典**，否则 `extraTabs` 会被写没；`build.py` 已把 `extraTabs` 列进 `PRIVATE_KEYS`，绝不会内嵌进公开页面。
+
 ## 密码门禁
 
 - 密码是 4-6 位数字，值只存在 vault（`DASHBOARD_PIN`），Worker 里只存 `HMAC-SHA256(pin+盐, pepper)`；pepper 与校验值都在 KV（`auth:pepper` / `auth:pin`），代码和仓库里没有任何 PIN。
