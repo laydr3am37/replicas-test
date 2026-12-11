@@ -21,15 +21,15 @@ API="https://api.l37.loc.cc"
 OLD_URL="https://laydr3am37.github.io/replicas-test/"
 MSG="${1:-更新看板数据 $(date '+%Y-%m-%d %H:%M')}"
 
-echo "== 0/5 构建（公开部分内嵌 + public/feed.json）"
-echo "== 0/5 对齐远端（Actions 可能刚推过 public/macro.json，先合进来再构建）"
-git fetch -q origin main
+echo "== 0/6 对齐远端（Actions 可能刚推过 public/macro.json，先合进来再构建）"
 git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/${REPO}.git"
+git fetch -q origin main
 if ! git merge-base --is-ancestor origin/main HEAD; then
   echo "   远端有新提交（多半是 Actions 的宏观更新），先 rebase"
   git pull --rebase --autostash -q origin main
 fi
 
+echo "== 1/6 构建（公开部分内嵌 + public/feed.json）"
 CNAME_WANT="panel.l37.loc.cc"
 if [ "$(cat CNAME 2>/dev/null)" != "$CNAME_WANT" ]; then
   echo "   !! 仓库根 CNAME 文件不是 $CNAME_WANT，先修好再发布（否则面板域名会掉回 github.io）" >&2
@@ -37,10 +37,10 @@ if [ "$(cat CNAME 2>/dev/null)" != "$CNAME_WANT" ]; then
 fi
 python3 build.py
 
-echo "== 1/5 私人数据推进 Cloudflare KV"
+echo "== 2/6 私人数据推进 Cloudflare KV"
 python3 sync_private.py || echo "   !! 私人数据没同步成功：线上私人页会是上一次的数据，其余照常发布"
 
-echo "== 2/5 提交改动"
+echo "== 3/6 提交改动"
 forgotten=$(git ls-files -- data.json public/assets.json public/concerts.json .notes-service.key)
 if [ -n "$forgotten" ]; then
   echo "   !! 私人文件还在 Git 跟踪里：$forgotten —— 先 git rm --cached" >&2
@@ -54,7 +54,7 @@ else
   echo "   已提交：$(git log -1 --oneline)"
 fi
 
-echo "== 3/5 推送到 main"
+echo "== 4/6 推送到 main"
 git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/${REPO}.git"
 # 远端可能已经往前走：宏观数据由 GitHub Actions 每天 08:00 直接推 public/macro.json，不先 rebase 会 non-fast-forward
 git fetch -q origin main
@@ -65,7 +65,7 @@ fi
 git push -q -u origin main
 echo "   已推送：$(git rev-parse --short HEAD)"
 
-echo "== 4/5 等 Pages 重建（等到最新构建的 commit 就是本地 HEAD，最多约 4 分钟）"
+echo "== 5/6 等 Pages 重建（等到最新构建的 commit 就是本地 HEAD，最多约 4 分钟）"
 HEAD_SHA=$(git rev-parse HEAD)
 SHORT=${HEAD_SHA:0:7}
 BUILT=""
@@ -82,7 +82,7 @@ if [ -z "$BUILT" ]; then
   echo "   !! 4 分钟内没等到 ${SHORT} 的 built 状态，继续做线上实测，以实测结果为准"
 fi
 
-echo "== 5/5 线上实测（主地址 $URL）"
+echo "== 6/6 线上实测（主地址 $URL）"
 printf "   %-30s " "Pages 自定义域名"
 gh api "/repos/${REPO}/pages" --jq '.cname + " ｜ https_enforced=" + (.https_enforced|tostring)' 2>/dev/null || echo "（查不到）"
 for p in / /public/feed.json /public/hotspots.json /public/prices.json /public/macro.json /public/vendor/echarts.min.js; do
