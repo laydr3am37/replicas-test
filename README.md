@@ -1,6 +1,9 @@
 # MR.7 数据看板
 
-**线上地址（已上线）：https://laydr3am37.github.io/replicas-test/**
+**线上地址（2026-12-12 起，自有域名 + Cloudflare 橙云，境内可直连）：https://panel.l37.loc.cc/**
+接口地址：`https://api.l37.loc.cc`（Cloudflare 转发 Worker → `mr7-notes-api.laydr3am37.workers.dev`）
+
+> 域名怎么来的：Cloudflare 账号 `matthewvulcan` 下两条子域——`panel` 是 CNAME 到 `laydr3am37.github.io` 的橙云代理，`api` 由转发 Worker 转到 notes-api。仓库根的 `CNAME` 文件写着 `panel.l37.loc.cc`，**不能删也不能改**，删了 GitHub Pages 的自定义域名就掉了。旧的 `laydr3am37.github.io/replicas-test/` 会自动 301 到新域名，只当兜底（境内多半打不开）。
 
 纯静态看板：`index.html` + `public/feed.json`，无后端图表依赖（图表是手写 SVG + 本地 ECharts），托管在 GitHub Pages，永久免费。
 私人数据（日历 / 资产 / 演唱会 / 盯梢任务 / 备注）存在 Cloudflare Worker + KV，**输入 4-6 位密码才加载**。
@@ -23,7 +26,7 @@
 - 登录限速：同一 IP 15 分钟内错 8 次 → 429，15 分钟后自动解除。
 - 弹窗输入（2026-12-11 修）：`#pinInput` 是唯一数据源，屏幕数字键、实体键盘、粘贴都只往它追加；输入用 `beforeinput` 接管，避免密码框获得焦点时浏览器全选旧值、一敲就把已输的几位整体替换（曾导致“输对也提示密码不对”）。`PIN.buf` 只是它的镜像。
 - 失败提示按原因分：`密码不对（这次提交了 N 位数字）` / `连不上后端（网络或节点被拦）` / `试太多次了，15 分钟后再试`；输错后输入框和圆点一起清空。弹窗旁 👁 可明/暗切换核对，底部有 `页面版本` 便于确认拿到的是哪一版。
-- 接口：`POST /auth/login`、`GET /auth/status`、`POST /auth/logout`、`GET /private`、`GET/POST/DELETE /notes`；浏览器一律带 `Authorization: Bearer <token>`。
+- 接口：`POST /auth/login`、`GET /auth/status`、`POST /auth/logout`、`GET /private`、`GET/POST/DELETE /notes`（浏览器一律走 `https://api.l37.loc.cc`，带 `Authorization: Bearer <token>`）；`GET /health` 用来判断转发链路通不通。
 - 本机脚本（定时任务）用 `X-Service-Key`：值在 `work/mr7-dashboard/.notes-service.key`（600，gitignore，**绝不写进聊天/文档/提交**），对应 KV 的 `auth:service`。
 
 ## 更新数据（每次只要一条命令）
@@ -38,7 +41,7 @@ cd work/mr7-dashboard
 2. `python3 sync_private.py` —— 把资产 / 演唱会 / 任务 / 档期 / 演唱会条目 PUT 到 Worker `/private`（缺口令文件就跳过并提示）。
 3. `git add -A` + commit + push `main`。
 4. 等 `pages/builds/latest` 的 commit 变成本地 HEAD 的 `built`。
-5. 实测：公开文件 200、`/data.json` `/public/assets.json` `/public/concerts.json` 必须 404、Worker `/private` 与 `/notes` 无 token 必须 401、线上 `index.html` 与本地字节一致。
+5. 实测：`panel.l37.loc.cc` 上公开文件 200、`/data.json` `/public/assets.json` `/public/concerts.json` 必须 404、`api.l37.loc.cc/private` 与 `/notes` 无 token 必须 401、线上 `index.html` 与本地字节一致。
 
 ## 目录
 
@@ -55,6 +58,7 @@ dashboard/
 ├── sync_private.py   ← 私人数据 → Worker /private（带 X-Service-Key）
 ├── fetch_macro.py    ← 抓 6 个标的近 1 年日线 → public/macro.json
 ├── deploy.sh         ← 一键发布 + 线上实测
+├── CNAME             ← panel.l37.loc.cc（GitHub Pages 自定义域名，别删）
 ├── .notes-service.key← 本机脚本口令（600，gitignore）
 └── .gitignore
 ```

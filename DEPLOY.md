@@ -9,7 +9,14 @@ gh api -X POST /repos/laydr3am37/replicas-test/pages -f "source[branch]=main" -f
 gh api /repos/laydr3am37/replicas-test/pages --jq '.status,.html_url'
 ```
 
-线上地址：https://laydr3am37.github.io/replicas-test/
+线上地址：https://panel.l37.loc.cc/ （接口 https://api.l37.loc.cc）
+
+## 自定义域名（2026-12-12）
+
+- 仓库根 `CNAME` = `panel.l37.loc.cc`；Cloudflare 下 `panel` 是 CNAME→`laydr3am37.github.io` 的橙云代理。
+- 仓库 Pages 设置里 `cname` 要等于该域名，否则 Pages 域名会掉。设置命令：
+  `gh api -X PUT /repos/laydr3am37/replicas-test/pages -f cname=panel.l37.loc.cc`
+- 旧地址 https://laydr3am37.github.io/replicas-test/ 自动 301 到新域名。
 
 ## GitHub App 需要的权限（在仓库创建处勾选）
 

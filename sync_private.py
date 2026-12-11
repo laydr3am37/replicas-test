@@ -18,7 +18,7 @@ import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
-API = "https://mr7-notes-api.laydr3am37.workers.dev"
+API = "https://mr7-notes-api.laydr3am37.workers.dev"  # 本机脚本直连 Worker，不走 api.l37.loc.cc 转发（那层是给浏览器用的）
 KEY_FILE = ROOT / ".notes-service.key"
 
 
