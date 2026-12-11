@@ -86,6 +86,10 @@ dashboard/
 ├── build.py          ← 公开部分内嵌 + public/feed.json
 ├── sync_private.py   ← 私人数据 → Worker /private（带 X-Service-Key）
 ├── fetch_macro.py    ← 抓 6 个标的近 1 年日线 → public/macro.json
+├── scripts/
+│   └── macro_daily.sh ← Actions 每天跑的抓取+提交脚本（私有数据闸门，只提交公开文件）
+├── .github/workflows/
+│   └── macro-daily.yml← 每日 UTC 00:00（北京 08:00）触发，只负责调脚本
 ├── deploy.sh         ← 一键发布 + 线上实测
 ├── CNAME             ← panel.l37.loc.cc（GitHub Pages 自定义域名，别删）
 ├── .notes-service.key← 本机脚本口令（600，gitignore）
@@ -126,6 +130,8 @@ dashboard/
 六个标的同轴对比：美元指数 DXY、WTI 原油、比特币、标普 500、上证指数、USD/CNY。
 
 - 数据：`fetch_macro.py` 走 Yahoo Finance Chart API v8（免 API Key），近 1 年日线，输出 `public/macro.json`。
+- **自动更新（2026-12-12 起）**：GitHub Actions 工作流 `.github/workflows/macro-daily.yml` 每天 UTC 00:00（北京 08:00）跑 `scripts/macro_daily.sh`，抓完只提交公开文件 `public/macro.json` 并推送，Pages 自动重建上线。零额度、不经过 P7。本机定时任务 `📈-宏观数据每日更新` 已暂停，只作手动补跑用。
+- 脚本改动直接改 `scripts/macro_daily.sh` 正常 push；**工作流文件 `.github/workflows/*.yml` 改不了**——Pickle 的 GitHub App 没有 `workflows` 权限，只能在 GitHub 网页编辑器里改（见 DEPLOY.md）。
 - 切换窗口 7 / 30 / 90 天 / 1 年，以窗口起点为 0% 归一化；「显示交易量」看放量倍数（外汇与美元指数无公开成交量，如实留空）。
 - 图表库 `public/vendor/echarts.min.js`（本地文件，不发外部请求）。
 

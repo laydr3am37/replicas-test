@@ -48,6 +48,12 @@ fi
 
 echo "== 3/5 推送到 main"
 git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/${REPO}.git"
+# 远端可能已经往前走：宏观数据由 GitHub Actions 每天 08:00 直接推 public/macro.json，不先 rebase 会 non-fast-forward
+git fetch -q origin main
+if ! git merge-base --is-ancestor origin/main HEAD; then
+  echo "   远端有新提交（多半是 Actions 的宏观更新），先 rebase"
+  git pull --rebase -q origin main
+fi
 git push -q -u origin main
 echo "   已推送：$(git rev-parse --short HEAD)"
 
