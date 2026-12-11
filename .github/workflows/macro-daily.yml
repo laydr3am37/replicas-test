@@ -1,0 +1,28 @@
+name: macro-daily
+
+# 宏观数据每日更新（零额度）：GitHub Actions 定时跑 scripts/macro_daily.sh，
+# 脚本抓 6 个标的日线后只提交公开文件 public/macro.json；私人数据一律不碰。
+on:
+  schedule:
+    - cron: "0 0 * * *"   # UTC 00:00 = 北京时间 08:00
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macro-daily
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: bash scripts/macro_daily.sh
