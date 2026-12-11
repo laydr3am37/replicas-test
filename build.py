@@ -21,7 +21,8 @@ MACRO = ROOT / "public" / "macro.json"
 FEED = ROOT / "public" / "feed.json"
 HTML = ROOT / "index.html"
 
-PRIVATE_KEYS = ("tasks", "concerts", "calendar_promo")
+# extraTabs：服务端下发的私有页签（「设备与额度」等），同样只能进 KV，绝不内嵌进公开页面
+PRIVATE_KEYS = ("tasks", "concerts", "calendar_promo", "extraTabs")
 
 
 def block_pattern(script_id: str):

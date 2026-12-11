@@ -83,6 +83,42 @@
   html[data-theme="light"] .tab .num{background:rgba(16,32,56,.07)}
   .tab.active .num{color:var(--text)}
 
+  /* ---------- 🧩 服务端下发的私有页签（解锁后才有 DOM） ---------- */
+  .xmeta{font-size:12.3px;color:var(--muted);margin:2px 4px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .xmeta b{color:var(--text);font-weight:620}
+  .xgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  @media (max-width:880px){.xgrid{grid-template-columns:1fr}}
+  .xcard{
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;
+    padding:14px 16px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+    min-width:0;display:flex;flex-direction:column;gap:7px;
+  }
+  .xcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tone,var(--muted2));opacity:.9}
+  .xcard[data-tone="ok"]{--tone:#10b981}
+  .xcard[data-tone="wait"]{--tone:#eab308}
+  .xcard[data-tone="dead"]{--tone:#ef4444}
+  .xcard[data-tone="idle"]{--tone:#7e8899}
+  .xcard.dead{border-color:rgba(239,68,68,.42);background:linear-gradient(150deg,rgba(239,68,68,.10),transparent 68%),var(--panel)}
+  .xcard-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .xcard-nm{font-size:14.5px;font-weight:640;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+  .xst{font-size:11px;font-weight:650;padding:2px 8px;border-radius:20px;white-space:nowrap;letter-spacing:.2px}
+  .xst.ok{color:#b7f5e0;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.28)}
+  .xst.wait{color:#ffe6b0;background:rgba(234,179,8,.16);border:1px solid rgba(234,179,8,.3)}
+  .xst.dead{color:#ffc9c9;background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.36)}
+  .xst.idle{color:var(--muted);background:var(--panel2);border:1px solid var(--line)}
+  html[data-theme="light"] .xst.ok{color:#06624a}
+  html[data-theme="light"] .xst.wait{color:#7a4d00}
+  html[data-theme="light"] .xst.dead{color:#a11515}
+  .xcard-p{margin:0;font-size:12.6px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+  .xcard-f{display:flex;flex-direction:column;gap:3px;font-size:12px}
+  .xf{display:flex;gap:6px;align-items:baseline;min-width:0}
+  .xf .k{flex-shrink:0;color:var(--muted2)}
+  .xf .v{color:var(--muted);overflow-wrap:anywhere}
+  .xchk{color:var(--muted2);opacity:.8}
+  .xcard-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted2);margin-top:1px}
+  .xstale{color:#f0b27a;border:1px solid rgba(240,178,122,.35);background:rgba(240,178,122,.1);border-radius:20px;padding:1px 8px}
+  .xempty{padding:44px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--radius)}
+
   /* ---------- cards ---------- */
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   .card-pad{padding:20px 22px}
@@ -1997,6 +2033,174 @@
     chatSync();     /* 💬 讨论组小窗跟着门禁一起出现 / 隐藏（锁定时连 iframe 一起清掉） */
   }
 
+  /* ================= 🧩 服务端下发的私有页签（运维清单等，名称由后端给） =================
+     名字、条数、每条内容全部来自 GET /private 的 extraTabs；公开的 index.html 与
+     public/*.json 里不出现入口、文案或字段名。锁定时按钮与 section 直接从 DOM 移除
+     （不是 hidden），所以源码、抓包、搜索都搜不到。 */
+  var EXTRA_TABS = [];
+  var EXTRA_MAX_TABS = 6, EXTRA_MAX_ITEMS = 120, EXTRA_MAX_LEN = 200;
+  var EXTRA_FIELDS = ["name", "purpose", "status", "expiry_or_reset", "quota_summary", "updated_at"];
+  var ST_TONE = { "在线": "ok", "待机": "wait", "将关停": "dead", "未解锁": "idle", "待接入": "idle" };
+
+  function xText(v, limit) {
+    return String(v == null ? "" : v)
+      .replace(/[\u0000-\u001f\u007f]/g, " ").replace(/[<>]/g, "")
+      .replace(/\s+/g, " ").trim().slice(0, limit || EXTRA_MAX_LEN);
+  }
+  function extraTabsFromPriv() {
+    var raw = (PRIV && Array.isArray(PRIV.extraTabs)) ? PRIV.extraTabs : [];
+    var out = [], i, j, f;
+    for (i = 0; i < raw.length && out.length < EXTRA_MAX_TABS; i++) {
+      var t = raw[i];
+      if (!t || typeof t !== "object") continue;
+      var label = xText(t.label, 40);
+      if (!label) continue;
+      var items = [], src = Array.isArray(t.items) ? t.items : [];
+      for (j = 0; j < src.length && items.length < EXTRA_MAX_ITEMS; j++) {
+        var it = src[j];
+        if (!it || typeof it !== "object") continue;
+        var o = {};
+        for (f = 0; f < EXTRA_FIELDS.length; f++) o[EXTRA_FIELDS[f]] = xText(it[EXTRA_FIELDS[f]]);
+        items.push(o);
+      }
+      out.push({ label: label, items: items });
+    }
+    return out;
+  }
+  /* 「待核实」用灰字弱化：文本节点 + span 拼出来，全程不走 innerHTML */
+  function putWeak(el, text) {
+    var parts = String(text == null ? "" : text).split("待核实");
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i]) el.appendChild(document.createTextNode(parts[i]));
+      if (i < parts.length - 1) {
+        var w = document.createElement("span");
+        w.className = "xchk";
+        w.textContent = "待核实";
+        el.appendChild(w);
+      }
+    }
+  }
+  function extraStale(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+    if (!m) return true;                       /* 缺 updated_at 也提示可能过期 */
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (isNaN(d.getTime())) return true;
+    return (Date.now() - d.getTime()) > 30 * 86400000;
+  }
+  function extraOrder(items) {
+    var pin = [], rest = [];
+    items.forEach(function (it) { (it.status === "将关停" ? pin : rest).push(it); });
+    return pin.concat(rest);                 /* 将关停标红置顶 */
+  }
+  function extraCard(it) {
+    var tone = ST_TONE[it.status] || "idle";   /* 枚举外一律灰，不崩 */
+    var card = document.createElement("article");
+    card.className = "xcard" + (tone === "dead" ? " dead" : "");
+    card.setAttribute("data-tone", tone);
+
+    var head = document.createElement("div"); head.className = "xcard-h";
+    var nm = document.createElement("div"); nm.className = "xcard-nm";
+    putWeak(nm, it.name || "未命名");
+    head.appendChild(nm);
+    var st = document.createElement("span");
+    st.className = "xst " + tone;
+    st.textContent = it.status || "待核实";
+    head.appendChild(st);
+    card.appendChild(head);
+
+    if (it.purpose) { var p = document.createElement("p"); p.className = "xcard-p"; putWeak(p, it.purpose); card.appendChild(p); }
+
+    var facts = document.createElement("div"); facts.className = "xcard-f";
+    [["到期 / 重置", it.expiry_or_reset], ["额度", it.quota_summary]].forEach(function (row) {
+      if (!row[1]) return;
+      var line = document.createElement("div"); line.className = "xf";
+      var k = document.createElement("span"); k.className = "k"; k.textContent = row[0];
+      var v = document.createElement("span"); v.className = "v"; putWeak(v, row[1]);
+      line.appendChild(k); line.appendChild(v); facts.appendChild(line);
+    });
+    if (facts.children.length) card.appendChild(facts);
+
+    var foot = document.createElement("div"); foot.className = "xcard-foot";
+    var ts = document.createElement("span");
+    ts.textContent = it.updated_at ? ("更新 " + it.updated_at) : "更新日期缺失";
+    foot.appendChild(ts);
+    if (extraStale(it.updated_at)) {
+      var wb = document.createElement("span"); wb.className = "xstale"; wb.textContent = "数据可能过期";
+      foot.appendChild(wb);
+    }
+    card.appendChild(foot);
+    return card;
+  }
+  function extraSection(sec, tab) {
+    while (sec.firstChild) sec.removeChild(sec.firstChild);   /* 重渲染前清空旧 DOM */
+    var latest = "";
+    tab.items.forEach(function (it) { if (it.updated_at > latest) latest = it.updated_at; });
+    var meta = document.createElement("div"); meta.className = "xmeta";
+    var c = document.createElement("b"); c.textContent = "共 " + tab.items.length + " 项";
+    meta.appendChild(c);
+    meta.appendChild(document.createTextNode("· 解锁后仅本机可见" + (latest ? " · 数据更新 " + latest : "")));
+    sec.appendChild(meta);
+    if (!tab.items.length) {
+      var e = document.createElement("div"); e.className = "xempty"; e.textContent = "暂无条目";
+      sec.appendChild(e);
+      return;
+    }
+    var grid = document.createElement("div"); grid.className = "xgrid";
+    extraOrder(tab.items).forEach(function (it) { grid.appendChild(extraCard(it)); });
+    sec.appendChild(grid);
+  }
+  function clearExtraTabs() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-extratab]"), function (n) {
+      if (n.parentNode) n.parentNode.removeChild(n);
+    });
+    EXTRA_TABS = [];
+  }
+  function renderExtraTabs() {
+    var was = (state.tab && /^x\d+$/.test(state.tab)) ? state.tab : null;
+    clearExtraTabs();
+    if (!AUTH.unlocked) { if (was) showTab("feed"); return; }
+    var tabs = extraTabsFromPriv();
+    if (!tabs.length) return;
+    var nav = document.getElementById("tabs");
+    var main = document.querySelector("main");
+    if (!nav || !main) return;
+    EXTRA_TABS = tabs;
+    tabs.forEach(function (t, i) {
+      var key = "x" + i;
+      var btn = document.createElement("button");
+      btn.className = "tab";
+      btn.type = "button";
+      btn.setAttribute("data-tab", key);
+      btn.setAttribute("data-extratab", "1");
+      btn.appendChild(document.createTextNode(t.label + " "));
+      var num = document.createElement("span"); num.className = "num"; num.textContent = String(t.items.length);
+      btn.appendChild(num);
+      nav.appendChild(btn);
+      var sec = document.createElement("section");
+      sec.id = "view-" + key;
+      sec.hidden = true;
+      sec.setAttribute("data-extratab", "1");
+      extraSection(sec, t);
+      main.appendChild(sec);
+    });
+    if (was && document.getElementById("view-" + was)) {
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) {
+        x.classList.toggle("active", x.getAttribute("data-tab") === was);
+      });
+      document.getElementById("view-" + was).hidden = false;
+    } else if (was) {
+      showTab("feed");
+    }
+  }
+  function viewIdOf() {
+    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets"];
+    Array.prototype.forEach.call(document.querySelectorAll("section[id^='view-']"), function (s) {
+      var n = s.id.slice(5);
+      if (base.indexOf(n) < 0) base.push(n);
+    });
+    return base;
+  }
+
   function renderAll() {
     if (!DATA) return;
     renderTabCounts();
@@ -2022,6 +2226,7 @@
     setPrivateData(false);
     NOTES = {}; NOTES_STATE = "locked"; NOTES_ERR = "";
     updateLockChrome();
+    renderExtraTabs();        /* 锁上 = 私有页签按钮和 section 一起从 DOM 拿掉 */
     renderAll();
   }
 
@@ -2030,6 +2235,7 @@
     PRIV_STATE = "ready";
     setPrivateData(true);
     updateLockChrome();
+    renderExtraTabs();        /* 解锁后才把服务端给的私有页签建出来 */
     renderAll();
     loadNotes();   /* 备注 / 日历 / 资产改动都是私人数据，解锁后才拉 */
   }
@@ -5080,8 +5286,9 @@
       Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) {
         x.classList.toggle("active", x.getAttribute("data-tab") === k);
       });
-      ["feed", "price", "macro", "concert", "tasks", "calendar", "assets"].forEach(function (n) {
-        document.getElementById("view-" + n).hidden = (n !== k);
+      viewIdOf().forEach(function (n) {
+        var v = document.getElementById("view-" + n);
+        if (v) v.hidden = (n !== k);
       });
       openPin();
       return;
@@ -5091,8 +5298,9 @@
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) {
       x.classList.toggle("active", x.getAttribute("data-tab") === k);
     });
-    ["feed", "price", "macro", "concert", "tasks", "calendar", "assets"].forEach(function (n) {
-      document.getElementById("view-" + n).hidden = (n !== k);
+    viewIdOf().forEach(function (n) {
+      var v = document.getElementById("view-" + n);
+      if (v) v.hidden = (n !== k);
     });
     if (k === "macro") renderMacro();
     if (k === "concert") renderConcert();
@@ -5628,6 +5836,20 @@
     wireCalendar();
     wireMacro();
     wireAssets();
+
+    /* 会话过期立刻收起私有模块：解锁状态下页面可见时每 5 分钟问一次 /auth/status */
+    setInterval(function () {
+      if (!AUTH.unlocked || document.hidden) return;
+      authStatus().then(function (ok) {
+        if (ok === false) { authForget(); applyLockUI(); toast("登录已过期，私人模块已锁上"); }
+      });
+    }, 300000);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden || !AUTH.unlocked) return;
+      authStatus().then(function (ok) {
+        if (ok === false) { authForget(); applyLockUI(); toast("登录已过期，私人模块已锁上"); }
+      });
+    });
 
     /* 日历与 Cloudflare KV 保持双向同步：停留在日历页时每 60 秒自动拉一次 */
     setInterval(function () {

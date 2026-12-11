@@ -13,6 +13,7 @@
 """
 import json
 import pathlib
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -20,6 +21,40 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent
 API = "https://mr7-notes-api.laydr3am37.workers.dev"  # 本机脚本直连 Worker，不走 api.l37.loc.cc 转发（那层是给浏览器用的）
 KEY_FILE = ROOT / ".notes-service.key"
+
+# 「设备与额度」这类私有页签只认 6 个字段，多一字段一律剔除；值只留纯文本（去控制字符与尖括号）。
+# 与本目录 ../mr7-notes-worker/worker-v2.js 里的白名单保持一致，两边都清洗。
+TAB_FIELDS = ("name", "purpose", "status", "expiry_or_reset", "quota_summary", "updated_at")
+MAX_TABS = 6
+MAX_TAB_ITEMS = 120
+MAX_FIELD = 200
+_CTRL = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def plain(v, limit=MAX_FIELD):
+    s = "" if v is None else str(v)
+    s = _CTRL.sub(" ", s).replace("<", "").replace(">", "")
+    return " ".join(s.split())[:limit]
+
+
+def clean_extra_tabs(raw):
+    if not isinstance(raw, list):
+        return []
+    out = []
+    for i, tab in enumerate(raw[:MAX_TABS]):
+        if not isinstance(tab, dict):
+            continue
+        label = plain(tab.get("label"), 40)
+        if not label:
+            continue
+        tid = re.sub(r"[^A-Za-z0-9_-]", "", plain(tab.get("id"), 32)) or "t%d" % i
+        items = []
+        for it in (tab.get("items") or [])[:MAX_TAB_ITEMS]:
+            if not isinstance(it, dict):
+                continue
+            items.append({k: plain(it.get(k)) for k in TAB_FIELDS})
+        out.append({"id": tid, "label": label, "items": items})
+    return out
 
 
 def build_blob():
@@ -37,6 +72,7 @@ def build_blob():
         "calendar_promo": data.get("calendar_promo") or [],
         "concertItems": [i for i in (data.get("items") or []) if i.get("cat") == "concert"],
         "concerts_export": export,
+        "extraTabs": clean_extra_tabs(data.get("extraTabs")),
     }
 
 
@@ -45,7 +81,8 @@ def main():
     body = json.dumps({"data": blob}, ensure_ascii=False).encode()
     summary = (f"资产 {len(blob['assets'].get('assets', []))} 项 / 演唱会 {len(blob['concerts'])} 组 / "
                f"任务 {len(blob['tasks'])} 个 / 演唱会条目 {len(blob['concertItems'])} 条 / "
-               f"{len(body)/1024:.1f} KB")
+               f"私有页签 " + "、".join(f"{t['label']} {len(t['items'])} 条" for t in blob["extraTabs"]) +
+               f" / {len(body)/1024:.1f} KB")
     if "--dry" in sys.argv:
         print("dry-run：", summary)
         return 0
