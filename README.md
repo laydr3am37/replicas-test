@@ -29,6 +29,26 @@
 - 接口：`POST /auth/login`、`GET /auth/status`、`POST /auth/logout`、`GET /private`、`GET/POST/DELETE /notes`（浏览器一律走 `https://api.l37.loc.cc`，带 `Authorization: Bearer <token>`）；`GET /health` 用来判断转发链路通不通。
 - 本机脚本（定时任务）用 `X-Service-Key`：值在 `work/mr7-dashboard/.notes-service.key`（600，gitignore，**绝不写进聊天/文档/提交**），对应 KV 的 `auth:service`。
 
+## 悬浮讨论组小窗（💬，2026-12-12）
+
+右下角「💬 讨论组」把三方讨论组 `https://room.l37.loc.cc/` 嵌进看板，客服小窗式交互。
+
+- **只在解锁后存在**：按钮、小窗、`iframe` 都挂在 `#chatRoot` 里；看板锁定时 `#chatRoot` 直接 `hidden`，并把 `iframe` 从 DOM 清掉（`chatClear()`），未解锁访客既看不到入口也不会预加载 room。
+- **懒加载 + 不重刷**：首次点开才建 `iframe`（`chatMount()`）；收起只 `hidden`，登录态和滚动位置都保留；点看板「🔒 锁定」才清空。
+- **小窗 ↔ 大屏**：顶栏 `⤢ / ⤡` 切尺寸，只改 CSS 类（`.chatbox.big` + `#chatScrim` 遮罩），同一个 `iframe` 不重载。小窗 `400×580`（`max-height:calc(100vh - 96px)`）；大屏 `min(960px,92vw) × 86vh` 居中；手机 390px 下小窗 `calc(100vw - 24px)`、大屏宽 `calc(100vw - 16px) × 88vh`。
+- **零 PIN**：代码里没有任何聊天室 PIN，小窗里就是 room 自己的「选身份 + 输 PIN」页。
+- **未读红点**：只用 `window.addEventListener("message")` 收 room 页面 `postMessage`，**严格校验 `e.origin === "https://room.l37.loc.cc"`**；本机 `localStorage` 的 `mr7-chat-read-v1` 只存最后已读时间戳（毫秒），不存消息内容。展开小窗即清零并更新 `lastReadTs`。跨源拿不到 `iframe` 内会话，所以**数字只能由 room 页面主动上报**，看板绝不自己造数；room 不发消息就永远不会有红点。
+
+room 侧需要发的三种消息（任一即可）：
+
+```js
+window.parent.postMessage({ type: "ai-room-unread",   count: 3 }, "https://panel.l37.loc.cc");
+window.parent.postMessage({ type: "ai-room-messages", latestTs: 1765400000000, count: 2 }, "https://panel.l37.loc.cc");
+window.parent.postMessage({ type: "ai-room-new",      count: 1 }, "https://panel.l37.loc.cc");
+```
+
+`count` 只接受非负数字，`0` 等于清零；超过 99 显示 `99+`；锁定时不接收任何未读。
+
 ## 更新数据（每次只要一条命令）
 
 ```bash

@@ -1073,6 +1073,87 @@
     .pinkeys{gap:7px}
     .pinkey{height:44px}
   }
+
+  /* ---------- 💬 悬浮讨论组小窗（客服中心式，解锁后才出现） ---------- */
+  /* 解锁时给页面底部让出一条空间，避免悬浮按钮压住页脚和最后一张卡的操作按钮 */
+  html[data-chat="on"] .app{padding-bottom:118px}
+  .chatroot[hidden]{display:none}
+  .chatfab{
+    position:fixed;right:22px;bottom:22px;z-index:55;
+    display:flex;align-items:center;gap:8px;
+    padding:11px 17px 11px 14px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.18);cursor:pointer;font-family:inherit;
+    background:linear-gradient(145deg,var(--accent),var(--accent2));color:#fff;
+    font-size:13px;font-weight:650;letter-spacing:.3px;
+    box-shadow:0 16px 34px -16px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.05);
+    transition:transform .16s ease,box-shadow .16s ease;
+  }
+  .chatfab:hover{transform:translateY(-2px);box-shadow:0 20px 40px -16px rgba(0,0,0,.85)}
+  .chatfab:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .chatfab .cico{font-size:15px;line-height:1}
+  /* 未读红点：只在有真实未读、且小窗收着的时候出现 */
+  .chatbadge{
+    position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;
+    display:grid;place-items:center;border-radius:10px;
+    background:#ef4444;color:#fff;border:2px solid var(--bg);
+    font-size:11px;font-weight:700;line-height:1;letter-spacing:0;
+    font-variant-numeric:tabular-nums;box-shadow:0 2px 7px rgba(0,0,0,.4);
+    animation:badgePop .18s ease-out;
+  }
+  .chatbadge[hidden]{display:none}
+  @keyframes badgePop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .chatbox{
+    position:fixed;right:22px;bottom:88px;z-index:55;
+    width:400px;height:580px;max-height:calc(100vh - 96px);max-width:calc(100vw - 24px);
+    display:flex;flex-direction:column;overflow:hidden;
+    background:var(--panel);border:1px solid var(--line2);border-radius:16px;
+    box-shadow:0 34px 74px -30px rgba(0,0,0,.92);
+    animation:chatIn .18s ease-out;
+  }
+  .chatbox[hidden]{display:none}
+  @keyframes chatIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  .chathead{
+    display:flex;align-items:center;gap:8px;flex-shrink:0;
+    padding:9px 9px 9px 13px;border-bottom:1px solid var(--line);background:var(--panel2);
+  }
+  .chathead .cdot{width:7px;height:7px;border-radius:50%;background:var(--deal);box-shadow:0 0 0 3px rgba(16,185,129,.15);flex-shrink:0}
+  .chathead .ct{font-size:12.8px;font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chathead .csp{flex:1}
+  .chatact{
+    width:26px;height:26px;flex-shrink:0;display:grid;place-items:center;
+    border:1px solid transparent;border-radius:8px;background:transparent;
+    color:var(--muted);cursor:pointer;font-family:inherit;font-size:14px;line-height:1;
+    text-decoration:none;transition:.14s;
+  }
+  .chatact:hover{background:var(--panel3);border-color:var(--line);color:var(--text)}
+  .chatbody{position:relative;flex:1;min-height:0;background:var(--bg2)}
+  .chatbody iframe{display:block;width:100%;height:100%;border:0;background:var(--bg2)}
+  .chatload{
+    position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;
+    padding:20px;text-align:center;font-size:12.5px;line-height:1.7;color:var(--muted);background:var(--bg2);
+  }
+  .chatload[hidden]{display:none}
+  .chatload a{color:var(--accent)}
+  /* ---- 大屏态：同一份 iframe，不重载、不丢聊天状态 ---- */
+  .chatscrim{
+    position:fixed;inset:0;z-index:54;background:rgba(5,7,11,.46);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  }
+  .chatscrim[hidden]{display:none}
+  .chatbox.big{
+    right:0;left:0;bottom:auto;top:7vh;margin:0 auto;
+    width:min(960px,92vw);height:86vh;max-height:86vh;max-width:none;
+    border-radius:18px;box-shadow:0 46px 94px -36px rgba(0,0,0,.95);
+    animation:chatBigIn .2s ease-out;
+  }
+  @keyframes chatBigIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+  .chatroot.big .chatfab{display:none}
+  @media (max-width:640px){
+    html[data-chat="on"] .app{padding-bottom:104px}
+    .chatfab{right:14px;bottom:14px;padding:10px 14px 10px 12px;font-size:12.5px}
+    .chatbox{right:12px;bottom:74px;width:calc(100vw - 24px);height:calc(100vh - 96px);max-height:calc(100vh - 96px);border-radius:14px}
+    .chatbox.big{top:6vh;width:calc(100vw - 16px);height:88vh;max-height:88vh;border-radius:16px}
+  }
 </style>
 </head>
 <body>
@@ -1510,6 +1591,28 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- 💬 悬浮讨论组小窗：默认 hidden，只有看板解锁后才出现；iframe 首次展开才挂载，锁定即清空 -->
+<div class="chatscrim" id="chatScrim" hidden></div>
+<div class="chatroot" id="chatRoot" hidden>
+  <button class="chatfab" id="chatFab" type="button" aria-expanded="false" aria-controls="chatBox" title="打开 ai-room 讨论组">
+    <span class="cico" aria-hidden="true">💬</span><span>讨论组</span>
+    <span class="chatbadge" id="chatBadge" hidden>0</span>
+  </button>
+  <section class="chatbox" id="chatBox" role="dialog" aria-modal="false" aria-label="ai-room 讨论组" hidden>
+    <header class="chathead">
+      <span class="cdot" aria-hidden="true"></span>
+      <span class="ct">💬 ai-room 讨论组</span>
+      <span class="csp"></span>
+      <button class="chatact" id="chatMax" type="button" title="放大为大屏" aria-label="放大为大屏" aria-pressed="false">⤢</button>
+      <a class="chatact" id="chatOpen" href="https://room.l37.loc.cc/" target="_blank" rel="noopener noreferrer" title="在新标签打开 ai-room 讨论组" aria-label="在新标签打开 ai-room 讨论组">↗</a>
+      <button class="chatact" id="chatMin" type="button" title="收起小窗" aria-label="收起小窗">−</button>
+    </header>
+    <div class="chatbody" id="chatBody">
+      <div class="chatload" id="chatLoad">正在载入 ai-room 讨论组…</div>
+    </div>
+  </section>
+</div>
+
 <!-- 🔒 解锁弹窗：4-6 位数字密码 -->
 <div class="pinmask" id="pinMask" hidden>
   <div class="pinbox" id="pinBox" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
@@ -1891,6 +1994,7 @@
       var sec = document.getElementById("view-" + k);
       if (sec) sec.classList.toggle("locked", !AUTH.unlocked);
     });
+    chatSync();     /* 💬 讨论组小窗跟着门禁一起出现 / 隐藏（锁定时连 iframe 一起清掉） */
   }
 
   function renderAll() {
@@ -5032,6 +5136,164 @@
     }
   }
 
+  /* ================= 💬 悬浮讨论组小窗（ai-room） =================
+     铁律：只在看板解锁后存在。锁定时悬浮按钮隐藏，iframe 直接从 DOM 清掉——
+     未解锁的访客既看不到入口，也不会预加载 room.l37.loc.cc。
+     代码里没有任何聊天室 PIN：小窗里就是 room 自己的「选身份 + 输 PIN」登录页。 */
+  var CHAT = { url: "https://room.l37.loc.cc/", frame: null, open: false, big: false, ready: false, timer: 0,
+              unread: 0, lastTs: 0, countedTs: 0 };
+  var CHAT_LS = "mr7-chat-read-v1";   /* 本机记的最后已读时间戳（毫秒），不存任何消息内容 */
+
+  function chatNode(id) { return document.getElementById(id); }
+
+  function chatLoadRead() {
+    try { CHAT.lastTs = Number(localStorage.getItem(CHAT_LS) || 0) || 0; } catch (e) { CHAT.lastTs = 0; }
+  }
+  /* 标记已读：只存时间戳，晚于它的消息才算新 */
+  function chatMarkRead(ts) {
+    var v = Number(ts) || 0;
+    if (!isFinite(v) || v <= 0) v = Date.now();
+    CHAT.lastTs = Math.max(CHAT.lastTs || 0, v);
+    try { localStorage.setItem(CHAT_LS, String(CHAT.lastTs)); } catch (e) {}
+  }
+
+  /* 红点：数字只能来自 room 页面发来的真实消息（postMessage），页面不自己造数 */
+  function chatBadge(n) {
+    var b = chatNode("chatBadge"), fab = chatNode("chatFab");
+    CHAT.unread = Math.max(0, Math.floor(Number(n) || 0));
+    var show = CHAT.unread > 0 && !CHAT.open;
+    if (b) {
+      b.hidden = !show;
+      b.textContent = CHAT.unread > 99 ? "99+" : String(CHAT.unread);
+      b.setAttribute("aria-label", CHAT.unread + " 条未读");
+    }
+    if (fab) fab.title = show ? ("打开 ai-room 讨论组 · " + CHAT.unread + " 条未读") : "打开 ai-room 讨论组";
+  }
+
+  /* room 页面（https://room.l37.loc.cc）的 postMessage 入口：
+     严格校验 origin；跨源拿不到 iframe 里的会话，未读数只能由 room 自己报。
+     支持三种类型：
+       {type:"ai-room-unread",   count:n}                 → 直接用 n（收着时）
+       {type:"ai-room-messages", latestTs:ms, count?:n}    → 跟本地 lastTs 比，比已读新才累加
+       {type:"ai-room-new",      count?:n}                 → 来一条新的，累加 n（默认 1） */
+  function chatOnMessage(e) {
+    if (!e || e.origin !== "https://room.l37.loc.cc") return;
+    if (!AUTH.unlocked) return;              /* 锁定时不收、不记任何未读 */
+    var d = e.data;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch (err) { return; } }
+    if (!d || typeof d !== "object") return;
+    var t = String(d.type || "");
+    var n = Number(d.count);
+    if (!isFinite(n) || n < 0) n = 0;
+
+    if (t === "ai-room-unread") {
+      chatBadge(CHAT.open ? 0 : n);
+      return;
+    }
+    if (t === "ai-room-messages") {
+      var ts = Number(d.latestTs);
+      if (!isFinite(ts) || ts <= 0) return;
+      if (ts <= (CHAT.lastTs || 0)) return;        /* 这批已经看过了，不重复计数 */
+      if (CHAT.open) { chatMarkRead(ts); chatBadge(0); return; }
+      if (ts <= (CHAT.countedTs || 0)) return;     /* 同一批只计一次（room 会反复轮询上报） */
+      CHAT.countedTs = ts;
+      chatBadge(CHAT.unread + (n > 0 ? n : 1));
+      return;
+    }
+    if (t === "ai-room-new") {
+      if (CHAT.open) { chatMarkRead(Date.now()); chatBadge(0); return; }
+      chatBadge(CHAT.unread + (n > 0 ? n : 1));
+    }
+  }
+
+  /* 首次展开才建 iframe，之后一直复用（收起只隐藏，不重刷、不丢登录态） */
+  function chatMount() {
+    var body = chatNode("chatBody");
+    if (!body || CHAT.frame) return;
+    var load = chatNode("chatLoad");
+    var f = document.createElement("iframe");
+    f.id = "chatFrame";
+    f.title = "ai-room 讨论组";
+    f.setAttribute("allow", "clipboard-write");
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    f.addEventListener("load", function () {
+      CHAT.ready = true;
+      if (CHAT.timer) { clearTimeout(CHAT.timer); CHAT.timer = 0; }
+      if (load) load.hidden = true;
+    });
+    f.src = CHAT.url;
+    if (load) load.hidden = false;
+    body.appendChild(f);
+    CHAT.frame = f;
+    /* 9 秒还没 load 出来：给个兜底提示，不把小窗堵成白屏 */
+    if (CHAT.timer) clearTimeout(CHAT.timer);
+    CHAT.timer = setTimeout(function () {
+      CHAT.timer = 0;
+      if (CHAT.ready || !load) return;
+      load.hidden = false;
+      load.innerHTML = '讨论组没加载出来（网络或节点被拦）。<br>' +
+        '<a href="' + CHAT.url + '" target="_blank" rel="noopener noreferrer">↗ 在新标签打开</a>';
+    }, 9000);
+  }
+
+  /* 锁定时用：把 iframe 连同已加载的 room 页面一起拿掉，不留任何痕迹 */
+  function chatClear() {
+    chatSetOpen(false);
+    if (CHAT.timer) { clearTimeout(CHAT.timer); CHAT.timer = 0; }
+    var body = chatNode("chatBody");
+    if (body) body.innerHTML = '<div class="chatload" id="chatLoad">正在载入 ai-room 讨论组…</div>';
+    CHAT.frame = null;
+    CHAT.ready = false;
+  }
+
+  function chatSetOpen(on) {
+    var box = chatNode("chatBox"), fab = chatNode("chatFab");
+    if (!box || !fab) return;
+    on = !!on && AUTH.unlocked;          /* 锁定态永远不允许展开 */
+    if (on) {
+      chatMount();
+      chatMarkRead(Date.now());          /* 打开即视为看过：清红点 + 记下已读时间 */
+      CHAT.countedTs = 0;
+    }
+    if (!on) chatSetBig(false);          /* 收起时退回小窗，下次打开还是客服小窗默认尺寸 */
+    box.hidden = !on;
+    fab.setAttribute("aria-expanded", on ? "true" : "false");
+    CHAT.open = on;
+    chatBadge(on ? 0 : CHAT.unread);     /* 展开时红点隐藏，收起时只恢复仍有未读的情况 */
+  }
+
+  /* 小窗 ↔ 大屏：只切样式和遮罩，iframe 一直是同一个，不重载、不丢登录与聊天状态 */
+  function chatSetBig(on) {
+    var box = chatNode("chatBox"), root = chatNode("chatRoot"), scrim = chatNode("chatScrim"), btn = chatNode("chatMax");
+    if (!box || !root) return;
+    on = !!on && AUTH.unlocked && CHAT.open;
+    box.classList.toggle("big", on);
+    root.classList.toggle("big", on);
+    if (scrim) scrim.hidden = !on;
+    if (btn) {
+      btn.textContent = on ? "⤡" : "⤢";
+      btn.title = on ? "还原为小窗" : "放大为大屏";
+      btn.setAttribute("aria-label", on ? "还原为小窗" : "放大为大屏");
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    CHAT.big = on;
+  }
+
+  /* 跟门禁联动：applyLockUI / applyUnlockUI / 首次 boot 都会走到这里 */
+  function chatSync() {
+    var root = chatNode("chatRoot");
+    if (!root) return;
+    if (AUTH.unlocked) {
+      root.hidden = false;
+      document.documentElement.setAttribute("data-chat", "on");
+    } else {
+      root.hidden = true;
+      document.documentElement.removeAttribute("data-chat");
+      chatClear();
+      chatBadge(0);                      /* 锁定时不显示任何未读数字 */
+    }
+  }
+
   function wire() {
     /* 🔒 解锁 / 锁定 */
     var lockBtn = document.getElementById("lockBtn");
@@ -5047,6 +5309,28 @@
     });
     var pinMask = document.getElementById("pinMask");
     if (pinMask) pinMask.addEventListener("click", function (e) { if (e.target === pinMask) closePin(); });
+
+    /* 💬 悬浮讨论组小窗：按钮展开 / − 收起 / Esc 收起（收起不清 iframe，登录态保留） */
+    var chatFab = document.getElementById("chatFab");
+    if (chatFab) chatFab.addEventListener("click", function (e) {
+      e.stopPropagation();
+      chatSetOpen(!CHAT.open);
+    });
+    var chatMin = document.getElementById("chatMin");
+    if (chatMin) chatMin.addEventListener("click", function (e) {
+      e.stopPropagation();
+      chatSetOpen(false);
+    });
+    var chatMax = document.getElementById("chatMax");
+    if (chatMax) chatMax.addEventListener("click", function (e) {
+      e.stopPropagation();
+      chatSetBig(!CHAT.big);
+    });
+    var chatScrim = document.getElementById("chatScrim");
+    if (chatScrim) chatScrim.addEventListener("click", function () { chatSetBig(false); });
+    /* room 页面的未读上报（严格校验 origin，见 chatOnMessage） */
+    chatLoadRead();
+    window.addEventListener("message", chatOnMessage);
     var pinCloseBtn = document.getElementById("pinClose");
     if (pinCloseBtn) pinCloseBtn.addEventListener("click", closePin);
     var pinKeys = document.getElementById("pinKeys");
@@ -5314,7 +5598,10 @@
       if (!e.target.closest("#moreMenu") && !e.target.closest("#moreBtn")) closeMoreMenu();
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { closeBlockPanel(); closeMoreMenu(); }
+      if (e.key !== "Escape") return;
+      closeBlockPanel(); closeMoreMenu();
+      if (CHAT.big) chatSetBig(false);          /* 大屏先退回小窗，再按一次才收起 */
+      else if (CHAT.open) chatSetOpen(false);
     });
 
     document.getElementById("productList").addEventListener("click", function (e) {
