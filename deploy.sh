@@ -22,6 +22,14 @@ OLD_URL="https://laydr3am37.github.io/replicas-test/"
 MSG="${1:-更新看板数据 $(date '+%Y-%m-%d %H:%M')}"
 
 echo "== 0/5 构建（公开部分内嵌 + public/feed.json）"
+echo "== 0/5 对齐远端（Actions 可能刚推过 public/macro.json，先合进来再构建）"
+git fetch -q origin main
+git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/${REPO}.git"
+if ! git merge-base --is-ancestor origin/main HEAD; then
+  echo "   远端有新提交（多半是 Actions 的宏观更新），先 rebase"
+  git pull --rebase --autostash -q origin main
+fi
+
 CNAME_WANT="panel.l37.loc.cc"
 if [ "$(cat CNAME 2>/dev/null)" != "$CNAME_WANT" ]; then
   echo "   !! 仓库根 CNAME 文件不是 $CNAME_WANT，先修好再发布（否则面板域名会掉回 github.io）" >&2
