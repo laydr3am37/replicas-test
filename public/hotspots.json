@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T15:04:00+08:00",
+  "generated_at": "2026-12-12T22:06:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -849,6 +849,141 @@
         "Anthropic",
         "AI安全",
         "模型节奏"
+      ]
+    },
+    {
+      "id": "hot-81",
+      "cat": "hot",
+      "topic": "AI 工具与信息差",
+      "date": "2026-12-12T22:06:00+08:00",
+      "title": "Weave Router：一句改接口的智能体模型路由代理，实测降本 40–70%",
+      "summary": "GitHub 今日 6160★，支持 Claude Code、Codex、Cursor、Copilot 等，50ms 内按请求难度分流到对应模型，支持托管或 Docker 自建。",
+      "url": "https://github.com/weave-os/router",
+      "source": "GitHub Trending",
+      "tags": [
+        "Agent路由",
+        "省钱",
+        "开源"
+      ]
+    },
+    {
+      "id": "hot-82",
+      "cat": "hot",
+      "topic": "AI 工具与信息差",
+      "date": "2026-12-12T22:06:00+08:00",
+      "title": "Gemini in Chrome 技能升级：挂参考文件 + 对话建技能 + 自动触发",
+      "summary": "桌面端 Chrome 正陆续推送，可把 PDF/CSV/MD 风格指南挂进 SKILL.md（最多 100 个，不含脚本），打开对应网页自动调用。",
+      "url": "https://viewsandprompts.com/news/49-gemini-in-chrome-skills-reference-files-auto-use",
+      "source": "Views & Prompts",
+      "tags": [
+        "Gemini",
+        "Chrome",
+        "Skills"
+      ]
+    },
+    {
+      "id": "hot-83",
+      "cat": "hot",
+      "topic": "AI 工具与信息差",
+      "date": "2026-12-12T22:06:00+08:00",
+      "title": "HarnessTax 实测：同模型换轻框架成本差 5.1 倍，成功率几乎持平",
+      "summary": "UC Berkeley 与 Arena 跑 7092 次编程基准显示 Claude Code 比极简 4 工具的 Pi 贵 2.1 倍（未调用工具定义占短任务 31%），选轻框架+限输出立省。",
+      "url": "https://www.techfoco.com/article/news-6444fffadb54a87c",
+      "source": "TechFoco / Arena",
+      "tags": [
+        "Coding Agent",
+        "降本",
+        "评测"
+      ]
+    },
+    {
+      "id": "hot-84",
+      "cat": "hot",
+      "topic": "社媒爆款选题",
+      "date": "2026-12-12T22:06:00+08:00",
+      "title": "V2EX 热议「Gemini 支持地区名单出现中国大陆」：仅限 Workspace",
+      "summary": "官方名单新增中国内地（Workspace 专属），引发 110 港币/月单人开号合规用 Gemini+2TB 网盘讨论，适合做实测与避坑科普。",
+      "url": "https://www.v2ex.com/t/1264143",
+      "source": "V2EX",
+      "tags": [
+        "Gemini",
+        "Workspace",
+        "信息差"
+      ]
+    },
+    {
+      "id": "hot-85",
+      "cat": "hot",
+      "topic": "社媒爆款选题",
+      "date": "2026-12-12T22:06:00+08:00",
+      "title": "GPT-6.3 Astra 实测造游戏刷屏：5 分钟做网页版王者荣耀",
+      "summary": "猎豹傅盛实测 5 分钟出可玩版本上热搜，X 同步流传「想精致就说花 20 分钟慢慢做」提示词，适合拍新旧模型同题对照视频。",
+      "url": "https://k.sina.cn/article_7857201856_1d45362c001908x2ju.html",
+      "source": "新浪 / X",
+      "tags": [
+        "GPT-6.3 Astra",
+        "Vibe Coding",
+        "爆款实测"
+      ]
+    },
+    {
+      "id": "hot-86",
+      "cat": "hot",
+      "topic": "社媒爆款选题",
+      "date": "2026-12-12T22:06:00+08:00",
+      "title": "TikTok 年末模板「Leaving My Old Self in 2026」升温：45 位创作者跟拍",
+      "summary": "单条约 46.9 万播放，紧扣跨年节点做「告别 2026 旧状态 / 2027 新转变」前后反差卡点，现成模板可直接套图翻拍。",
+      "url": "https://remakethetrend.com/trends/leaving-my-old-self-in-2026-ai-trend/",
+      "source": "RemakeTheTrend",
+      "tags": [
+        "TikTok",
+        "跨年模板",
+        "短视频"
+      ]
+    },
+    {
+      "id": "hot-87",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-12T22:06:00+08:00",
+      "title": "OpenAI 确认在上海设立中国大陆首家子公司，专攻消费电子供应链",
+      "summary": "10 月在沪自贸区注册「傲联供应链管理有限公司」并获官方证实；外媒称立讯精密将组装口袋 AI 硬件、歌尔供组件，模型服务仍不开放。",
+      "url": "https://www.channelnewsasia.com/business/openai-sets-up-first-mainland-china-subsidiary-6710161",
+      "source": "Reuters / CNA",
+      "tags": [
+        "OpenAI",
+        "AI硬件",
+        "供应链"
+      ]
+    },
+    {
+      "id": "hot-88",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-12T22:06:00+08:00",
+      "title": "8 家美国银行被曝开户表单未提交即向 Reddit/X 实时回传 SSN 哈希",
+      "summary": "Melurna 实测含 Northwest Bank、CIT Bank 在内的表单像素实时抓取姓名/邮箱/社安号，哈希易被撞库还原；填金融页建议开无痕+拦截。",
+      "url": "https://reclaimthenet.org/banks-send-hashed-applicant-data-reddit-x",
+      "source": "Reclaim The Net",
+      "tags": [
+        "隐私安全",
+        "美银",
+        "数据追踪"
+      ]
+    },
+    {
+      "id": "hot-89",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-12T22:06:00+08:00",
+      "title": "Windows .NET 高危漏洞 NemesIIS 遭黑客无差别大规模利用",
+      "summary": "此前由 OpenAI Codex 协助发现并由微软发补丁的漏洞已进入在野大规模利用期，在 Reddit 获近万赞；跑 .NET 服务的站点务必立刻升级。",
+      "url": "https://submouse.com/trending/nemesiis-hack/",
+      "source": "Reddit / SubMouse",
+      "tags": [
+        "Windows安全",
+        "NemesIIS",
+        "漏洞预警"
       ]
     }
   ]
