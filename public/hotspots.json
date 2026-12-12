@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T22:08:00+08:00",
+  "generated_at": "2026-12-12T15:04:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -714,6 +714,141 @@
       "tags": [
         "版权判例",
         "开源模型"
+      ]
+    },
+    {
+      "id": "hot-72",
+      "cat": "hot",
+      "topic": "AI 工具与信息差",
+      "date": "2026-12-12T15:04:00+08:00",
+      "title": "GPT-6.3 Astra 正式上线：3 倍套餐额度 + 原生音视频 + 24h 持久模式",
+      "summary": "Plus/Pro/Business 用量比 6.2 翻 3 倍，API 提速 25% 且不涨价（$8/$40）；首次直接理解音视频运动与语气，Codex 支持最长 24 小时持续执行。",
+      "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "source": "OpenAI",
+      "tags": [
+        "大模型",
+        "GPT-6.3",
+        "多模态"
+      ]
+    },
+    {
+      "id": "hot-73",
+      "cat": "hot",
+      "topic": "AI 工具与信息差",
+      "date": "2026-12-12T15:04:00+08:00",
+      "title": "Kimi Work 接入 30+ 办公插件并上线 macOS「技能录制」",
+      "summary": "打通飞书、钉钉、企微、WPS、百度/夸克网盘与 Notion 等 30 余款工具；macOS 端亲自操作一遍重复流程即可沉淀成可复用 Skill。",
+      "url": "https://tech.ifeng.com/c/8yldnAQtfwQ",
+      "source": "凤凰网科技",
+      "tags": [
+        "AI办公",
+        "技能录制",
+        "效率"
+      ]
+    },
+    {
+      "id": "hot-74",
+      "cat": "hot",
+      "topic": "AI 工具与信息差",
+      "date": "2026-12-12T15:04:00+08:00",
+      "title": "khazix-skills（今日 +178★）：数字生命卡兹克开源中文 AI Skills 合集",
+      "summary": "打包多模型协作 agent-cast、热点抓取 aihot、写作 khazix-writer 等即用型中文 Skill，兼容 Claude Code/Codex 等 40+ Agent。",
+      "url": "https://github.com/KKKKhazix/khazix-skills",
+      "source": "GitHub Trending",
+      "tags": [
+        "AI Skills",
+        "多模型协作",
+        "中文开源"
+      ]
+    },
+    {
+      "id": "hot-75",
+      "cat": "hot",
+      "topic": "社媒爆款选题",
+      "date": "2026-12-12T15:04:00+08:00",
+      "title": "「Doro 爆笑小课堂」：B站 2.6 万粉连出 2 条百万播放（单条 115 万+）",
+      "summary": "固定教室背景+固定老师/宠物 IP，每期只换一个猎奇反常识问题（如“为什么不用黄金马桶”）抓点击，场景全复用成本极低。",
+      "url": "https://lab.ytdeepsea.com/en/radar/2026-12-12/",
+      "source": "AI Video Radar",
+      "tags": [
+        "B站爆款",
+        "低粉起号",
+        "可复制模板"
+      ]
+    },
+    {
+      "id": "hot-76",
+      "cat": "hot",
+      "topic": "社媒爆款选题",
+      "date": "2026-12-12T15:04:00+08:00",
+      "title": "Kling 4.5 Preview 线稿微表情短片：2.1 小时 X 播放破 34.9 万",
+      "summary": "新预览版稳住手绘线稿不崩且面部微表情细腻；绕开真人写实内卷，用极简线稿做吐槽短剧或表情包更易出圈。",
+      "url": "https://x.com/nbykos/status/2131285748259393914",
+      "source": "X",
+      "tags": [
+        "AI视频",
+        "Kling 4.5",
+        "线稿动画"
+      ]
+    },
+    {
+      "id": "hot-77",
+      "cat": "hot",
+      "topic": "社媒爆款选题",
+      "date": "2026-12-12T15:04:00+08:00",
+      "title": "V2EX 热议「Vibe Coding 流量告急 & 闲鱼禁售境外 AI」",
+      "summary": "全量 Vibe Coding 抽干代理流量叠加闲鱼封杀境外 AI 账号/API 中转，适合做“国内开发者怎么省流稳连、找合规替代”攻略。",
+      "url": "https://www.v2ex.com/t/1263919",
+      "source": "V2EX",
+      "tags": [
+        "Vibe Coding",
+        "开发者痛点",
+        "内容选题"
+      ]
+    },
+    {
+      "id": "hot-78",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-12T15:04:00+08:00",
+      "title": "国际油价周线暴跌超 7% 创 4 个月新低（布油 $84.77 / WTI $77.20）",
+      "summary": "内塔尼亚胡下台、艾森科特出任以总理，叠加美众院投票限制对伊未授权动武，市场抢跑交易战事降级，抽走地缘溢价（跨 4 热榜第一）。",
+      "url": "https://www.fx678.com/C/20261212/202612120722252467.html",
+      "source": "汇通财经",
+      "tags": [
+        "原油",
+        "地缘政治",
+        "宏观"
+      ]
+    },
+    {
+      "id": "hot-79",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-12T15:04:00+08:00",
+      "title": "闲鱼正式禁售境外大模型账号、Token 与 API 中转交易",
+      "summary": "今日生效的《AI 商品治理公告》明令禁售六类商品，违者删帖封号，二手渠道低价拼车/API 代充风险骤增。",
+      "url": "https://tech.ifeng.com/c/8ymuVmv66wI",
+      "source": "凤凰网科技",
+      "tags": [
+        "闲鱼",
+        "AI监管",
+        "行业动态"
+      ]
+    },
+    {
+      "id": "hot-80",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-12T15:04:00+08:00",
+      "title": "Anthropic 上调自动研发风险至「不确定」，下代模型延至明年 1 月",
+      "summary": "12-10 风险报告称内部 Model 7 难防权重窃取，已推迟下一代前沿模型预训练至少 6 周并抽调百余人专攻安全。",
+      "url": "https://alt5713.com/news/2026-12-12",
+      "source": "Hwani Studio",
+      "tags": [
+        "Anthropic",
+        "AI安全",
+        "模型节奏"
       ]
     }
   ]
