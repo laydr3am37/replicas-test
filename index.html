@@ -4777,6 +4777,10 @@
     }
     var all = assetList();
     var active = all.filter(function (a) { return a.status === "running" || a.status === "available"; }).length;
+    var idle = all.length - active;
+    /* 未在运行的拆开数：审核/待核验 与 已停用/放弃，别把已放弃的算成“审核中” */
+    var pendN = all.filter(function (a) { return a.status === "pending" || a.status === "reviewing"; }).length;
+    var coldN = all.filter(function (a) { return a.status === "frozen"; }).length;
     var needN = all.filter(assetNeed).length;
     var monthly = 0, known = 0, unknown = 0;
     all.forEach(function (a) {
@@ -4796,7 +4800,8 @@
       '<div class="kpi"><div class="k">💳 跟踪资产</div><div class="v">' + all.length + '</div>' +
         '<div class="s">域名 ' + cc.domain + " · 云 " + cc.cloud + " · 设备 " + cc.device + " · 软件 " + cc.software + "</div></div>",
       '<div class="kpi"><div class="k">🟢 在运行</div><div class="v">' + active + " / " + all.length + '</div>' +
-        '<div class="s">' + (all.length - active) + " 项审核中 / 待核验</div></div>",
+        '<div class="s">' + (idle === 0 ? "全部在运行"
+          : (pendN + " 项审核中 / 待核验" + (coldN ? " · " + coldN + " 项已停用" : ""))) + "</div></div>",
       '<div class="kpi"><div class="k">💰 固定支出</div><div class="v" style="font-size:22px">' + money(monthly) + ' / 月</div>' +
         '<div class="s">年 ≈ ' + money(monthly * 12) + " · <b>" + known + "</b> 项免费或自有" +
         (unknown ? " · <b>" + unknown + "</b> 项按既有账单" : "") + "</div></div>",
