@@ -10,3 +10,7 @@ public/concerts.json
 .kv-tmp
 *.tmp
 __pycache__/
+
+# 热点中转仓的处理状态与脚本（避免私有仓名进公开仓）
+.watch_feed_state.json
+merge_watch_feed.py

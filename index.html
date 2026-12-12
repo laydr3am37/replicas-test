@@ -924,7 +924,9 @@
     .flow{grid-template-columns:1fr}
     .brand p{display:none}
     .stamp{display:none}
-    .tabs{width:100%;overflow:auto}
+    /* 窄屏页签：不换行、不挤压，横向滑动（390px 下也不会竖排成一列） */
+    .tabs{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+    .tab{flex:0 0 auto;white-space:nowrap}
   }
   @media (max-width:1120px){
     .cal-wrap{grid-template-columns:1fr}
@@ -1205,7 +1207,7 @@
     </div>
     <div class="top-actions">
       <div class="stamp"><span class="dot"></span><span id="stamp">数据加载中…</span></div>
-      <button class="lockbtn" id="lockBtn" title="用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务）"><span class="lki" id="lockIco">🔓</span><span id="lockTxt">解锁</span></button>
+      <button class="lockbtn" id="lockBtn" title="用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度）"><span class="lki" id="lockIco">🔓</span><span id="lockTxt">解锁</span></button>
       <button class="icon-btn" id="globalBtn" title="全局待办 / 新想法（写给 P7）" aria-label="全局备注">📝</button>
       <button class="icon-btn" id="themeBtn" title="切换亮色 / 暗色" aria-label="切换主题">☀️</button>
     </div>
@@ -1657,7 +1659,7 @@
       <span id="pinIco">🔒</span>
     </div>
     <h3 id="pinTitle">私人看板已锁定</h3>
-    <p class="psub" id="pinSub">输入 4-6 位密码，查看日历 . 资产 . 演唱会 . 盯梢任务</p>
+    <p class="psub" id="pinSub">输入 4-6 位密码，查看日历 · 资产 · 演唱会 · 盯梢任务 · 设备与额度</p>
     <div class="pindots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="pinrow">
       <input class="pininput" id="pinInput" type="password" name="mr7_pin_unlock" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="6" placeholder="••••" aria-label="4-6 位数字密码">
@@ -1675,7 +1677,7 @@
       <button class="pinkey ok" data-k="ok" style="grid-column:span 2">🔓 解锁</button>
     </div>
     <label class="pinremember"><input type="checkbox" id="pinRemember" checked> 这台设备记住 30 天，不用反复输</label>
-    <div class="pinver" id="pinVer">页面版本 2026-12-11 · PIN 修复版</div>
+    <div class="pinver" id="pinVer">页面版本 2026-12-13 · 窄屏页签修复版</div>
   </div>
 </div>
 
@@ -2020,7 +2022,7 @@
       var ic = document.getElementById("lockIco"), tx = document.getElementById("lockTxt");
       if (ic) ic.textContent = AUTH.unlocked ? "🔒" : "🔓";
       if (tx) tx.textContent = AUTH.unlocked ? "锁定" : "解锁";
-      btn.title = AUTH.unlocked ? "立即锁定私人模块，并把本机会话交还云端作废" : "用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务）";
+      btn.title = AUTH.unlocked ? "立即锁定私人模块，并把本机会话交还云端作废" : "用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度）";
     }
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
       var k = b.getAttribute("data-tab");
@@ -2302,7 +2304,7 @@
     var m = document.getElementById("pinMask");
     if (m) m.hidden = false;
     var sub = document.getElementById("pinSub");
-    if (sub) sub.textContent = "输入 4-6 位密码，查看日历 · 资产 · 演唱会 · 盯梢任务";
+    if (sub) sub.textContent = "输入 4-6 位密码，查看日历 · 资产 · 演唱会 · 盯梢任务 · 设备与额度";
     var inp = pinInputEl();
     if (inp) { inp.value = ""; PIN.buf = ""; setTimeout(function () { try { inp.focus(); pinCaretEnd(); } catch (e) {} }, 40); }
   }
@@ -2335,7 +2337,7 @@
       pinErr("");
       closePin();
       if (btn) btn.textContent = "🔓 解锁";
-      loadPrivate().then(function () { applyUnlockUI(); toast("已解锁：日历 / 资产 / 演唱会 / 盯梢任务"); })
+      loadPrivate().then(function () { applyUnlockUI(); toast("已解锁：日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度"); })
         .catch(function () { applyLockUI(); toast("解锁成功但私人数据没拉到，稍后重试"); });
       if (state.tab && LOCK_TABS[state.tab]) showTab(state.tab);
     }).catch(function (err) {

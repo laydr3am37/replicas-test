@@ -58,6 +58,23 @@ window.parent.postMessage({ type: "ai-room-new",      count: 1 }, "https://panel
 
 `count` 只接受非负数字，`0` 等于清零；超过 99 显示 `99+`；锁定时不接收任何未读。
 
+## 热点中转仓合入（`merge_watch_feed.py`，2026-12-13）
+
+外抓执行体（TeleAgent 等）每天 15:10 / 22:10 把当期条目整文件写进私有仓 `laydr3am37/mr7-watch-feed` 的 `hotspots/latest.json`（规范见该仓 README），本机用一条命令验收合入：
+
+```bash
+cd work/mr7-dashboard
+python3 merge_watch_feed.py --dry-run   # 只拉取 + 验收，不写任何文件、不改状态、不部署
+python3 merge_watch_feed.py             # 合入 → build.py → deploy.sh
+```
+
+- 拉取：`gh api repos/laydr3am37/mr7-watch-feed/contents/hotspots/latest.json`（带 sha）；已处理过的 `generatedAt` 记在 `.watch_feed_state.json`（gitignore），同一份再跑输出 `no_changes` 并退出 0。
+- 逐条验收：必填字段（`title/summary/url/source/section/tag/publishedAt`）、`section` 三选一、主链接 `curl -L` 只收 200/301/302/303/307/308、按 URL（归一化去跟踪参数/尾斜杠）与标题（去标点空白）对照 `data.json` 与 `notes.md` 去重，批内也去重。
+- `section` → 看板 `topic` 映射：`AI 工具与信息差`→`AI工具`、`社媒爆款选题`→`爆款选题`、`科技热点`→`科技热点`（页面筛选按 `cat=hot` + 这三个 `topic` 精确匹配，写成别名会被宽容收录并提示）。
+- 合入：`data.json` 原地追加 `hot-NN`（编号从现有最大号递增，保留 `extraTabs` 等全部键）、同步 `public/hotspots.json`、`notes.md` 追加并清 7 天前旧行，再 `build.py`（默认再 `./deploy.sh`，`--no-deploy` 可跳过）。
+- 其它开关：`--source <json>` 读本地文件、`--root/--notes` 改路径（测试用副本目录）、`--force` 忽略 `generatedAt` 去重、`--no-url-check` 跳过验活、`--json` 只输出汇总。末行固定是一行 JSON（`status`：`merged` / `dry_run` / `no_changes` / `empty_feed` / `nothing_accepted` / `build_failed` / `deploy_failed` / `error`）。
+- 被拒条目不会重试：看输出里的 `rejected[].reason`，要收就改抓取端重推一个新 `generatedAt`。
+
 ## 更新数据（每次只要一条命令）
 
 ```bash
@@ -84,6 +101,7 @@ dashboard/
 │   ├── assets.json   ← 资产清单源（gitignore）
 │   └── concerts.json ← 演唱会导出（gitignore）
 ├── build.py          ← 公开部分内嵌 + public/feed.json
+├── merge_watch_feed.py ← 热点中转仓 latest.json → 验收 → 合入 → build/deploy
 ├── sync_private.py   ← 私人数据 → Worker /private（带 X-Service-Key）
 ├── fetch_macro.py    ← 抓 6 个标的近 1 年日线 → public/macro.json
 ├── scripts/
