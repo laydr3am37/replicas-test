@@ -48,8 +48,11 @@ def clean_extra_tabs(raw):
         if not label:
             continue
         tid = re.sub(r"[^A-Za-z0-9_-]", "", plain(tab.get("id"), 32)) or "t%d" % i
+        raw_items = tab.get("items")
+        if not isinstance(raw_items, list):
+            raw_items = []
         items = []
-        for it in (tab.get("items") or [])[:MAX_TAB_ITEMS]:
+        for it in raw_items[:MAX_TAB_ITEMS]:
             if not isinstance(it, dict):
                 continue
             items.append({k: plain(it.get(k)) for k in TAB_FIELDS})
