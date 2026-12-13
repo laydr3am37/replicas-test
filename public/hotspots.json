@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T23:06:00+08:00",
+  "generated_at": "2026-12-13T00:00:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -1127,6 +1127,110 @@
       "source": "新浪财经",
       "tags": [
         "教育考试"
+      ]
+    },
+    {
+      "id": "hot-101",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-13",
+      "title": "魔搭开发者大会：全球开发者可无限制下载开源模型",
+      "summary": "2026魔搭开发者大会在上海举办，社区已服务全球超3500万用户、日均下载请求超2.5亿次；官方宣布全球开发者此后均可在魔搭无限制下载开源模型，并给每位开发者提供每日免费算力。",
+      "url": "https://www.jfdaily.com/staticsg/res/html/web/newsDetail.html?id=1229684&sid=11",
+      "source": "解放日报·上观新闻",
+      "tags": [
+        "开源模型"
+      ]
+    },
+    {
+      "id": "hot-102",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-12",
+      "title": "昇腾开源软件大会发布《开放智算生态发展报告》",
+      "summary": "2026昇腾开源软件大会在北京举办，头部模型厂商与主流社区分享基于昇腾开源软件的落地实践，联合发布AI开源开放生态共建倡议与《开放智算生态发展报告》。",
+      "url": "https://baijiahao.baidu.com/s?id=1884403422854652615&wfr=spider&for=pc",
+      "source": "百家号",
+      "tags": [
+        "AI生态"
+      ]
+    },
+    {
+      "id": "hot-103",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-13",
+      "title": "AIGC日报：商汤Realita API试用、智源StreamDLM、宇树开源RobotSkills",
+      "summary": "12月13日8条AI行业动态汇总：商汤开放实时数字人模型Realita企业API试用；ACE Music开放V1 Flash权重可本地生成10分钟歌曲；智源联合北大推出边看视频边回答的StreamDLM；宇树开源RobotSkills机器人技能库。",
+      "url": "https://weibo.com/2/detail/5375572637384982",
+      "source": "微博·AIGC日报",
+      "tags": [
+        "开源动态"
+      ]
+    },
+    {
+      "id": "hot-104",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-13",
+      "title": "GPT-6.3 Astra领先遭质疑，OpenAI高管公开回应",
+      "summary": "OpenAI发布旗舰模型GPT-6.3 Astra后被外界质疑能否长期保持领先，高管回应称“我们之前没真正发力”；游戏科学CEO冯骥体验后称“真正的AI风暴还没到岸”，行业对比热度持续。",
+      "url": "https://k.sina.cn/article_7857201856_1d45362c001908x45u.html",
+      "source": "新浪科技",
+      "tags": [
+        "大模型"
+      ]
+    },
+    {
+      "id": "hot-105",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-12",
+      "title": "2026量子科技和产业大会合肥开幕",
+      "summary": "以“强基策源 量启未来”为主题的大会12月12日至14日在合肥滨湖国际会展中心举办，设开幕式暨主论坛与8场专业化子论坛，一批量子科技重大成果集中发布。",
+      "url": "https://baijiahao.baidu.com/s?id=1884348097133316482&wfr=spider&for=pc",
+      "source": "大皖新闻",
+      "tags": [
+        "量子科技"
+      ]
+    },
+    {
+      "id": "hot-106",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-13",
+      "title": "央视听大模型3.0打通媒体生产全流程",
+      "summary": "中央广播电视总台在丝绸之路电视共同体高峰论坛披露“央视听”大模型3.0：以全流程媒体生产为导向，打通策、采、编、审、播、存、管七个环节，总台已建成12类AI平台。",
+      "url": "https://baijiahao.baidu.com/s?id=1884428196313233219&wfr=spider&for=pc",
+      "source": "百家号·广电AI观察",
+      "tags": [
+        "媒体AI"
+      ]
+    },
+    {
+      "id": "hot-107",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-13",
+      "title": "两千万粉网红柒阿姨自曝亏钱上热搜",
+      "summary": "“两千万粉网红柒阿姨吐槽赚不到钱”登上热搜：她自述粉丝从峰值掉落过半，买房、买车、投黄金均亏损，广告与带货双双停滞，把原因归结为“认知缺失”，引发网红变现路径大讨论。",
+      "url": "http://finance.sina.com.cn/jjxw/2026-12-13/doc-inkcyipk4662198.shtml",
+      "source": "新浪财经",
+      "tags": [
+        "网红经济"
+      ]
+    },
+    {
+      "id": "hot-108",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-13",
+      "title": "抖音年度嘉年华河南赛区上演“偷塔”名场面",
+      "summary": "2026抖音年度嘉年华河南地区赛决赛，主播孙恩盛在结榜前最后两分钟集中上票，以约10万分优势极限反超贝儿拿下赛区第一，相关话题登上热搜并引发直播圈讨论。",
+      "url": "https://weibo.com/2/detail/5375602393875900",
+      "source": "微博",
+      "tags": [
+        "直播热榜"
       ]
     }
   ]
