@@ -2319,6 +2319,8 @@
       DATA.concerts = [];
       DATA.calendar_promo = [];
       ASSETS = null; ASSETS_STATE = "locked"; ASSETS_ERR = "";
+      /* 锁上就把整块私有 payload 从内存拿掉：DOM 清了、内存也清，晚到的响应无处可写 */
+      PRIV = null;
     }
   }
 
@@ -2555,7 +2557,7 @@
   var CIRCLE = {
     members: {
       "mr-lai":     { name: "MR.LAI", role: "admin",  initial: "M" },
-      "muse":       { name: "Muse（M7）", role: "admin", initial: "M7" },
+      "muse":       { name: "Muse（M7）", role: "member", initial: "M7" },
       "p7":         { name: "P7", role: "member", initial: "P7" },
       "cue":        { name: "Cue（C7）", role: "member", initial: "C7" },
       "p7-2":       { name: "P7-2", role: "member", initial: "P2" },
@@ -2822,7 +2824,7 @@
     var box = document.getElementById("changelogList");
     if (!box) return;
     box.innerHTML = CHANGELOG.map(function (c) {
-      return '<div class="cpanel" style="margin-bottom:14px"><h4>' + c.icon + " " + esc(c.title) +
+      return '<div class="cpanel" style="margin-bottom:14px"><h4>' + esc(c.icon) + " " + esc(c.title) +
         ' <span class="clog-v">' + esc(c.version) + '</span><span class="hint">' + esc(c.when) + " · " + esc(c.by) + "</span></h4>" +
         (c.summary ? '<div class="clog-row" style="margin-bottom:6px"><span>' + esc(c.summary) + "</span></div>" : "") +
         cl("改动", c.change) + cl("影响", c.impact) + cl("验收", c.accept) + cl("回退", c.rollback) + "</div>";
@@ -2853,6 +2855,7 @@
     state.cats = state.cats.filter(function (k) { return k !== "concert"; });
     state.srcs = state.srcs.filter(function (k) { return k !== "concert"; });
     setPrivateData(false);
+    PRIV = null;               /* 双保险：锁定时内存不留任何私有 payload（含之前晚到响应写回的） */
     NOTES = {}; NOTES_STATE = "locked"; NOTES_ERR = "";
     clearGlobalNote();        /* 全局便笺输入框跟着清空，晚到的 /notes 也不许填回来 */
     updateLockChrome();
@@ -3115,6 +3118,7 @@
   function noteWriteAllowed() { return !!(AUTH.unlocked && AUTH.token); }
 
   function apiSave(id, text, status) {
+    var seq = NOTES_SEQ;        /* 发请求前记代次：锁定会 +1，晚到的旧响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
       return fetch(NOTES_API + "/notes", {
         method: "POST",
@@ -3123,19 +3127,22 @@
       }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-          if (noteWriteAllowed()) { if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id]; }
+          if (seq !== NOTES_SEQ || !noteWriteAllowed()) return res.o;   /* 旧代次：整包丢弃 */
+          if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
           return res.o;
         });
     });
   }
 
   function apiDelete(id) {
+    var seq = NOTES_SEQ;        /* 同 apiSave：旧代次的响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
       return fetch(NOTES_API + "/notes?itemId=" + encodeURIComponent(id), { method: "DELETE", headers: noteHeaders() })
         .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-          if (noteWriteAllowed()) delete NOTES[id];
+          if (seq !== NOTES_SEQ || !noteWriteAllowed()) return res.o;   /* 旧代次：整包丢弃 */
+          delete NOTES[id];
           return res.o;
         });
     });
@@ -3146,6 +3153,7 @@
     var text = cur.text || "";
     var status = cur.status || "todo";
     if (!choice && !text.trim()) return apiDelete(id);
+    var seq = NOTES_SEQ;        /* 同 apiSave：旧代次的响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
       return fetch(NOTES_API + "/notes", {
         method: "POST",
@@ -3154,7 +3162,8 @@
       }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-          if (noteWriteAllowed()) { if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id]; }
+          if (seq !== NOTES_SEQ || !noteWriteAllowed()) return res.o;   /* 旧代次：整包丢弃 */
+          if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
           return res.o;
         });
     });
@@ -3192,6 +3201,7 @@
   }
 
   function refreshNotesUI() {
+    if (!AUTH.unlocked) return;      /* 锁定后晚到的写响应回调不许再重绘私人区 */
     if (NOTES_STATE === "ready") syncAssetOverlay();
     updateCalBadge();
     if (document.querySelector(".nz-edit:not([hidden])")) return;
@@ -4746,6 +4756,7 @@
   }
 
   function apiCalPatch(id, fields) {
+    var seq = NOTES_SEQ;        /* 同 apiSave：旧代次的响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
       var n = NOTES[id] || {};
       var body = {
@@ -4758,7 +4769,8 @@
         .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-          if (noteWriteAllowed()) { if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id]; }
+          if (seq !== NOTES_SEQ || !noteWriteAllowed()) return res.o;   /* 旧代次：整包丢弃 */
+          if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
           return res.o;
         });
     });
@@ -5330,6 +5342,8 @@
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (o) {
         if (!o || !o.ok || !o.data || !o.data.assets) throw new Error("bad assets data");
+        /* 先判代次与锁定，再写任何状态：锁定后晚到的 /private 不得把 PRIV 放回内存 */
+        if (stale()) return;
         PRIV = o.data;
         done(o.data.assets);
       })

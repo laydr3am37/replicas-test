@@ -14,9 +14,11 @@ feed.json / macro.json / echarts 全走同目录本地文件。
   [3] 解锁态（本机注入测试用 token + stub 私有数据）· 圈子原型（active/done/archived 状态值）/ 公告 / 我的各页
   [4] 401 回归：会话失效 → 立刻锁上 + 私有 DOM 归零
   [5] 锁定竞态回归：手动锁定后晚到的 /notes 200 响应必须整包丢弃（本轮新增）
-  [6] 圈子未信任字段转义 / 白名单（本轮新增）
+  [6] 圈子未信任字段转义 / 白名单（含变更记录 icon）（本轮新增）
   [7] 手机端「我的」二级导航（解锁态，本轮新增）
   [8] 资讯流真实分类筛选 / 排序 / 屏蔽词（本轮新增）
+  [9] 锁定竞态回归：晚到的 /private 响应不得把 PRIV 放回内存（本轮新增）
+  [10] 写竞态回归：锁定 + 快速重新解锁后，旧 POST 响应不得覆盖 NOTES / DOM（本轮新增）
 
 脚本里没有任何真实 PIN、token、账号或私人数据：解锁用的是测试副本里的假 token，
 私有数据全部是标注 TEST-ONLY 的假值。
@@ -85,11 +87,41 @@ def make_xss_root(root):
          '{ who: "p7", text: "%s", time: "%s" }' % (XSS_P, XSS_P)),
         ('{ version: "公告 12/14", title: "协作公告入圈：规则与变更记录由圈子维护",',
          '{ version: "%s", title: "%s",' % (XSS_P, XSS_P)),
+        # 全局变更记录：c.icon 原先是裸拼的，换成载荷后必须仍按纯文本显示
+        ('{ icon: "📣", title: "协作公告｜12/14", version: "公告 12/14",',
+         '{ icon: "%s", title: "%s", version: "%s",' % (XSS_P, XSS_S, XSS_P)),
     ]
     for old, new in reps:
         if html.count(old) != 1:
             raise RuntimeError("XSS 夹具找不到唯一锚点（index.html 改过了）: " + old[:40])
         html = html.replace(old, new)
+    (d / "index.html").write_text(html, encoding="utf-8")
+    try:
+        import os
+        os.symlink((pathlib.Path(root) / "public").resolve(), d / "public")
+    except OSError:
+        import shutil
+        shutil.copytree(pathlib.Path(root) / "public", d / "public")
+    return d
+
+
+def make_priv_probe_root(root):
+    """复制一份站点根，只在副本里加一个读 `PRIV` 的取值器。
+
+    为什么要加：`PRIV` 是 IIFE 内的局部变量，页面外看不见。安全要求是「锁定时
+    PRIV 必须是 null」，而这条不变量在 DOM 上没有代理；于是在测试副本的 IIFE 末尾
+    插一行 `window.__testPriv`，页面脚本本身一行不改。验证的仍然是线上那条
+    applyLockUI / loadAssets 代码。
+    """
+    d = pathlib.Path(tempfile.mkdtemp(prefix="p0-1-t1-priv-"))
+    html = (pathlib.Path(root) / "index.html").read_text(encoding="utf-8")
+    anchor = "  feedLoadLocal();\n  authLoad();\n  boot();\n})();"
+    if html.count(anchor) != 1:
+        raise RuntimeError("priv 探针找不到唯一锚点（index.html 改过了）")
+    html = html.replace(
+        anchor,
+        "  window.__testPriv = function () { return PRIV; };\n" + anchor,
+    )
     (d / "index.html").write_text(html, encoding="utf-8")
     try:
         import os
@@ -130,17 +162,25 @@ PRIV_STUB = {
 def stub_api(ctx, state):
     """把 Worker 接口在本地 stub 掉。
 
-    state["notes"]       控制 GET /notes 的状态码：200 = 正常；401 = 会话已失效。
-    state["notes_delay"] 让 GET /notes 晚 N 秒再返回（测「锁定后晚到的成功响应」竞态）。
-    state["notes_body"]  GET /notes 的响应体（默认空备注）。
+    state["notes"]             控制 GET /notes 的状态码：200 = 正常；401 = 会话已失效。
+    state["notes_delay"]       让 GET /notes 晚 N 秒再返回（测「锁定后晚到的成功响应」竞态）。
+    state["notes_body"]        GET /notes 的响应体（默认空备注）。
+    state["notes_post_body"]   写备注（POST/DELETE /notes）的响应体（默认 {ok:true}）。
+    state["private_body"]      /private 的响应体（默认 PRIV_STUB 假数据）。
+    state["login_token"]       POST /auth/login 发回的假 token（解锁流程用）。
+
+    写响应与 /private 的「迟到」不在这里用 sleep 做：sleep 会卡住 Python 事件循环，
+    没法在响应在途时继续点点点。迟到用页面内的 fetch 包装器（inject_delays）控制。
     """
     def handler(route):
         url = route.request.url
         if "api.l37.loc.cc" in url:
-            if "/auth/status" in url:
+            if "/auth/login" in url:
+                body = {"ok": True, "token": state.get("login_token", "preview-test-token"), "exp": 0}
+            elif "/auth/status" in url:
                 body = {"ok": True, "locked": False, "exp": 0}
             elif "/private" in url:
-                body = PRIV_STUB
+                body = state.get("private_body") or PRIV_STUB
             elif "/notes" in url and route.request.method == "GET":
                 code = int(state.get("notes", 200))
                 delay = float(state.get("notes_delay", 0) or 0)
@@ -153,6 +193,8 @@ def stub_api(ctx, state):
                     return
                 route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
                 return
+            elif "/notes" in url:
+                body = state.get("notes_post_body") or {"ok": True}
             else:
                 body = {"ok": True}
             route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
@@ -160,6 +202,37 @@ def stub_api(ctx, state):
         route.fulfill(status=200, content_type="text/html", body="<body>stub</body>")
     ctx.route("**/api.l37.loc.cc/**", handler)
     ctx.route("https://room.l37.loc.cc/**", handler)
+
+
+def inject_delays(ctx):
+    """页面内的「服务器迟到」开关：window.__delay.notesPost / private（毫秒）。
+
+    包一层 fetch，在拿到响应后再等一会儿才让 promise 落地——对页面代码来说就是
+    服务端回得慢，不阻塞 Python 侧，响应在途时可以照常操作页面。
+    默认 0：不延迟，不影响其它段落。
+    """
+    ctx.add_init_script(
+        """(() => {
+  const orig = window.fetch;
+  window.__delay = { notesPost: 0, private: 0 };
+  window.fetch = function (input, init) {
+    const url = typeof input === "string" ? input : ((input && input.url) || "");
+    const method = String((init && init.method) || "GET").toUpperCase();
+    const p = orig.apply(this, arguments);
+    let d = 0;
+    let kind = "";
+    if (url.indexOf("/notes") >= 0 && method !== "GET") { d = window.__delay.notesPost || 0; kind = "notesPost"; }
+    if (url.indexOf("/private") >= 0) { d = window.__delay.private || 0; kind = "private"; }
+    if (!d) return p;
+    if (kind === "notesPost") window.__postDispatchAt = Date.now();
+    return p.then(res => new Promise(r => setTimeout(() => {
+      window.__delayedLanded = window.__delayedLanded || {};
+      window.__delayedLanded[kind] = Date.now();      /* 证明响应真的交到了页面 JS */
+      r(res);
+    }, d)));
+  };
+})();"""
+    )
 
 
 def inject_token(ctx):
@@ -418,6 +491,26 @@ def run(root):
             members = pg.eval_on_selector_all("#circleDetail .cd-atm", "e => e.length")
             check("[%s] 成员 5 位（含客座）" % label, members == 5, members)
             if label == "desktop":
+                # 身份夹具跟契约 §2.1 一张表：MR.LAI=admin，Muse(M7)=member（不再把 Muse 当 admin）
+                roles = pg.evaluate("""() => {
+                  const out = {};
+                  document.querySelectorAll('#circleDetail .cd-atm').forEach(e => {
+                    const txt = e.textContent || '';
+                    const r = e.querySelector('.cd-role');
+                    const role = (r && r.textContent) || '';
+                    if (txt.indexOf('MR.LAI') >= 0) out.mr_lai = role;
+                    if (txt.indexOf('Muse（M7）') >= 0) out.muse = role;
+                    if (txt.indexOf('P7-2') >= 0) out.p72 = role;
+                    else if (txt.indexOf('P7') >= 0) out.p7 = role;
+                  });
+                  out.admin_count = document.querySelectorAll('#circleDetail .cd-atm .cd-role.admin').length;
+                  return out;
+                }""")
+                check("[desktop] 身份夹具：MR.LAI 显示为管理员", roles.get("mr_lai") == "管理员", roles)
+                check("[desktop] 身份夹具：Muse（M7）显示为成员（不是管理员）", roles.get("muse") == "成员", roles)
+                check("[desktop] 身份夹具：P7 显示为成员", roles.get("p7") == "成员", roles)
+                check("[desktop] 身份夹具：管理员角色标记只有 1 个（MR.LAI）", roles.get("admin_count") == 1, roles)
+            if label == "desktop":
                 pg.screenshot(path=str(SHOTS / "11-desktop-circle-detail.png"))
             else:
                 pg.screenshot(path=str(SHOTS / "13-mobile-circle-detail.png"))
@@ -661,6 +754,24 @@ def run(root):
                   pg.eval_on_selector_all("#view-circle [class]", "els => els.filter(e => /[<>\"']|onerror/.test(e.getAttribute('class') || '')).length") == 0)
             check("[xss] 状态 class 只可能是 done / run / arch / 空",
                   pg.evaluate(r"() => [...document.querySelectorAll('#view-circle .cc-st')].every(e => /^cc-st (done|run|arch)?$/.test(e.className))"))
+
+            # 全局变更记录（renderChangelog）：c.icon / title / version 也当不可信文本
+            pg.click('#subtabs .stab[data-tab="changelog"]')
+            pg.wait_for_timeout(400)
+            check("[xss] 公告与变更已渲染（4 条）",
+                  pg.eval_on_selector_all("#changelogList .cpanel", "e => e.length") == 4,
+                  pg.eval_on_selector_all("#changelogList .cpanel", "e => e.length"))
+            check("[xss] 变更记录里没有脚本被执行（载荷在 icon 里）",
+                  pg.evaluate("window.__xss") is None, pg.evaluate("window.__xss"))
+            check("[xss] 变更记录没有新增 img / script 节点",
+                  pg.eval_on_selector_all("#changelogList img, #changelogList script", "e => e.length") == 0,
+                  pg.eval_on_selector_all("#changelogList img, #changelogList script", "e => e.length"))
+            check("[xss] 变更记录的 icon 载荷按纯文本显示",
+                  "<img src=x onerror=" in (pg.eval_on_selector("#changelogList h4", "e => e.textContent") or ""),
+                  pg.eval_on_selector("#changelogList h4", "e => e.textContent"))
+            check("[xss] 变更记录没有任何 on* 事件属性",
+                  pg.evaluate("() => [...document.querySelectorAll('#changelogList *')]"
+                              ".every(e => [...e.attributes].every(a => !/^on/i.test(a.name)))"))
             check("[xss] 转义路径无 JS 报错", len(errs) == 0, errs)
             pg.screenshot(path=str(SHOTS / "19-desktop-xss.png"))
             ctx.close()
@@ -786,6 +897,159 @@ def run(root):
         pg.click("#blockClose"); pg.wait_for_timeout(200)
         check("[feed] 无 JS 报错", len(errs) == 0, errs)
         pg.screenshot(path=str(SHOTS / "21-desktop-feed-filtered.png"))
+        ctx.close()
+
+        # ---------- 9. 延迟 /private：锁定时必须只剩 null（PRIV 探针副本） ----------
+        print("\n[9] 延迟 /private · 手动锁定后才返回，PRIV 必须为 null、资产/私有区不写回")
+        priv_no_assets = json.loads(json.dumps(PRIV_STUB))
+        priv_no_assets["data"]["assets"] = None      # 让资产页真的再发一次 /private
+        priv_late = json.loads(json.dumps(priv_no_assets))
+        priv_late["data"]["tasks"] = [{
+            "emoji": "🛰️", "name": "LATE-PRIVATE-TASK", "note": "TEST-ONLY 晚到载荷",
+            "status_text": "运行中", "health": "ok", "schedule": "每 30 分钟",
+            "last_run": "2026-12-14T01:00:00+08:00", "next_run": "2026-12-14T01:30:00+08:00",
+            "last_result": "TEST-ONLY", "count": 1, "count_unit": "条"
+        }]
+        probe_root = make_priv_probe_root(root)
+        httpd3, base3 = serve(probe_root)
+        try:
+            st = {"private_body": priv_no_assets}
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+            stub_api(ctx, st)
+            inject_token(ctx)
+            inject_delays(ctx)
+            pg = ctx.new_page()
+            errs = []
+            collect(pg, errs)
+            got_priv = []
+            pg.on("response", lambda r: got_priv.append((time.time(), r.url, r.status))
+                  if "/private" in r.url else None)
+            pg.goto(base3 + "/index.html", wait_until="networkidle")
+            pg.wait_for_timeout(1500)
+
+            check("[priv] 前置：解锁成功",
+                  pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 0)
+            check("[priv] 前置：探针读得到 PRIV（解锁态已装载）",
+                  pg.evaluate("typeof window.__testPriv === 'function' && !!window.__testPriv()"),
+                  pg.evaluate("typeof window.__testPriv"))
+
+            # 解锁态进「我的」→ 资产页：PRIV.assets 为空，所以会真的再发一次 /private
+            pg.click('#tabs .tab[data-group="mine"]')
+            pg.wait_for_timeout(300)
+            st["private_body"] = priv_late                  # 晚到的那一份带 LATE-PRIVATE-TASK
+            pg.evaluate("window.__delay.private = 900")
+            t0 = time.time()
+            pg.evaluate("""() => {
+              document.querySelector('#subtabs .stab[data-tab="assets"]').click();
+              document.getElementById('lockBtn').click();
+              window.__lockAt = Date.now();
+            }""")
+            pg.wait_for_timeout(2200)                        # 等晚到的 /private 真的落地
+
+            late_priv = [r for r in got_priv if r[0] > t0 and r[2] == 200]
+            check("[priv] 锁定后确实收到了晚到的 /private 200（不是没发出去）", len(late_priv) >= 1, got_priv[-3:])
+            check("[priv] 晚到的 /private 在锁定之后才交到页面 JS（不是没发出去）",
+                  pg.evaluate("() => ((window.__delayedLanded||{}).private||0) > (window.__lockAt||0)"),
+                  pg.evaluate("[String((window.__delayedLanded||{}).private), String(window.__lockAt)]"))
+            check("[priv] 锁定后 PRIV 被清成 null（内存里不留私有 payload）",
+                  pg.evaluate("window.__testPriv()") is None, pg.evaluate("String(window.__testPriv())")[:60])
+            check("[priv] 晚到载荷一个字都没进 DOM",
+                  pg.evaluate("() => !document.documentElement.innerHTML.includes('LATE-PRIVATE-TASK')"))
+            check("[priv] 锁定时页面里没有 TEST-ONLY 私有数据",
+                  pg.evaluate("() => !document.documentElement.innerHTML.includes('TEST-ONLY')"))
+            check("[priv] 私有页签（设备与额度）不在 DOM",
+                  pg.eval_on_selector_all("[data-extratab]", "e => e.length") == 0,
+                  pg.eval_on_selector_all("[data-extratab]", "e => e.length"))
+            check("[priv] 资产计数回「–」", pg.eval_on_selector("#cAssets", "e => e.textContent") == "–",
+                  pg.eval_on_selector("#cAssets", "e => e.textContent"))
+            check("[priv] 资产页回到锁定提示",
+                  "解锁后" in (pg.eval_on_selector("#assetRows", "e => e.textContent") or ""))
+            check("[priv] 门禁回到锁定态",
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
+                  and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 5)
+            check("[priv] 本机会话已作废", pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
+            check("[priv] 竞态路径无 JS 报错", len(errs) == 0, errs)
+            pg.screenshot(path=str(SHOTS / "22-desktop-private-late.png"))
+            ctx.close()
+        finally:
+            httpd3.shutdown()
+
+        # ---------- 10. 迟到写响应：锁定 + 快速重新解锁后，旧 POST 不得覆盖 NOTES/DOM ----------
+        print("\n[10] 迟到写响应 · 锁定并快速重新解锁后，旧 POST 响应必须被 NOTES_SEQ 拦住")
+        st = {
+            "notes_body": {"ok": True, "notes": {"_global": {
+                "text": "FRESH-GLOBAL-NOTE", "status": "todo", "updatedAt": "2026-12-14T01:00:00+08:00"}}},
+            "login_token": "preview-test-token-2",
+        }
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        stub_api(ctx, st)
+        inject_token(ctx)
+        inject_delays(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+
+        check("[write-race] 前置：解锁 + 全局便笺是旧值 FRESH-GLOBAL-NOTE",
+              pg.eval_on_selector("#globalText", "e => e.value") == "FRESH-GLOBAL-NOTE",
+              pg.eval_on_selector("#globalText", "e => e.value"))
+
+        # 写响应 4s 后才「回」，期间够锁定 + 重新解锁
+        st["notes_post_body"] = {"ok": True, "note": {
+            "text": "STALE-WRITE-NOTE", "status": "todo", "updatedAt": "2026-12-14T02:00:00+08:00"}}
+        pg.evaluate("window.__delay.notesPost = 4000")
+        pg.evaluate("window.__delayedLanded = {}; window.__postDispatchAt = 0")
+        pg.click("#globalBtn")
+        pg.wait_for_timeout(250)
+        pg.fill("#globalText", "STALE-WRITE-SUBMIT")
+        pg.click("#globalSave")
+        pg.wait_for_timeout(150)
+
+        # 响应还在途：锁定（作废代次）→ 重新解锁（新的 GET /notes 换成新值）
+        st["notes_body"] = {"ok": True, "notes": {"_global": {
+            "text": "NEW-REFRESH-NOTE", "status": "todo", "updatedAt": "2026-12-14T03:00:00+08:00"}}}
+        pg.evaluate("document.getElementById('lockBtn').click()")
+        pg.wait_for_timeout(200)
+        check("[write-race] 写请求在途时已锁定",
+              pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁",
+              pg.eval_on_selector("#lockTxt", "e => e.textContent"))
+        pg.click("#lockBtn")
+        pg.wait_for_timeout(250)
+        check("[write-race] 点「解锁」弹出密码框", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
+        # 页内时钟：记下真正回到解锁态的那一瞬间，用来证明旧响应是解锁之后才到的
+        pg.evaluate("""() => {
+          window.__unlockAt = 0;
+          const t = document.getElementById('lockTxt');
+          if (t) new MutationObserver(() => {
+            if (t.textContent.trim() === '锁定' && !window.__unlockAt) window.__unlockAt = Date.now();
+          }).observe(t, { childList: true, characterData: true, subtree: true });
+        }""")
+        pg.fill("#pinInput", "1234")
+        pg.click(".pinkey.ok")
+        pg.wait_for_timeout(1300)                      # 解锁 + 新的 GET /notes 落地
+        check("[write-race] 已重新解锁", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "锁定",
+              pg.eval_on_selector("#lockTxt", "e => e.textContent"))
+        check("[write-race] 重新解锁后全局便笺是新值",
+              pg.eval_on_selector("#globalText", "e => e.value") == "NEW-REFRESH-NOTE",
+              pg.eval_on_selector("#globalText", "e => e.value"))
+        pg.evaluate("window.__unlockAt = Date.now()")
+
+        pg.wait_for_timeout(4500)                      # 等旧的 POST 响应真的落地
+        check("[write-race] 旧 POST 在重新解锁后才交到页面 JS（不是没发出去）",
+              pg.evaluate("() => ((window.__delayedLanded||{}).notesPost||0) > (window.__unlockAt||0)"),
+              pg.evaluate("[String((window.__delayedLanded||{}).notesPost), String(window.__unlockAt), String(window.__postDispatchAt)]"))
+        check("[write-race] 旧写响应落地后便笺仍是新值（NOTES 没被覆盖）",
+              pg.eval_on_selector("#globalText", "e => e.value") == "NEW-REFRESH-NOTE",
+              pg.eval_on_selector("#globalText", "e => e.value"))
+        check("[write-race] 旧响应内容一个字都没进 DOM",
+              pg.evaluate("() => !document.documentElement.innerHTML.includes('STALE-WRITE')"))
+        check("[write-race] 解锁态没被旧响应弄乱（仍解锁、私有页签在）",
+              pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 0
+              and pg.eval_on_selector_all("[data-extratab]", "e => e.length") == 2,
+              pg.eval_on_selector_all("[data-extratab]", "e => e.length"))
+        check("[write-race] 无 JS 报错", len(errs) == 0, errs)
+        pg.screenshot(path=str(SHOTS / "23-desktop-write-race.png"))
         ctx.close()
 
         browser.close()
