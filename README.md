@@ -17,11 +17,37 @@
 
 - 私人源文件 `data.json`、`public/assets.json`、`public/concerts.json` 已 **gitignore + 取消跟踪**，不再进仓库、不会被 Pages 公开（线上访问返回 404）。
 - `build.py` 只把「公开部分」写进 `index.html` 和 `public/feed.json`；私人部分由 `sync_private.py` 推进 KV。
-- 页面上锁时：演唱会条目被物理移出 `DATA.items`（搜索也搜不到），盯梢任务条 / 演唱会 / 日历 / 资产页签显示 🔒 占位，KPI 换成「私人模块已锁定」，备注与 A/B/C 变成「🔒 解锁后可写」。
+- 页面上锁时：演唱会条目被物理移出 `DATA.items`（搜索也搜不到），盯梢任务条 / 演唱会 / 日历 / 资产 / 圈子页签显示 🔒 占位，KPI 换成「私人模块已锁定」，备注与 A/B/C 变成「🔒 解锁后可写」。
+
+## 顶部菜单（P0-1，2026-12-14 起）
+
+一级只 5 个入口，二级只在分组有多个页面时出现；导航由 `index.html` 里的 `NAV` 常量 + `renderNav()` 生成，**不要手写 `<button class="tab">`**（会跟生成的按钮重复）。
+
+| 一级 | 二级 | 锁 |
+| --- | --- | --- |
+| 📋 资讯流 | —（热点 / 羊毛 / 备注筛选都在页内） | 公开 |
+| 📈 行情 | 价格走势 · 宏观趋势 | 公开 |
+| 🎤 演唱会 | —（原「演唱会动态」） | 🔒 |
+| 👥 圈子（标「原型」） | 项目墙 · 公告与变更 | 🔒 |
+| 🗂 我的 | 盯梢任务 · 日历清单 · 资产与价格 · **服务端下发的 `extraTabs`（设备与额度等）** | 🔒 |
+
+- 同步点：`showTab(k)` 先算 `groupOf(k)`、亮一级/二级、再切 `<section>`；旧的一级 `.tab` 不再带 `data-tab`，二级按钮是 `.stab[data-tab]`。
+- 新加页面：在 `NAV` 对应分组 `items` 里加 `{k:"key", label:"…", num:"cXXX"}`，再加一个 `<section id="view-key" hidden>`，并在 `showTab()` 里加渲染钩子；`viewIdOf()` 会自动把它算进切换列表。
+- 窄屏（≤880px）一级/二级都单行横向滑动，整页不横向溢出；新加 CSS 时注意 `display` 会盖过 `[hidden]`（圈子那两块用 `#view-circle [hidden]{display:none !important}` 按住）。
+
+## 圈子 / 项目墙原型（T1，2026-12-14 起，本地、未上线）
+
+`👥 圈子` 下的 `🧱 项目墙` 与 `📜 公告与变更` 是**前端原型**：数据来自 `index.html` 里的 `CIRCLE` / `CHANGELOG` 常量（mock，**没有任何真实账号 / PIN / 凭证**），没接 Worker / D1。
+
+- 页面顶部有「示例数据（mock）· 上线前必须服务端校验权限」的提示，底部有红线块；两个页签沿用现有 PIN 门禁，未解锁时不加载，**点锁定则立即把项目卡 / 公告的 DOM 清空**（`circleClear()`，跟讨论组小窗 `chatClear()` 同一个道理）。
+- 数据结构与接口契约见 `work/ai-room/handoff/circle-contract-t1.md`（T2 权限、T3 `/circle/*` 接口照它实现）；接真实接口时只把 `CIRCLE` 换成 `GET /circle/projects` 的返回，渲染层不动。
+- 筛选：全部 / 共同项目 / 我的项目 / 进行中 / 已完成；项目卡点开是成员与角色、项目内留言时间线、规则/变更区。
 
 ## 私有动态页签（`extraTabs`，2026-12-12 起）
 
 「🖥️ 设备与额度」这类模块**没有写进 `index.html`**：页签名字、条数、每条内容全部由 `GET /private` 的 `data.extraTabs` 下发，解锁后才用 DOM API 把按钮和 `<section>` 建出来，锁定时连节点一起删除（不是 `hidden`）。所以公开源码、`public/*.json`、未登录抓包里搜不到入口文案与设备名。
+
+> 2026-12-14（P0-1）起：这些按钮接在 `#subtabs .subrow[data-for="mine"]`（🗂 我的 二级行）里，不再往一级行追加。
 
 - 结构：`extraTabs = [{ id, label, items: [{ name, purpose, status, expiry_or_reset, quota_summary, updated_at }] }]`；每条只认这 6 个字段，多一字段一律剔除，值只留纯文本（去 `<` `>` 与控制字符）。
 - 三道清洗：`worker-v2.js` 在 `PUT /private` 与 `GET /private` 各过滤一次（**该版代码尚未上线**，见 `work/mr7-notes-worker/README.md`）；`sync_private.py` 与 `seed.py --private` 写 KV 前用同一个 `clean_extra_tabs()`。前端渲染一律 `textContent` / `createTextNode`，不用 `innerHTML`。
@@ -36,6 +62,7 @@
 - 弹窗输入（2026-12-11 修）：`#pinInput` 是唯一数据源，屏幕数字键、实体键盘、粘贴都只往它追加；输入用 `beforeinput` 接管，避免密码框获得焦点时浏览器全选旧值、一敲就把已输的几位整体替换（曾导致“输对也提示密码不对”）。`PIN.buf` 只是它的镜像。
 - 失败提示按原因分：`密码不对（这次提交了 N 位数字）` / `连不上后端（网络或节点被拦）` / `试太多次了，15 分钟后再试`；输错后输入框和圆点一起清空。弹窗旁 👁 可明/暗切换核对，底部有 `页面版本` 便于确认拿到的是哪一版。
 - 接口：`POST /auth/login`、`GET /auth/status`、`POST /auth/logout`、`GET /private`、`GET/POST/DELETE /notes`（浏览器一律走 `https://api.l37.loc.cc`，带 `Authorization: Bearer <token>`）；`GET /health` 用来判断转发链路通不通。
+- 会话失效（2026-12-14 修）：`loadNotes()` 收到 **401** 时不再只置 `unlocked=false`，而是走跟「点锁定 / 会话过期」同一条路：`authForget()` 清 token + `applyLockUI()`（清私有数据、删私有页签、`circleClear()`、`chatClear()`、显示锁占位），并提示「登录已过期，私人模块已锁上」。回归用例在 `scripts/test_p0_1_t1.py` 第 [4] 段（17 项断言）。
 - 本机脚本（定时任务）用 `X-Service-Key`：值在 `work/mr7-dashboard/.notes-service.key`（600，gitignore，**绝不写进聊天/文档/提交**），对应 KV 的 `auth:service`。
 
 ## 悬浮讨论组小窗（💬，2026-12-12）
@@ -169,6 +196,20 @@ python3 fetch_macro.py && ./deploy.sh "宏观数据更新"
 **右侧详情抽屉**：列表里点一行、卡片里点任意非交互区域（链接 / 按钮 / 标签 / A·B·C / 备注除外）都会选中并打开抽屉，内容长时整条抽屉滚动，底部「打开原帖」工具条吸底、不留空白。宽屏常驻右侧栏，窄屏带遮罩滑出；`×`、Esc 关闭，↑/↓ 翻条目。
 
 备注与 A/B/C 都写同一套 Cloudflare KV（`/notes`），换布局或换设备一致；锁定状态下只显示「🔒 解锁后可写」。
+
+## 本地实测（`scripts/test_p0_1_t1.py`）
+
+P0-1 菜单 / T1 圈子 / 401 锁定的自动化回归：
+
+```bash
+python3 -m pip install playwright && python3 -m playwright install chromium   # 只需一次
+python3 scripts/test_p0_1_t1.py                      # 自动以仓库根为站点根，截图写到系统临时目录
+python3 scripts/test_p0_1_t1.py --shots /tmp/shots   # 指定截图目录
+```
+
+- 全部本地：`api.l37.loc.cc` 与 `room.l37.loc.cc` 都在脚本里 stub（含 `401` 模拟），不连生产、不需要 PIN。
+- 解锁态用**假 token**（`localStorage` 的 `mr7-auth-v1`）+ 标注 `TEST-ONLY` 的假私有数据，走真实的 `bootAuth()` 路径；脚本里没有任何真实 PIN / 账号 / 私人内容。
+- 4 段：未解锁桌面 + 筛选回归、未解锁窄屏、解锁态（圈子/公告/我的各页）、**401 回归（会话失效 → 立刻锁定 + 私有 DOM 归零）**。全绿时退出码 0。
 
 ## 本地打开
 
