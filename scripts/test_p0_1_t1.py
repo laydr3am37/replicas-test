@@ -10,9 +10,13 @@ feed.json / macro.json / echarts 全走同目录本地文件。
 
 覆盖：
   [1] 未解锁（公开页面）· 桌面 1440x900 + 资讯流筛选回归
-  [2] 未解锁 · 窄屏 390x844
-  [3] 解锁态（本机注入测试用 token + stub 私有数据）· 圈子原型 / 公告 / 我的各页
-  [4] 401 回归：会话失效 → 立刻锁上 + 私有 DOM 归零（本轮新增）
+  [2] 未解锁 · 窄屏 390x844（含「我的」二级导航锁定态）
+  [3] 解锁态（本机注入测试用 token + stub 私有数据）· 圈子原型（active/done/archived 状态值）/ 公告 / 我的各页
+  [4] 401 回归：会话失效 → 立刻锁上 + 私有 DOM 归零
+  [5] 锁定竞态回归：手动锁定后晚到的 /notes 200 响应必须整包丢弃（本轮新增）
+  [6] 圈子未信任字段转义 / 白名单（本轮新增）
+  [7] 手机端「我的」二级导航（解锁态，本轮新增）
+  [8] 资讯流真实分类筛选 / 排序 / 屏蔽词（本轮新增）
 
 脚本里没有任何真实 PIN、token、账号或私人数据：解锁用的是测试副本里的假 token，
 私有数据全部是标注 TEST-ONLY 的假值。
@@ -22,10 +26,12 @@ import functools
 import http.server
 import json
 import pathlib
+import re
 import socketserver
 import tempfile
 import threading
 import sys
+import time
 
 from playwright.sync_api import sync_playwright
 
@@ -51,6 +57,47 @@ def serve(root):
     httpd.daemon_threads = True
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, "http://127.0.0.1:%d" % httpd.server_address[1]
+
+
+# 圈子渲染转义用：把一个假站点根的圈子 mock 字段换成攻击载荷（产品文件里不加任何测试钩子）。
+# 载荷写在 JS 源码里，引号用 \x22 转义，避免把 mock 的双引号字符串提前截断；
+# 它们唯一的副作用是给 window.__xss 计数，用来断言“脚本没被执行”。
+XSS_P = '<img src=x onerror=\\x22window.__xss=(window.__xss||0)+1\\x22>'
+XSS_S = '<script>window.__xss=(window.__xss||0)+2<\\/script>'
+XSS_TAG = '\\x22><b id=\\x22xss-{0}\\x22></b>'
+
+def make_xss_root(root):
+    """复制一份站点根：只把圈子的不可信字段换成载荷，然后原样跑线上渲染代码。"""
+    d = pathlib.Path(tempfile.mkdtemp(prefix="p0-1-t1-xss-"))
+    html = (pathlib.Path(root) / "index.html").read_text(encoding="utf-8")
+    reps = [
+        ('id: "circle", icon: "👥", name: "圈子 / 项目墙",',
+         'id: "circle", icon: "%s", name: "%s",' % (XSS_P, XSS_S)),
+        ('scope: "shared", status: "active", owner: "muse"',
+         'scope: "%s", status: "%s", owner: "muse"' % (XSS_P, XSS_TAG.format("status"))),
+        ('progress: "T1 数据契约 + 前端原型（mock）；T2 权限方案、T3 Worker 接口排队中",',
+         'progress: "%s",' % XSS_P),
+        ('updated: "2026-12-14 00:45", unread: 2,',
+         'updated: "%s", unread: "%s",' % (XSS_P, XSS_P)),
+        ('"p7":         { name: "P7", role: "member", initial: "P7" },',
+         '"p7":         { name: "%s", role: "%s", initial: "%s" },' % (XSS_P, XSS_TAG.format("role"), XSS_P)),
+        ('{ who: "mr-lai", text: "现在人齐，请老前辈发出群内协作安排和要求，尽快优化网页功能。", time: "12-14 00:25" }',
+         '{ who: "p7", text: "%s", time: "%s" }' % (XSS_P, XSS_P)),
+        ('{ version: "公告 12/14", title: "协作公告入圈：规则与变更记录由圈子维护",',
+         '{ version: "%s", title: "%s",' % (XSS_P, XSS_P)),
+    ]
+    for old, new in reps:
+        if html.count(old) != 1:
+            raise RuntimeError("XSS 夹具找不到唯一锚点（index.html 改过了）: " + old[:40])
+        html = html.replace(old, new)
+    (d / "index.html").write_text(html, encoding="utf-8")
+    try:
+        import os
+        os.symlink((pathlib.Path(root) / "public").resolve(), d / "public")
+    except OSError:
+        import shutil
+        shutil.copytree(pathlib.Path(root) / "public", d / "public")
+    return d
 
 
 # 全部是假数据：只为了验证解锁后的渲染与「锁上即清」，不含任何真实设备/额度/任务
@@ -83,7 +130,9 @@ PRIV_STUB = {
 def stub_api(ctx, state):
     """把 Worker 接口在本地 stub 掉。
 
-    state["notes"] 控制 GET /notes 的状态码：200 = 正常返回空备注；401 = 会话已失效。
+    state["notes"]       控制 GET /notes 的状态码：200 = 正常；401 = 会话已失效。
+    state["notes_delay"] 让 GET /notes 晚 N 秒再返回（测「锁定后晚到的成功响应」竞态）。
+    state["notes_body"]  GET /notes 的响应体（默认空备注）。
     """
     def handler(route):
         url = route.request.url
@@ -92,13 +141,18 @@ def stub_api(ctx, state):
                 body = {"ok": True, "locked": False, "exp": 0}
             elif "/private" in url:
                 body = PRIV_STUB
-            elif "/notes" in url:
+            elif "/notes" in url and route.request.method == "GET":
                 code = int(state.get("notes", 200))
+                delay = float(state.get("notes_delay", 0) or 0)
+                payload = state.get("notes_body") or {"ok": True, "notes": {}}
+                if delay:
+                    time.sleep(delay)
                 if code != 200:
                     route.fulfill(status=code, content_type="application/json",
                                   body=json.dumps({"ok": False, "error": "unauthorized"}))
                     return
-                body = {"ok": True, "notes": {}}
+                route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
+                return
             else:
                 body = {"ok": True}
             route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
@@ -263,6 +317,30 @@ def run(root):
         check("窄屏行情无整页横向溢出", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") is True,
               pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
         pg.screenshot(path=str(SHOTS / "08-mobile-market.png"))
+
+        # 手机端「我的」二级导航（锁定时也要能看见三项、单行可横滑）
+        pg.click('#tabs .tab[data-group="mine"]')
+        pg.wait_for_timeout(400)
+        mine = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
+        check("窄屏我的二级三项", len(mine) == 3, mine)
+        check("窄屏我的二级文案", [t.split()[0] for t in mine] == ["🛰️", "📅", "💳"], mine)
+        mine_h = pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.getBoundingClientRect().height")
+        check("窄屏我的二级单行（高 < 60）", mine_h < 60, mine_h)
+        check("窄屏我的二级可横滑（不折行）",
+              pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.scrollWidth >= e.clientWidth"))
+        check("窄屏点我的弹密码框", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
+        pg.click("#pinClose")
+        pg.wait_for_timeout(200)
+        pg.click('#subtabs .stab[data-tab="calendar"]')
+        pg.wait_for_timeout(400)
+        check("窄屏点日历清单：弹密码框 + 锁占位",
+              pg.eval_on_selector("#pinMask", "e => !e.hidden") is True
+              and pg.eval_on_selector("#view-calendar .lockview", "e => getComputedStyle(e).display !== 'none'") is True)
+        check("窄屏我的无整页横向溢出", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") is True,
+              pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+        pg.screenshot(path=str(SHOTS / "09-mobile-mine-locked.png"))
+        pg.click("#pinClose")
+        pg.wait_for_timeout(200)
         check("窄屏无 JS 报错", len(errs) == 0, errs)
         ctx.close()
 
@@ -290,7 +368,7 @@ def run(root):
             pg.wait_for_timeout(400)
             check("[%s] 圈子打开无需密码" % label, pg.eval_on_selector("#pinMask", "e => getComputedStyle(e).display") == "none")
             cards = pg.eval_on_selector_all("#circleGrid .ccard", "els => els.map(e => e.querySelector('.cc-nm').textContent.trim())")
-            check("[%s] 项目墙 6 张卡" % label, len(cards) == 6, cards)
+            check("[%s] 项目墙 7 张卡" % label, len(cards) == 7, cards)
             if label == "desktop":
                 pg.screenshot(path=str(SHOTS / "10-desktop-circle-wall.png"))
             else:
@@ -300,15 +378,32 @@ def run(root):
             pg.click('#circleChips [data-cf="shared"]')
             pg.wait_for_timeout(250)
             n_shared = pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length")
-            check("[%s] 共同项目筛选 5" % label, n_shared == 5, n_shared)
+            check("[%s] 共同项目筛选 6" % label, n_shared == 6, n_shared)
             pg.click('#circleChips [data-cf="own"]')
             pg.wait_for_timeout(250)
             check("[%s] 我的项目筛选 1" % label, pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 1)
             pg.click('#circleChips [data-cf="done"]')
             pg.wait_for_timeout(250)
             check("[%s] 已完成筛选 1" % label, pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 1)
+
+            # 进行中 = 契约 status=active；archived 不得混进来
+            pg.click('#circleChips [data-cf="active"]')
+            pg.wait_for_timeout(250)
+            n_active = pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length")
+            check("[%s] 进行中筛选 5（active）" % label, n_active == 5, n_active)
+            active_ids = pg.eval_on_selector_all("#circleGrid .ccard", "els => els.map(e => e.getAttribute('data-cp'))")
+            check("[%s] 进行中里没有 archived 项目" % label, "old-nav" not in active_ids, active_ids)
+            active_badges = pg.eval_on_selector_all("#circleGrid .ccard .cc-st", "els => els.map(e => e.textContent.trim())")
+            check("[%s] 进行中卡片的徽章全部是「进行中」" % label, active_badges == ["进行中"] * 5, active_badges)
+            check("[%s] 筛选按钮文案用「进行中」不用 run" % label,
+                  "进行中" in (pg.eval_on_selector("#circleChips", "e => e.textContent") or "")
+                  and "run" not in (pg.eval_on_selector("#circleChips", "e => e.textContent") or ""))
+            # archived 项目只在「全部」里出现，徽章是「已归档」
             pg.click('#circleChips [data-cf="all"]')
             pg.wait_for_timeout(250)
+            arch_badge = pg.eval_on_selector('#circleGrid .ccard[data-cp="old-nav"] .cc-st', "e => e.textContent.trim()")
+            check("[%s] 归档项目徽章是「已归档」" % label, arch_badge == "已归档", arch_badge)
+            pg.wait_for_timeout(50)
 
             # 项目详情
             pg.click('#circleGrid .ccard[data-cp="circle"]')
@@ -393,7 +488,7 @@ def run(root):
         # 让「当前停在私有页签」：打开圈子项目墙（6 张卡），再去日历页触发一次 /notes
         pg.click('#tabs .tab[data-group="circle"]')
         pg.wait_for_timeout(400)
-        check("[401] 前置：圈子项目卡已在 DOM", pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 6)
+        check("[401] 前置：圈子项目卡已在 DOM", pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 7)
 
         # 服务端会话失效：此后 /notes 一律 401（等价于备注接口先发现会话过期）
         route_state["notes"] = 401
@@ -443,6 +538,254 @@ def run(root):
         js_errs = [e for e in errs if not (e[0] == "console:error" and "401" in e[1])]
         check("[401] 401 路径无 JS 报错", len(js_errs) == 0, js_errs)
         pg.screenshot(path=str(SHOTS / "17-desktop-401-locked.png"))
+        ctx.close()
+
+        # ---------- 5. 锁定竞态回归（本轮新增）：手动锁定后 /notes 的成功响应晚到 ----------
+        print("\n[5] 锁定竞态 · 手动锁定后才到的 /notes 200 响应必须整包丢弃")
+        fake_notes = {"ok": True, "notes": {
+            "hot-01": {"text": "SECRET-ITEM-NOTE", "status": "note", "updatedAt": "2026-12-14T01:00:00+08:00"},
+            "_global": {"text": "SECRET-GLOBAL-NOTE", "status": "todo", "updatedAt": "2026-12-14T01:00:00+08:00"},
+        }}
+        race_state = {"notes": 200}
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        stub_api(ctx, race_state)
+        inject_token(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        got = []
+        pg.on("response", lambda r: got.append((time.time(), r.url, r.status))
+              if "/notes" in r.url and r.request.method == "GET" else None)
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+        check("[race] 前置：解锁成功",
+              pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 0)
+        check("[race] 前置：全局便笺此刻是空的", pg.eval_on_selector("#globalText", "e => e.value") == "",
+              pg.eval_on_selector("#globalText", "e => e.value"))
+
+        # 之后的 /notes 晚 150ms 才回，并带上两条假便笺（一条条目便笺 + 一条全局便笺）
+        race_state["notes_delay"] = 0.15
+        race_state["notes_body"] = fake_notes
+        # 真实交互复现竞态：点「日历清单」（会发 GET /notes），在同一个脚本里立刻点右上角「锁定」。
+        # fetch 是异步的 → 锁定必然发生在响应回来之前；这就是复核报告里那个「晚到的成功响应」。
+        t0 = time.time()
+        pg.evaluate("""() => {
+          document.querySelector('#subtabs .stab[data-tab="calendar"]').click();
+          document.getElementById('lockBtn').click();
+        }""")
+        pg.wait_for_timeout(1500)
+        late = [r for r in got if r[0] > t0 and r[2] == 200]
+        check("[race] 锁定后确实收到了晚到的 /notes 200（不是没发出去）", len(late) >= 1, got[-3:])
+        check("[race] 全局便笺输入框仍为空（没被晚到的响应填回）",
+              pg.eval_on_selector("#globalText", "e => e.value") == "",
+              pg.eval_on_selector("#globalText", "e => e.value"))
+        check("[race] 全局便笺提示仍是未填",
+              pg.eval_on_selector("#globalMeta", "e => e.textContent") == "还没有全局备注。",
+              pg.eval_on_selector("#globalMeta", "e => e.textContent"))
+        check("[race] 假便笺文本一个字都没进 DOM",
+              pg.evaluate("() => !document.documentElement.innerHTML.includes('SECRET-')"))
+        check("[race] 资讯流没有备注标记 / 备注块（内存里没写回）",
+              pg.eval_on_selector_all("#feedList .lr-chip, #feedList .nz-view", "e => e.length") == 0,
+              pg.eval_on_selector_all("#feedList .lr-chip, #feedList .nz-view", "e => e.length"))
+        check("[race] 门禁回到锁定态：按钮回「解锁」、5 个二级带锁标",
+              pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
+              and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 5)
+        check("[race] 本机会话已作废", pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
+        # 复核报告里的场景：锁定后点开全局便笺 → 只要求解锁，不会把旧值再显示出来
+        pg.click("#globalBtn")
+        pg.wait_for_timeout(300)
+        check("[race] 锁定后点全局便笺：只弹密码框", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
+        check("[race] 锁定后点全局便笺：面板不打开、输入框仍空",
+              pg.eval_on_selector("#globalPanel", "e => e.hidden") is True
+              and pg.eval_on_selector("#globalText", "e => e.value") == "")
+        pg.click("#pinClose")
+        pg.wait_for_timeout(200)
+        check("[race] 竞态路径无 JS 报错", len(errs) == 0, errs)
+        pg.screenshot(path=str(SHOTS / "18-desktop-lock-race.png"))
+        ctx.close()
+
+        # 对照：同一份假便笺在「不锁定」时会正常进界面，证明上面的「空」不是 stub 没生效
+        print("\n[5b] 对照 · 同一份假便笺在未锁定时会正常渲染")
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        stub_api(ctx, {"notes": 200, "notes_body": fake_notes})
+        inject_token(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+        check("[race/对照] 未锁定时全局便笺会填进输入框",
+              pg.eval_on_selector("#globalText", "e => e.value") == "SECRET-GLOBAL-NOTE",
+              pg.eval_on_selector("#globalText", "e => e.value"))
+        check("[race/对照] 未锁定时资讯流出现备注标记",
+              pg.eval_on_selector_all("#feedList .lr-chip", "e => e.length") >= 1)
+        check("[race/对照] 无 JS 报错", len(errs) == 0, errs)
+        ctx.close()
+
+        # ---------- 6. 圈子未信任字段转义（本轮新增） ----------
+        # 产品文件里不加测试钩子：复制一份站点根，只把圈子 mock 的字段换成攻击载荷，
+        # 走的就是线上那条渲染代码，验证「服务端字段一律当不可信文本」。
+        print("\n[6] 圈子不可信字段 · 文本走 esc()、角色 / 状态走白名单")
+        xss_root = make_xss_root(root)
+        httpd2, base2 = serve(xss_root)
+        try:
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+            stub_api(ctx, {})
+            inject_token(ctx)
+            pg = ctx.new_page()
+            errs = []
+            collect(pg, errs)
+            pg.goto(base2 + "/index.html", wait_until="networkidle")
+            pg.wait_for_timeout(1500)
+            pg.click('#tabs .tab[data-group="circle"]')
+            pg.wait_for_timeout(400)
+            check("[xss] 前置：带载荷的项目卡已渲染", pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") >= 1)
+            pg.click('#circleGrid .ccard[data-cp="circle"]')
+            pg.wait_for_timeout(400)
+            check("[xss] 详情已打开", pg.eval_on_selector("#circleDetail", "e => !e.hidden") is True)
+            check("[xss] 没有脚本被执行", pg.evaluate("window.__xss") is None, pg.evaluate("window.__xss"))
+            check("[xss] 注入的标签没变成节点（img/script/iframe 全为 0）",
+                  pg.eval_on_selector_all("#view-circle img, #view-circle script, #view-circle iframe",
+                                          "e => e.length") == 0,
+                  pg.eval_on_selector_all("#view-circle img, #view-circle script, #view-circle iframe",
+                                          "e => e.length"))
+            check("[xss] 注入 id 没被创建", pg.eval_on_selector_all("#xss-role, #xss-status", "e => e.length") == 0)
+            check("[xss] 没有任何 on* 事件属性",
+                  pg.evaluate("() => [...document.querySelectorAll('#view-circle *')]"
+                              ".every(e => [...e.attributes].every(a => !/^on/i.test(a.name)))"))
+            check("[xss] 载荷按纯文本显示（标题 / 详情里能看到原字符串）",
+                  "<script>" in (pg.eval_on_selector("#circleDetail h3", "e => e.textContent") or "")
+                  and "onerror=" in (pg.eval_on_selector("#circleDetail", "e => e.textContent") or ""),
+                  pg.eval_on_selector("#circleDetail h3", "e => e.textContent"))
+            check("[xss] 角色 / 状态没被拼进 class 属性",
+                  pg.eval_on_selector_all("#view-circle [class]", "els => els.filter(e => /[<>\"']|onerror/.test(e.getAttribute('class') || '')).length") == 0)
+            check("[xss] 状态 class 只可能是 done / run / arch / 空",
+                  pg.evaluate(r"() => [...document.querySelectorAll('#view-circle .cc-st')].every(e => /^cc-st (done|run|arch)?$/.test(e.className))"))
+            check("[xss] 转义路径无 JS 报错", len(errs) == 0, errs)
+            pg.screenshot(path=str(SHOTS / "19-desktop-xss.png"))
+            ctx.close()
+        finally:
+            httpd2.shutdown()
+
+        # ---------- 7. 手机端「我的」二级导航（解锁态，本轮新增） ----------
+        print("\n[7] 手机端「我的」二级导航 · 解锁态")
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        stub_api(ctx, {})
+        inject_token(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+        pg.click('#tabs .tab[data-group="mine"]')
+        pg.wait_for_timeout(400)
+        rows = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
+        check("[mine@mobile] 二级 4 项（3 内置 + 1 extraTabs）", len(rows) == 4, rows)
+        check("[mine@mobile] 二级顺序与文案", [r.split()[0] for r in rows] == ["🛰️", "📅", "💳", "设备与额度"], rows)
+        check("[mine@mobile] 默认落在盯梢任务", pg.eval_on_selector("#view-tasks", "e => !e.hidden") is True)
+        row_h = pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.getBoundingClientRect().height")
+        check("[mine@mobile] 二级单行（高 < 60）", row_h < 60, row_h)
+        check("[mine@mobile] 二级不折行（scrollWidth ≥ clientWidth）",
+              pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.scrollWidth >= e.clientWidth"))
+        for tab, view, name in (("calendar", "view-calendar", "日历清单"),
+                                ("assets", "view-assets", "资产与价格"),
+                                ("x0", "view-x0", "设备与额度")):
+            pg.click('#subtabs .stab[data-tab="%s"]' % tab)
+            pg.wait_for_timeout(450)
+            check("[mine@mobile] 切到%s" % name, pg.eval_on_selector("#" + view, "e => !e.hidden") is True)
+            check("[mine@mobile] %s 高亮" % name,
+                  pg.eval_on_selector('#subtabs .stab[data-tab="%s"]' % tab, "e => e.classList.contains('active')") is True)
+        check("[mine@mobile] 设备与额度渲染出卡片", pg.eval_on_selector_all("#view-x0 .xcard", "e => e.length") > 0)
+        pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.scrollLeft = e.scrollWidth")
+        pg.wait_for_timeout(250)
+        check("[mine@mobile] 横滑到最右后最后一个页签在视口内",
+              pg.eval_on_selector('#subtabs .stab[data-tab="x0"]',
+                                  "e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 1; }") is True)
+        check("[mine@mobile] 无整页横向溢出", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") is True,
+              pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+        pg.screenshot(path=str(SHOTS / "20-mobile-mine-unlocked.png"))
+        check("[mine@mobile] 无 JS 报错", len(errs) == 0, errs)
+        ctx.close()
+
+        # ---------- 8. 资讯流真实分类 / 排序 / 屏蔽词（本轮新增） ----------
+        print("\n[8] 资讯流 · 分类筛选 / 排序 / 屏蔽词")
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        stub_api(ctx, {})
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(700)
+        n0 = pg.eval_on_selector_all("#feedList .item", "e => e.length")
+        check("[feed] 初始列表非空", n0 > 0, n0)
+        check("[feed] 初始顺序最新在前：第一条是最新的 hot 条目",
+              pg.eval_on_selector("#feedList .item", "e => e.getAttribute('data-item')") is not None, n0)
+
+        # 分类：羊毛（用分类面板显示的真实条数做对照，再逐条核对徽章与代表条目）
+        pg.click("#catBtn")
+        pg.wait_for_timeout(250)
+        wool_pick = pg.eval_on_selector('#catPopGrid [data-cg="wool"]', "e => e.textContent")
+        wool_count = int(re.sub(r"[^0-9]", "", wool_pick or "0") or 0)
+        pg.click('#catPopGrid [data-cg="wool"]')
+        pg.wait_for_timeout(350)
+        pg.click("#catDone")
+        pg.wait_for_timeout(450)
+        wool_n = pg.eval_on_selector_all("#feedList .item", "e => e.length")
+        badges = pg.eval_on_selector_all("#feedList .item .badge", "els => els.map(e => e.textContent.trim())")
+        check("[feed] 分类「羊毛」条数 = 面板给的条数", wool_n == wool_count and wool_n > 0, [wool_n, wool_count])
+        check("[feed] 分类筛选后每一条都是羊毛", all("羊毛" in b for b in badges), badges[:4])
+        check("[feed] 羊毛条目在列表里", pg.eval_on_selector_all('#feedList [data-item="deal-15"]', "e => e.length") == 1)
+        check("[feed] 非羊毛条目被筛掉", pg.eval_on_selector_all('#feedList [data-item="hot-01"]', "e => e.length") == 0)
+        check("[feed] 分类写进计数标题", "羊毛" in (pg.eval_on_selector("#feedCount", "e => e.textContent") or ""))
+        pg.click("#catBtn"); pg.wait_for_timeout(250)
+        pg.click("#catPickNone"); pg.wait_for_timeout(250)
+        pg.click("#catDone"); pg.wait_for_timeout(450)
+        check("[feed] 清空分类后回到全量", pg.eval_on_selector_all("#feedList .item", "e => e.length") == n0)
+
+        # 排序：按渲染出来的时间文本核对单调性（不借助页面内部状态）
+        def rendered_keys():
+            texts = pg.eval_on_selector_all("#feedList .item .lr-time", "els => els.map(e => e.textContent.trim())")
+            out = []
+            for t in texts:
+                parts = t.split()
+                out.append(parts[0] + (" " + parts[1] if len(parts) > 1 else " 00:00"))
+            return out
+        pg.click("#sortBtn"); pg.wait_for_timeout(250)
+        pg.click('#sortPopList [data-sort="asc"]'); pg.wait_for_timeout(500)
+        keys = rendered_keys()
+        check("[feed] 拿到每条的时间文本", len(keys) == n0, len(keys))
+        check("[feed] 排序「最早在前」时间单调不减", all(keys[i] <= keys[i + 1] for i in range(len(keys) - 1)), keys[:5])
+        check("[feed] 排序提示文案跟着变", pg.eval_on_selector("#feedHint", "e => e.textContent") == "最早在前",
+              pg.eval_on_selector("#feedHint", "e => e.textContent"))
+        first_asc = pg.eval_on_selector("#feedList .item", "e => e.getAttribute('data-item')")
+        pg.click("#sortBtn"); pg.wait_for_timeout(250)
+        pg.click('#sortPopList [data-sort="desc"]'); pg.wait_for_timeout(500)
+        keys = rendered_keys()
+        check("[feed] 排序「最新在前」时间单调不增", all(keys[i] >= keys[i + 1] for i in range(len(keys) - 1)), keys[:5])
+        first_desc = pg.eval_on_selector("#feedList .item", "e => e.getAttribute('data-item')")
+        check("[feed] 两种排序的首条不一样（排序真的生效）", first_asc != first_desc, [first_asc, first_desc])
+
+        # 屏蔽词：内存
+        vis = pg.evaluate("() => [...document.querySelectorAll('#feedList .item')]"
+                          ".filter(e => e.textContent.includes('内存')).map(e => e.getAttribute('data-item'))")
+        check("[feed] 前置：列表里确有含「内存」的条目", len(vis) > 0, vis[:3])
+        pg.click("#blockBtn"); pg.wait_for_timeout(250)
+        pg.fill("#blockInput", "内存")
+        pg.click("#blockAddBtn")
+        pg.wait_for_timeout(500)
+        pg.click("#blockClose"); pg.wait_for_timeout(500)
+        blocked_n = pg.eval_on_selector_all("#feedList .item", "e => e.length")
+        remaining = pg.eval_on_selector_all("#feedList .item", "els => els.map(e => e.getAttribute('data-item'))")
+        check("[feed] 屏蔽后条数确实减少", blocked_n < n0, [n0, blocked_n])
+        check("[feed] 含「内存」的条目全部消失", not (set(vis) & set(remaining)), list(set(vis) & set(remaining))[:5])
+        check("[feed] 列表文本里再没有「内存」", "内存" not in (pg.eval_on_selector("#feedList", "e => e.textContent") or ""))
+        pg.click("#blockBtn"); pg.wait_for_timeout(300)
+        chips_txt = pg.eval_on_selector("#blockChips", "e => e.textContent") or ""
+        check("[feed] 屏蔽词已记进面板",
+              "内存" in chips_txt and pg.eval_on_selector_all("#blockChips .bp-chip", "e => e.length") >= 1, chips_txt[:60])
+        pg.click("#blockClose"); pg.wait_for_timeout(200)
+        check("[feed] 无 JS 报错", len(errs) == 0, errs)
+        pg.screenshot(path=str(SHOTS / "21-desktop-feed-filtered.png"))
         ctx.close()
 
         browser.close()

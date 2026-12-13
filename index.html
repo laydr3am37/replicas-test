@@ -1259,6 +1259,7 @@
   }
   .cc-st.run{color:#34d399;border-color:rgba(52,211,153,.42);background:rgba(52,211,153,.1)}
   .cc-st.done{color:var(--muted2);background:rgba(255,255,255,.04)}
+  .cc-st.arch{color:var(--muted2);border-color:var(--line2);background:rgba(255,255,255,.02);opacity:.85}
   .cc-p{font-size:12.3px;color:var(--muted);line-height:1.55;min-height:1.55em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .cc-tags{display:flex;gap:6px;flex-wrap:wrap}
   .cc-tag{font-size:11px;padding:1px 8px;border-radius:6px;background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--muted)}
@@ -1847,6 +1848,9 @@
   var PUB_ITEMS = [];              /* 公开条目（热点 / 数码） */
   var PRIV_ITEMS = [];             /* 私人条目（演唱会），锁定时不进 DATA.items */
   var PRIV_STATE = "locked";       /* locked | loading | ready | error */
+  /* 私有请求代次：每次锁定就 +1。锁定前发出的请求回来时代次对不上，整包丢弃，
+     绝不把锁定前的私有数据写回内存或 DOM（手动锁定 / 会话过期 / 重新解锁都走这条）。 */
+  var NOTES_SEQ = 0, PRIV_SEQ = 0, ASSETS_SEQ = 0;
 
   /* ================= 资讯流偏好：布局 / 摘要 / 未读 / 屏蔽词 / 已隐藏 =================
      本机存 localStorage，云端存 Cloudflare KV 的 cfg:feed 备注（换设备也能带上）。 */
@@ -2282,6 +2286,8 @@
   function authLogout() {
     var t = AUTH.token;
     AUTH.token = "";
+    /* 会话在云端作废后，本机也别留这张已死的票：重开页面直接是锁定态 */
+    try { localStorage.removeItem(AUTH_LS); } catch (e) {}
     if (!t || typeof fetch !== "function") return Promise.resolve();
     return fetch(NOTES_API + "/auth/logout", { method: "POST", headers: { "Authorization": "Bearer " + t } })
       .catch(function () {});
@@ -2317,9 +2323,13 @@
   }
 
   function loadPrivate() {
+    var seq = ++PRIV_SEQ;
     return fetch(NOTES_API + "/private", { headers: authHdr(), cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (o) {
+        /* 锁定后到达的旧响应：不写 PRIV，返回 null 让调用方原地停手。
+           注意不能在这里要求 AUTH.unlocked——启动时的首次 /private 本来就是「先取数据后解锁」。 */
+        if (seq !== PRIV_SEQ || !AUTH.token) return null;
         if (!o || !o.ok || !o.data) throw new Error("empty");
         PRIV = o.data;
         return PRIV;
@@ -2534,12 +2544,14 @@
   }
 
   /* ================= 👥 圈子 / 项目墙（T1 前端原型，全部 mock） =================
-     字段与 handoff/circle-contract-t1.md 对齐：
-       project{ id, icon, name, scope(shared|own), status(run|done|todo), owner, members[],
+     字段与 handoff/circle-contract-t1.md（t1-contract/v1.2）对齐：
+       project{ id, icon, name, scope(shared|own), status(active|done|archived), owner, members[],
                 guestOk, progress, updated, unread, messages[], logs[] }
+       member{ name, role(admin|member|guest), initial }
        message{ who, text, time } / log{ version, title, change, impact, accept, rollback }
      T3 接真实接口时，把 CIRCLE 换成 GET /circle/projects（服务端按角色过滤）即可，
-     渲染层不改。未解锁时整个页签不加载、节点不存在（跟其它私人页一致）。 */
+     渲染层不改。未解锁时整个页签不加载、节点不存在（跟其它私人页一致）。
+     所有字段都当不可信文本：文本走 esc()，角色 / 状态走白名单映射，不裸拼 HTML。 */
   var CIRCLE = {
     members: {
       "mr-lai":     { name: "MR.LAI", role: "admin",  initial: "M" },
@@ -2552,7 +2564,7 @@
     roleLabel: { admin: "管理员", member: "成员", guest: "客座" },
     projects: [
       {
-        id: "circle", icon: "👥", name: "圈子 / 项目墙", scope: "shared", status: "run", owner: "muse",
+        id: "circle", icon: "👥", name: "圈子 / 项目墙", scope: "shared", status: "active", owner: "muse",
         members: ["mr-lai", "muse", "p7", "cue", "guest-muse"], guestOk: true,
         progress: "T1 数据契约 + 前端原型（mock）；T2 权限方案、T3 Worker 接口排队中",
         updated: "2026-12-14 00:45", unread: 2,
@@ -2569,7 +2581,7 @@
         ]
       },
       {
-        id: "dash", icon: "📊", name: "看板 P0 / P1", scope: "shared", status: "run", owner: "p7",
+        id: "dash", icon: "📊", name: "看板 P0 / P1", scope: "shared", status: "active", owner: "p7",
         members: ["mr-lai", "muse", "p7", "cue"], guestOk: false,
         progress: "P0-1 菜单缩减本地自测完成；P1-4 资产视图、P1-3 日历清单排队",
         updated: "2026-12-14 00:47", unread: 0,
@@ -2581,7 +2593,7 @@
         logs: []
       },
       {
-        id: "wool", icon: "🧵", name: "羊毛验活", scope: "shared", status: "run", owner: "p7",
+        id: "wool", icon: "🧵", name: "羊毛验活", scope: "shared", status: "active", owner: "p7",
         members: ["p7", "p7-2", "guest-muse"], guestOk: true,
         progress: "客座第一批任务：羊毛条目验活 + 链接存活批量查（脚本跑、M7 抽查）",
         updated: "2026-12-13 23:10", unread: 0,
@@ -2592,7 +2604,7 @@
         logs: []
       },
       {
-        id: "bigbang", icon: "🎤", name: "Bigbang 2027 盯梢", scope: "shared", status: "run", owner: "p7",
+        id: "bigbang", icon: "🎤", name: "Bigbang 2027 盯梢", scope: "shared", status: "active", owner: "p7",
         members: ["mr-lai", "p7"], guestOk: false,
         progress: "香港 / 越南场次开票与加场蹲守；放票可随时电话叫醒",
         updated: "2026-12-13 22:00", unread: 1,
@@ -2602,7 +2614,7 @@
         logs: []
       },
       {
-        id: "private-own", icon: "🔒", name: "私人项目 · 仅自己可见", scope: "own", status: "run", owner: "p7",
+        id: "private-own", icon: "🔒", name: "私人项目 · 仅自己可见", scope: "own", status: "active", owner: "p7",
         members: ["p7"], guestOk: false,
         progress: "示例：私人项目不在别人的项目墙里出现，接口也不返回",
         updated: "2026-12-13 21:20", unread: 0,
@@ -2621,21 +2633,36 @@
           { who: "muse", text: "先盘点现有代码再定排期，不宣称完成百分比。", time: "12-13 20:30" }
         ],
         logs: []
+      },
+      {
+        id: "old-nav", icon: "🗄️", name: "旧版一级菜单（已归档）", scope: "shared", status: "archived", owner: "muse",
+        members: ["muse", "p7", "cue"], guestOk: false,
+        progress: "P0-1 前的 7 个一级页签，已由新版 5 个入口取代；只读留档，不再出现在「进行中」",
+        updated: "2026-12-10 12:00", unread: 0,
+        messages: [
+          { who: "muse", text: "旧版菜单收进归档；状态值用契约的 archived，不混进进行中。", time: "12-10 12:00" }
+        ],
+        logs: []
       }
     ]
   };
-  var CFILTER = [["all", "全部"], ["shared", "共同项目"], ["own", "我的项目"], ["run", "进行中"], ["done", "已完成"]];
+  var CFILTER = [["all", "全部"], ["shared", "共同项目"], ["own", "我的项目"], ["active", "进行中"], ["done", "已完成"]];
   var circleFilter = "all", circleOpenId = null;
 
   function cMember(id) {
     return CIRCLE.members[id] || { name: String(id || "?"), role: "member", initial: "?" };
   }
   function cRoleLabel(r) { return CIRCLE.roleLabel[r] || "成员"; }
-  function cStatusLabel(s) { return s === "done" ? "已完成" : (s === "todo" ? "未开始" : "进行中"); }
+  /* 角色 / 状态只做白名单映射：任何字段值都不会直接拼进 class 属性 */
+  function cRoleClass(r) { return r === "admin" ? "admin" : (r === "guest" ? "guest" : "member"); }
+  function cStatusLabel(s) {
+    return s === "done" ? "已完成" : (s === "archived" ? "已归档" : (s === "active" ? "进行中" : "未开始"));
+  }
+  function cStatusClass(s) { return s === "done" ? "done" : (s === "active" ? "run" : (s === "archived" ? "arch" : "")); }
   function cAvatar(id) {
     var m = cMember(id);
-    return '<span class="cc-av ' + (m.role === "admin" ? "admin " : "") + (m.role === "guest" ? "guest" : "") + '" title="' +
-      esc(m.name) + " · " + cRoleLabel(m.role) + '">' + esc(m.initial) + "</span>";
+    return '<span class="cc-av ' + cRoleClass(m.role) + '" title="' +
+      esc(m.name) + " · " + esc(cRoleLabel(m.role)) + '">' + esc(m.initial) + "</span>";
   }
   function cl(k, v) {
     if (!v) return "";
@@ -2646,7 +2673,7 @@
     CIRCLE.projects.forEach(function (p) {
       if (k === "shared" && p.scope !== "shared") return;
       if (k === "own" && p.scope !== "own") return;
-      if (k === "run" && p.status !== "run") return;
+      if (k === "active" && p.status !== "active") return;
       if (k === "done" && p.status !== "done") return;
       n++;
     });
@@ -2656,7 +2683,7 @@
     return CIRCLE.projects.filter(function (p) {
       if (circleFilter === "shared") return p.scope === "shared";
       if (circleFilter === "own") return p.scope === "own";
-      if (circleFilter === "run") return p.status === "run";
+      if (circleFilter === "active") return p.status === "active";
       if (circleFilter === "done") return p.status === "done";
       return true;
     });
@@ -2664,10 +2691,10 @@
   function circleCard(p) {
     var extra = p.members.length - 3;
     return '<button class="ccard" type="button" data-cp="' + esc(p.id) + '">' +
-      '<span class="cc-top"><span class="cc-ico">' + p.icon + "</span>" +
+      '<span class="cc-top"><span class="cc-ico">' + esc(p.icon) + "</span>" +
         '<span class="cc-nm">' + esc(p.name) + "</span>" +
-        '<span class="cc-st ' + (p.status === "done" ? "done" : (p.status === "run" ? "run" : "")) + '">' +
-          cStatusLabel(p.status) + "</span></span>" +
+        '<span class="cc-st ' + cStatusClass(p.status) + '">' +
+          esc(cStatusLabel(p.status)) + "</span></span>" +
       '<span class="cc-p">' + esc(p.progress || "") + "</span>" +
       '<span class="cc-tags"><span class="cc-tag">' + (p.scope === "shared" ? "共同项目" : "我的项目") + "</span>" +
         (p.guestOk ? '<span class="cc-tag guest">👁 客座可进（只给脱敏任务）</span>'
@@ -2676,7 +2703,7 @@
         (extra > 0 ? '<span class="cc-more">+' + extra + "</span>" : "") + "</span>" +
       '<span class="cc-foot"><span>最近活动 <span class="hi">' + esc(p.updated) + "</span></span>" +
         ((p.messages || []).length ? "<span>" + p.messages.length + " 条留言</span>" : "") +
-        (p.unread ? '<span class="hi">' + p.unread + " 条新</span>" : "") + "</span>" +
+        (p.unread ? '<span class="hi">' + esc(p.unread) + " 条新</span>" : "") + "</span>" +
       "</button>";
   }
   function renderCircle() {
@@ -2714,12 +2741,12 @@
     var mem = p.members.map(function (mid) {
       var m = cMember(mid);
       return '<span class="cd-atm">' + cAvatar(mid) + esc(m.name) +
-        '<span class="cd-role ' + m.role + '">' + cRoleLabel(m.role) + "</span></span>";
+        '<span class="cd-role ' + cRoleClass(m.role) + '">' + esc(cRoleLabel(m.role)) + "</span></span>";
     }).join("");
     var msgs = (p.messages || []).map(function (m) {
       var who = cMember(m.who);
       return '<div class="cmsg">' + cAvatar(m.who) + '<div class="cmsg-b"><div class="cmsg-h">' + esc(who.name) +
-        '<span class="cd-role ' + who.role + '">' + cRoleLabel(who.role) + '</span>' +
+        '<span class="cd-role ' + cRoleClass(who.role) + '">' + esc(cRoleLabel(who.role)) + '</span>' +
         '<span class="cmsg-t">' + esc(m.time) + '</span></div>' +
         '<p class="cmsg-x">' + esc(m.text) + "</p></div></div>";
     }).join("") || '<div class="cempty">还没有留言。派单 / 验收 / 改需求都记在这里，跟项目走。</div>';
@@ -2730,8 +2757,8 @@
     }).join("") || '<div class="cempty">本项目还没有规则 / 功能变更记录；公告与规则统一在「📜 公告与变更」维护。</div>';
     det.innerHTML =
       '<button class="cd-back" type="button" data-cback="1">← 返回项目墙</button>' +
-      '<div class="cd-head"><span class="cc-ico">' + p.icon + "</span><h3>" + esc(p.name) + "</h3>" +
-        '<span class="cc-st ' + (p.status === "done" ? "done" : "run") + '">' + cStatusLabel(p.status) + "</span></div>" +
+      '<div class="cd-head"><span class="cc-ico">' + esc(p.icon) + "</span><h3>" + esc(p.name) + "</h3>" +
+        '<span class="cc-st ' + cStatusClass(p.status) + '">' + esc(cStatusLabel(p.status)) + "</span></div>" +
       '<div class="cd-meta"><span>' + (p.scope === "shared" ? "共同项目" : "我的项目") + "</span><span>·</span>" +
         "<span>负责人 " + esc(cMember(p.owner).name) + "</span><span>·</span>" +
         "<span>最近活动 " + esc(p.updated) + "</span><span>·</span>" +
@@ -2821,11 +2848,13 @@
   function applyLockUI() {
     AUTH.unlocked = false;
     PRIV_STATE = "locked";
+    NOTES_SEQ++; PRIV_SEQ++; ASSETS_SEQ++;     /* 作废所有在途私有请求（含手动锁定） */
     /* 锁上时把只属于私人模块的筛选条件一起拿掉，免得出锁前选过「演唱会」导致空列表 */
     state.cats = state.cats.filter(function (k) { return k !== "concert"; });
     state.srcs = state.srcs.filter(function (k) { return k !== "concert"; });
     setPrivateData(false);
     NOTES = {}; NOTES_STATE = "locked"; NOTES_ERR = "";
+    clearGlobalNote();        /* 全局便笺输入框跟着清空，晚到的 /notes 也不许填回来 */
     updateLockChrome();
     renderExtraTabs();        /* 锁上 = 私有页签按钮和 section 一起从 DOM 拿掉 */
     circleClear();            /* 圈子项目卡 / 公告也清掉：锁上后 DOM 里不留任何项目名 */
@@ -2849,7 +2878,7 @@
     authStatus().then(function (ok) {
       if (ok === null) { applyLockUI(); return; }        /* 断网时保持锁定但留着 token */
       if (!ok) { authForget(); applyLockUI(); return; }
-      return loadPrivate().then(function () { applyUnlockUI(); })
+      return loadPrivate().then(function (d) { if (!d) return; applyUnlockUI(); })
         .catch(function () { PRIV_STATE = "error"; applyLockUI(); toast("私人数据没拉到，已保持锁定"); });
     });
   }
@@ -2937,7 +2966,10 @@
       pinErr("");
       closePin();
       if (btn) btn.textContent = "🔓 解锁";
-      loadPrivate().then(function () { applyUnlockUI(); toast("已解锁：日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度 / 圈子"); })
+      loadPrivate().then(function (d) {
+        if (!d) return;                       /* 途中已被锁定：不渲染任何私有数据 */
+        applyUnlockUI(); toast("已解锁：日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度 / 圈子");
+      })
         .catch(function () { applyLockUI(); toast("解锁成功但私人数据没拉到，稍后重试"); });
       if (state.tab && LOCK_TABS[state.tab]) showTab(state.tab);
     }).catch(function (err) {
@@ -3049,9 +3081,12 @@
     }
     NOTES_STATE = "loading";
     if (typeof fetch !== "function") { NOTES_STATE = "error"; NOTES_ERR = "浏览器不支持 fetch"; return Promise.resolve(); }
+    var seq = ++NOTES_SEQ;        /* 本次请求的代次：锁定 / 重新拉取都会让它作废 */
     return fetch(NOTES_API + "/notes", { headers: noteHeaders(), cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (o) {
+        /* 手动锁定或会话已失效后才到的成功响应：直接丢掉，不写内存也不碰 DOM */
+        if (seq !== NOTES_SEQ || !AUTH.unlocked || !AUTH.token) return;
         if (!o || !o.ok) throw new Error((o && o.error) || "bad response");
         NOTES = o.notes || {};
         NOTES_STATE = "ready"; NOTES_ERR = "";
@@ -3061,6 +3096,7 @@
         }
       })
       .catch(function (e) {
+        if (seq !== NOTES_SEQ || !AUTH.unlocked) return;   /* 锁定后才到的失败也不改状态 */
         NOTES_STATE = "error"; NOTES_ERR = String((e && e.message) || e);
         /* 会话在服务端已经失效：不能只把 unlocked 置 false 就完事——
            必须走跟「点锁定 / 会话过期」同一条路径，把 token、私人数据、
@@ -3072,8 +3108,11 @@
           return;
         }
       })
-      .then(function () { refreshNotesUI(); });
+      .then(function () { if (seq === NOTES_SEQ) refreshNotesUI(); });
   }
+
+  /* 写请求回来时如果已经锁定：只当成功处理，绝不把备注写回内存（锁定时 NOTES 必须是空的） */
+  function noteWriteAllowed() { return !!(AUTH.unlocked && AUTH.token); }
 
   function apiSave(id, text, status) {
     return enqueueWrite(function () {
@@ -3084,7 +3123,7 @@
       }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-          if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
+          if (noteWriteAllowed()) { if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id]; }
           return res.o;
         });
     });
@@ -3096,7 +3135,7 @@
         .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-          delete NOTES[id];
+          if (noteWriteAllowed()) delete NOTES[id];
           return res.o;
         });
     });
@@ -3115,7 +3154,7 @@
       }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-          if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
+          if (noteWriteAllowed()) { if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id]; }
           return res.o;
         });
     });
@@ -3173,6 +3212,18 @@
     b.title = g ? "全局待办 / 新想法（已有 1 条）" : "全局待办 / 新想法（写给 P7）";
     var ta = document.getElementById("globalText");
     if (!ta || document.activeElement !== ta) fillGlobalPanel();
+  }
+
+  /* 锁定时把全局便笺从输入框和面板里一起清掉：锁上后晚到的 /notes 也不许把它填回来 */
+  function clearGlobalNote() {
+    var t = document.getElementById("globalText");
+    var s = document.getElementById("globalStatus");
+    var meta = document.getElementById("globalMeta");
+    var p = document.getElementById("globalPanel");
+    if (t) t.value = "";
+    if (s) s.value = "todo";
+    if (meta) meta.textContent = "还没有全局备注。";
+    if (p) p.hidden = true;
   }
 
   function fillGlobalPanel() {
@@ -4707,7 +4758,7 @@
         .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
-          if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
+          if (noteWriteAllowed()) { if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id]; }
           return res.o;
         });
     });
@@ -5244,6 +5295,9 @@
   }
 
   function loadAssets() {
+    var seq = ++ASSETS_SEQ;
+    /* 锁定、换会话、或又发了一次请求：这次的数据已经过期，一律不写 ASSETS / DOM */
+    function stale() { return seq !== ASSETS_SEQ || !AUTH.unlocked || !AUTH.token; }
     function inlineAssets() {
       var el = document.getElementById("fallback-assets");
       var t = (el && el.textContent || "").trim();
@@ -5252,12 +5306,14 @@
       return (o && o.assets && o.assets.length) ? o : null;
     }
     function done(o) {
+      if (stale()) return;
       ASSETS = o; ASSETS_STATE = "ready"; ASSETS_ERR = "";
       updateAssetBadge();
       renderAssetChips();
       if (state.tab === "assets") renderAssets();
     }
     function failed(msg) {
+      if (stale()) return;
       ASSETS_STATE = "error"; ASSETS_ERR = msg || "加载失败";
       if (state.tab === "assets") renderAssets();
     }
