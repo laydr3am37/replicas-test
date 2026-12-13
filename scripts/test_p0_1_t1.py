@@ -19,6 +19,7 @@ feed.json / macro.json / echarts 全走同目录本地文件。
   [8] 资讯流真实分类筛选 / 排序 / 屏蔽词（本轮新增）
   [9] 锁定竞态回归：晚到的 /private 响应不得把 PRIV 放回内存（本轮新增）
   [10] 写竞态回归：锁定 + 快速重新解锁后，旧 POST 响应不得覆盖 NOTES / DOM（本轮新增）
+  [11] 排队写请求回归：第 1 个写请求在途时排队的第 2 个，锁定并快速重新解锁后必须从未发出（本轮新增）
 
 脚本里没有任何真实 PIN、token、账号或私人数据：解锁用的是测试副本里的假 token，
 私有数据全部是标注 TEST-ONLY 的假值。
@@ -168,6 +169,8 @@ def stub_api(ctx, state):
     state["notes_post_body"]   写备注（POST/DELETE /notes）的响应体（默认 {ok:true}）。
     state["private_body"]      /private 的响应体（默认 PRIV_STUB 假数据）。
     state["login_token"]       POST /auth/login 发回的假 token（解锁流程用）。
+    state["writes"]            **输出**：服务端 stub 实际收到的写请求（POST/DELETE /notes）列表，
+                               用来断言“排队中的写请求根本没发出去”（测试脚本自己读，不用传）。
 
     写响应与 /private 的「迟到」不在这里用 sleep 做：sleep 会卡住 Python 事件循环，
     没法在响应在途时继续点点点。迟到用页面内的 fetch 包装器（inject_delays）控制。
@@ -175,6 +178,8 @@ def stub_api(ctx, state):
     def handler(route):
         url = route.request.url
         if "api.l37.loc.cc" in url:
+            if "/notes" in url and route.request.method != "GET":
+                state.setdefault("writes", []).append((time.time(), route.request.method, url))
             if "/auth/login" in url:
                 body = {"ok": True, "token": state.get("login_token", "preview-test-token"), "exp": 0}
             elif "/auth/status" in url:
@@ -1050,6 +1055,95 @@ def run(root):
               pg.eval_on_selector_all("[data-extratab]", "e => e.length"))
         check("[write-race] 无 JS 报错", len(errs) == 0, errs)
         pg.screenshot(path=str(SHOTS / "23-desktop-write-race.png"))
+        ctx.close()
+
+        # ---------- 11. 排队中的写请求：锁定 + 快速重解锁后必须从未发出 ----------
+        # 场景：第 1 个写请求（DELETE，响应被拖 4s）把写队列占住 → 第 2 个写请求（POST）排队
+        # → 在第 1 个完成前点锁定并快速重解锁 → 第 2 个轮到执行时必须直接作废，不发任何请求。
+        print("\n[11] 排队写请求 · 第 1 个在途时排队的第 2 个，锁定并重解锁后必须从未发出")
+        st = {
+            "notes_body": {"ok": True, "notes": {}},
+            "notes_post_body": {"ok": True, "note": {
+                "text": "FIRST-WRITE-LANDED", "status": "todo", "updatedAt": "2026-12-14T04:00:00+08:00"}},
+            "login_token": "preview-test-token-3",
+        }
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        stub_api(ctx, st)
+        inject_token(ctx)
+        inject_delays(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        pg.on("dialog", lambda d: d.accept())          # 删除全局便笺的 confirm
+        page_writes = []
+        pg.on("request", lambda r: page_writes.append((time.time(), r.method, r.url))
+              if "/notes" in r.url and r.method != "GET" else None)
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+
+        check("[queued] 前置：已解锁",
+              pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 0)
+        check("[queued] 前置：页面加载后还没发出任何写请求",
+              len(st.get("writes", [])) == 0, st.get("writes"))
+
+        # 第 1 个写请求：删全局便笺 → DELETE 立即发出，但响应 4s 后才落地，写队列被占住
+        pg.evaluate("window.__delay.notesPost = 4000")
+        pg.evaluate("window.__delayedLanded = {}; window.__postDispatchAt = 0")
+        pg.click("#globalBtn")
+        pg.wait_for_timeout(200)
+        pg.click("#globalClear")
+        pg.wait_for_timeout(300)
+        check("[queued] 第 1 个写请求已发出（服务端 stub 收到 1 个）",
+              len(st.get("writes", [])) == 1, st.get("writes"))
+
+        # 第 2 个写请求：此刻只能排队（第 1 个还没回）
+        pg.fill("#globalText", "QUEUED-SECOND-WRITE")
+        pg.click("#globalSave")
+        pg.wait_for_timeout(300)
+        check("[queued] 第 2 个写请求只进队列、没发出（stub 仍只有 1 个）",
+              len(st.get("writes", [])) == 1, st.get("writes"))
+
+        # 在第 1 个完成前：锁定 → 快速重新解锁
+        pg.evaluate("document.getElementById('lockBtn').click()")
+        pg.wait_for_timeout(200)
+        check("[queued] 排队期间已锁定",
+              pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁",
+              pg.eval_on_selector("#lockTxt", "e => e.textContent"))
+        pg.click("#lockBtn")
+        pg.wait_for_timeout(250)
+        check("[queued] 点「解锁」弹出密码框", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
+        pg.fill("#pinInput", "1234")
+        pg.click(".pinkey.ok")
+        pg.wait_for_timeout(1200)                      # 解锁 + 新的 GET /notes 落地
+        check("[queued] 已重新解锁（stub 仍只有 1 个写请求）",
+              pg.eval_on_selector("#lockTxt", "e => e.textContent") == "锁定"
+              and len(st.get("writes", [])) == 1,
+              [pg.eval_on_selector("#lockTxt", "e => e.textContent"), st.get("writes")])
+        pg.evaluate("window.__unlockAt = Date.now()")
+
+        pg.wait_for_timeout(4500)                      # 等第 1 个写请求的响应真的落地（队列前进到第 2 个）
+
+        check("[queued] 第 1 个写请求确实在重新解锁后才交到页面 JS（不是没发出去）",
+              pg.evaluate("() => ((window.__delayedLanded||{}).notesPost||0) > (window.__unlockAt||0)"),
+              pg.evaluate("[String((window.__delayedLanded||{}).notesPost), String(window.__unlockAt)]"))
+        check("[queued] 服务端 stub 从头到尾只收到 1 个写请求（排队的第 2 个从未发出）",
+              len(st.get("writes", [])) == 1, st.get("writes"))
+        check("[queued] 页面侧也从未发出第 2 个写请求",
+              len(page_writes) == 1, page_writes)
+        check("[queued] 排队的写内容没进 DOM",
+              pg.evaluate("() => !document.documentElement.innerHTML.includes('QUEUED-SECOND-WRITE')"))
+        check("[queued] 排队写没被当成已保存（不显示「已存到 Cloudflare ✓」）",
+              "已存到" not in (pg.eval_on_selector("#globalMsg", "e => e.textContent") or ""),
+              pg.eval_on_selector("#globalMsg", "e => e.textContent"))
+        check("[queued] 重新解锁后便笺仍是服务端空状态（排队写没写进去）",
+              pg.eval_on_selector("#globalText", "e => e.value") == "",
+              pg.eval_on_selector("#globalText", "e => e.value"))
+        check("[queued] 解锁态保持正常（仍解锁、私有页签在）",
+              pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 0
+              and pg.eval_on_selector_all("[data-extratab]", "e => e.length") == 2,
+              pg.eval_on_selector_all("[data-extratab]", "e => e.length"))
+        check("[queued] 无 JS 报错", len(errs) == 0, errs)
+        pg.screenshot(path=str(SHOTS / "24-desktop-queued-write-abort.png"))
         ctx.close()
 
         browser.close()

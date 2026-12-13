@@ -3120,6 +3120,9 @@
   function apiSave(id, text, status) {
     var seq = NOTES_SEQ;        /* 发请求前记代次：锁定会 +1，晚到的旧响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
+      /* 排队期间被锁定 / 会话失效 / 已换代次：这一笔直接作废，绝不发 fetch
+         （否则锁定后快速重新解锁时，排队中的写请求会带着新 token 照样发出去） */
+      if (seq !== NOTES_SEQ || !AUTH.unlocked || !AUTH.token) return { ok: false, aborted: true };
       return fetch(NOTES_API + "/notes", {
         method: "POST",
         headers: noteHeaders(),
@@ -3137,6 +3140,7 @@
   function apiDelete(id) {
     var seq = NOTES_SEQ;        /* 同 apiSave：旧代次的响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
+      if (seq !== NOTES_SEQ || !AUTH.unlocked || !AUTH.token) return { ok: false, aborted: true };
       return fetch(NOTES_API + "/notes?itemId=" + encodeURIComponent(id), { method: "DELETE", headers: noteHeaders() })
         .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
@@ -3155,6 +3159,7 @@
     if (!choice && !text.trim()) return apiDelete(id);
     var seq = NOTES_SEQ;        /* 同 apiSave：旧代次的响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
+      if (seq !== NOTES_SEQ || !AUTH.unlocked || !AUTH.token) return { ok: false, aborted: true };
       return fetch(NOTES_API + "/notes", {
         method: "POST",
         headers: noteHeaders(),
@@ -4758,6 +4763,7 @@
   function apiCalPatch(id, fields) {
     var seq = NOTES_SEQ;        /* 同 apiSave：旧代次的响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
+      if (seq !== NOTES_SEQ || !AUTH.unlocked || !AUTH.token) return { ok: false, aborted: true };
       var n = NOTES[id] || {};
       var body = {
         itemId: id,
@@ -4813,8 +4819,9 @@
     var cur = NOTES[id] || {};
     els.save.disabled = true; els.msg.className = "nz-msg"; els.msg.textContent = "保存中…";
     apiCalPatch(id, { text: JSON.stringify(payload), status: isNew ? "todo" : (cur.status === "done" ? "done" : "todo"), actionChoice: owner })
-      .then(function () {
+      .then(function (res) {
         els.save.disabled = false;
+        if (res && res.aborted) { els.msg.className = "nz-msg"; els.msg.textContent = "已锁定，这次没有保存"; return; }
         if (payload.date) { CAL.sel = payload.date; var p = keyParts(payload.date); CAL.y = p.y; CAL.m = p.m; }
         calCloseEditor();
         refreshNotesUI();
@@ -5050,8 +5057,9 @@
         var status = sel ? sel.value : "note";
         if (!text.trim() && !status) { if (msg) msg.textContent = "写点内容或选个状态"; return; }
         btn.disabled = true;
-        apiSave(id, text, status).then(function () {
+        apiSave(id, text, status).then(function (res) {
           btn.disabled = false;
+          if (res && res.aborted) { if (msg) { msg.className = "nz-msg"; msg.textContent = "已锁定，这次没有保存"; } return; }
           if (msg) { msg.className = "nz-msg"; msg.textContent = "已保存 ✓"; }
           setTimeout(function () {
             edit.hidden = true; wrap.hidden = false; edit.innerHTML = "";
@@ -5101,8 +5109,9 @@
     gsave.addEventListener("click", function () {
       if (!gta.value.trim() && !gsel.value) return;
       gsave.disabled = true;
-      apiSave("_global", gta.value, gsel.value).then(function () {
+      apiSave("_global", gta.value, gsel.value).then(function (res) {
         gsave.disabled = false;
+        if (res && res.aborted) { gmsg.className = "nz-msg"; gmsg.textContent = "已锁定，这次修改没有保存"; return; }
         gmsg.className = "nz-msg"; gmsg.textContent = "已存到 Cloudflare ✓";
         updateGlobalBtn();
         renderChips();
@@ -5114,7 +5123,8 @@
     });
     gclear.addEventListener("click", function () {
       if (!confirm("删除全局备注？")) return;
-      apiDelete("_global").then(function () {
+      apiDelete("_global").then(function (res) {
+        if (res && res.aborted) { gmsg.className = "nz-msg"; gmsg.textContent = "已锁定，这次没有删除"; return; }
         gta.value = ""; gmsg.className = "nz-msg"; gmsg.textContent = "已删除";
         updateGlobalBtn();
         renderChips();
@@ -5299,7 +5309,8 @@
     var text = JSON.stringify(a);
     if (text.length > 3800) return Promise.reject(new Error("内容太长（云端单条上限 4000 字）"));
     ASSET_TOUCH[id] = true; ASSET_TS[id] = Date.now(); saveAssetLocal();
-    return apiSave(key, text, "note").then(function () {
+    return apiSave(key, text, "note").then(function (res) {
+      if (res && res.aborted) throw new Error("已锁定，未保存");   /* 不当作已同步，留在待推列表 */
       delete ASSET_TOUCH[id]; ASSET_TS[id] = Date.now(); saveAssetLocal();
     }).catch(function (err) {
       if (!silent) throw err;
