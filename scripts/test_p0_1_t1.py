@@ -21,6 +21,7 @@ feed.json / macro.json / echarts 全走同目录本地文件。
   [10] 写竞态回归：锁定 + 快速重新解锁后，旧 POST 响应不得覆盖 NOTES / DOM（本轮新增）
   [11] 排队写请求回归：第 1 个写请求在途时排队的第 2 个，锁定并快速重新解锁后必须从未发出（本轮新增）
   [12] 🏷️ 彩色状态标签：五色渲染 / 码点边界 / 嵌套与未知颜色 / XSS 拦截 / 深浅色对比度 / 锁定即清（本轮新增）
+  [13] /private 返回 401：清本地旧 token + 锁回；重新解锁后旧票迟到的 401 不得误删新 token（本轮新增）
 
 脚本里没有任何真实 PIN、token、账号或私人数据：解锁用的是测试副本里的假 token，
 私有数据全部是标注 TEST-ONLY 的假值。
@@ -158,6 +159,36 @@ TAGS_AMP_OK_RAW = "A&B\"C'D<E>1234567890"          # 20 个码点，转义后 39
 TAGS_AMP_LONG = "[绿:A&B123456789012345678]"        # 21 个码点
 
 
+def make_auth_probe_root(root):
+    """复制一份站点根，只加三个只读探针（页面脚本一行不改）：
+
+    window.__testLoadPrivate()  真的发起线上那条 GET /private（用来在页面里制造 401）
+    window.__testAuth()         读内存里的 { token, unlocked }
+    window.__testPriv()         读 PRIV（锁定时必须是 null）
+
+    验证的仍然是线上 loadPrivate / authKillOn401 / applyLockUI 那条代码。
+    """
+    d = pathlib.Path(tempfile.mkdtemp(prefix="p0-1-t1-auth-"))
+    html = (pathlib.Path(root) / "index.html").read_text(encoding="utf-8")
+    anchor = "  feedLoadLocal();\n  authLoad();\n  boot();\n})();"
+    if html.count(anchor) != 1:
+        raise RuntimeError("auth 探针找不到唯一锚点（index.html 改过了）")
+    html = html.replace(
+        anchor,
+        "  window.__testLoadPrivate = function () { return loadPrivate(); };\n"
+        "  window.__testAuth = function () { return { token: AUTH.token, unlocked: AUTH.unlocked }; };\n"
+        "  window.__testPriv = function () { return PRIV; };\n" + anchor,
+    )
+    (d / "index.html").write_text(html, encoding="utf-8")
+    try:
+        import os
+        os.symlink((pathlib.Path(root) / "public").resolve(), d / "public")
+    except OSError:
+        import shutil
+        shutil.copytree(pathlib.Path(root) / "public", d / "public")
+    return d
+
+
 def make_tags_root(root):
     """复制一份站点根：圈子描述 / 留言 / 规则变更 / 公告摘要换成带状态标签的样例。"""
     d = pathlib.Path(tempfile.mkdtemp(prefix="p0-1-t1-tags-"))
@@ -225,6 +256,9 @@ def stub_api(ctx, state):
     state["notes_body"]        GET /notes 的响应体（默认空备注）。
     state["notes_post_body"]   写备注（POST/DELETE /notes）的响应体（默认 {ok:true}）。
     state["private_body"]      /private 的响应体（默认 PRIV_STUB 假数据）。
+    state["private_dead_tokens"]  **服务端判失效的票**：Authorization 里的 token 与列表
+                               某项完全相等时 /private 回 401（其余票照常 200）。
+                               用来复现「旧票作废、新票有效」的真实现象。
     state["login_token"]       POST /auth/login 发回的假 token（解锁流程用）。
     state["writes"]            **输出**：服务端 stub 实际收到的写请求（POST/DELETE /notes）列表，
                                用来断言“排队中的写请求根本没发出去”（测试脚本自己读，不用传）。
@@ -242,6 +276,12 @@ def stub_api(ctx, state):
             elif "/auth/status" in url:
                 body = {"ok": True, "locked": False, "exp": 0}
             elif "/private" in url:
+                auth = (route.request.headers or {}).get("authorization", "") or ""
+                tok = auth[7:] if auth.lower().startswith("bearer ") else ""
+                if tok and tok in (state.get("private_dead_tokens") or []):
+                    route.fulfill(status=401, content_type="application/json",
+                                  body=json.dumps({"ok": False, "error": "unauthorized"}))
+                    return
                 body = state.get("private_body") or PRIV_STUB
             elif "/notes" in url and route.request.method == "GET":
                 code = int(state.get("notes", 200))
@@ -1412,6 +1452,194 @@ def run(root):
             ctx.close()
         finally:
             httpd3.shutdown()
+
+        # ---------- 13. /private 401：清本地旧 token；迟到的 401 不误删新 token（本轮新增） ----------
+        # 复核指出的最后一处缺口：/notes 的 401 已经清 token + 锁回，/private 的 401 却只
+        # 让调用方 catch 一下就完事，旧票会一直留在 localStorage 里（重开页面又被拿来发请求）。
+        # 同时必须防反向风险：重新解锁写入新票后，旧请求迟到的 401 不是新会话的事，不能误删。
+        print("\n[13] /private 401 · 清旧 token + 锁回；重新解锁后旧票迟到的 401 不得误删新 token")
+        auth_root = make_auth_probe_root(root)
+        httpd4, base4 = serve(auth_root)
+        try:
+            # --- 13-A：解锁态下 /private 返回 401 → 私有区锁定 + PRIV 清空 + localStorage 旧 token 删除 ---
+            print("  [13-A] 当前这张票被服务端判失效：清 localStorage + 锁回 + PRIV/DOM 归零")
+            st = {"notes": 200}
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+            stub_api(ctx, st)
+            inject_token(ctx)
+            pg = ctx.new_page()
+            errs = []
+            collect(pg, errs)
+            pg.goto(base4 + "/index.html", wait_until="networkidle")
+            pg.wait_for_timeout(1500)
+
+            check("[priv401] 前置：解锁成功",
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "锁定"
+                  and pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 0,
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent"))
+            saved = pg.evaluate("localStorage.getItem('mr7-auth-v1')")
+            check("[priv401] 前置：token 已存本机", bool(saved) and "preview-test-token" in saved, saved)
+            check("[priv401] 前置：PRIV 已装载（探针读得到私有数据）",
+                  pg.evaluate("typeof window.__testPriv === 'function' && !!window.__testPriv()"))
+            check("[priv401] 前置：私有页签在 DOM",
+                  pg.eval_on_selector_all("[data-extratab]", "e => e.length") == 2,
+                  pg.eval_on_selector_all("[data-extratab]", "e => e.length"))
+
+            st["private_dead_tokens"] = ["preview-test-token"]     # 服务端判这张票失效
+            res = pg.evaluate("""() => window.__testLoadPrivate().then(
+                () => ({ ok: true }),
+                e => ({ ok: false, handled: !!(e && e.handled), msg: String((e && e.message) || e) })
+            )""")
+            pg.wait_for_timeout(600)
+            check("[priv401] 401 被识别为会话失效（错误上带 handled）", res.get("handled") is True, res)
+            check("[priv401] 错误确实来自 HTTP 401", res.get("msg") == "HTTP 401", res)
+            check("[priv401] localStorage 里的旧 token 已删除（不留死票）",
+                  pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
+            check("[priv401] 内存 token 清空 + unlocked=false",
+                  pg.evaluate("window.__testAuth()") == {"token": "", "unlocked": False},
+                  pg.evaluate("window.__testAuth()"))
+            check("[priv401] 门禁回到「解锁」",
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
+                  and pg.eval_on_selector("#lockBtn", "e => !e.classList.contains('open')") is True)
+            check("[priv401] PRIV 清成 null（内存不留私有 payload）",
+                  pg.evaluate("window.__testPriv()") is None, pg.evaluate("String(window.__testPriv())")[:60])
+            check("[priv401] 私有页签已从 DOM 移除",
+                  pg.eval_on_selector_all("[data-extratab]", "e => e.length") == 0,
+                  pg.eval_on_selector_all("[data-extratab]", "e => e.length"))
+            check("[priv401] 盯梢任务行清空",
+                  (pg.eval_on_selector("#taskRows", "e => e.textContent") or "").strip() == "",
+                  (pg.eval_on_selector("#taskRows", "e => e.textContent") or "")[:60])
+            check("[priv401] 页面里不再有 TEST-ONLY 私有数据",
+                  pg.evaluate("() => !document.documentElement.innerHTML.includes('TEST-ONLY')"))
+            check("[priv401] 资产计数回「–」", pg.eval_on_selector("#cAssets", "e => e.textContent") == "–",
+                  pg.eval_on_selector("#cAssets", "e => e.textContent"))
+            js_errs = [e for e in errs if not (e[0] == "console:error" and "401" in e[1])]
+            check("[priv401] A 段无 JS 报错（401 网络日志除外）", len(js_errs) == 0, js_errs)
+            pg.screenshot(path=str(SHOTS / "28-private-401-forget.png"))
+            ctx.close()
+
+            # --- 13-B：旧票发请求 → 重新解锁写入新票 → 旧票迟到的 401 不得误删新票 ---
+            print("  [13-B] 旧票 /private 在途时重新解锁：迟到的 401 不得误删新 token")
+            st = {"notes": 200, "login_token": "preview-test-token-2"}
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+            stub_api(ctx, st)
+            inject_token(ctx)
+            inject_delays(ctx)
+            pg = ctx.new_page()
+            errs = []
+            collect(pg, errs)
+            seen = []
+            pg.on("request", lambda r: seen.append((time.time(), (r.headers or {}).get("authorization", "")))
+                  if "/private" in r.url else None)
+            got = []
+            pg.on("response", lambda r: got.append((time.time(), r.status)) if "/private" in r.url else None)
+            pg.goto(base4 + "/index.html", wait_until="networkidle")
+            pg.wait_for_timeout(1500)
+
+            check("[priv401] 前置：解锁成功（旧票）",
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "锁定"
+                  and pg.evaluate("window.__testAuth()") == {"token": "preview-test-token", "unlocked": True},
+                  pg.evaluate("window.__testAuth()"))
+
+            # 服务端：旧票作废（新票 preview-test-token-2 仍有效）
+            st["private_dead_tokens"] = ["preview-test-token"]
+            pg.evaluate("window.__delay.private = 6000; window.__delayedLanded = {}; window.__lateResult = null")
+            pg.evaluate("""() => {
+              window.__lateDispatchAt = Date.now();
+              window.__testLoadPrivate().then(
+                () => { window.__lateResult = "ok"; },
+                e => { window.__lateResult = "err:" + ((e && e.message) || e) + "|handled=" + !!(e && e.handled); });
+            }""")
+            pg.wait_for_timeout(300)
+            check("[priv401] 旧票的 /private 已带着旧 token 发出",
+                  any(a == "Bearer preview-test-token" for _, a in seen), seen)
+            pg.evaluate("window.__delay.private = 0")   # 之后的新请求不再拖，401 仍在途
+
+            # 趁着旧票的 401 还在途：锁定 → 重新解锁（PIN 走 stub，写入新票）
+            pg.evaluate("document.getElementById('lockBtn').click()")
+            pg.wait_for_timeout(250)
+            check("[priv401] 已锁定（新票还没写）",
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
+                  and pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
+            pg.click("#lockBtn")
+            pg.wait_for_timeout(250)
+            pg.fill("#pinInput", "1234")
+            pg.click(".pinkey.ok")
+            pg.wait_for_timeout(1500)
+            check("[priv401] 已重新解锁", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "锁定",
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent"))
+            new_saved = pg.evaluate("localStorage.getItem('mr7-auth-v1')")
+            check("[priv401] 本机已写入新票", bool(new_saved) and "preview-test-token-2" in new_saved, new_saved)
+            pg.evaluate("window.__unlockAt = Date.now()")
+
+            pg.wait_for_timeout(6500)          # 等旧票那条 401 真的交到页面 JS
+            check("[priv401] 旧票的响应真的是 401", any(s == 401 for _, s in got), got[-4:])
+            check("[priv401] 旧票 401 在重新解锁之后才落地（确实是迟到响应）",
+                  pg.evaluate("() => ((window.__delayedLanded || {}).private || 0) > (window.__unlockAt || 0)"),
+                  pg.evaluate("[String((window.__delayedLanded || {}).private), String(window.__unlockAt), String(window.__lateDispatchAt)]"))
+            check("[priv401] 迟到 401 被竞态守卫拦住（handled=false，没有走清票）",
+                  pg.evaluate("window.__lateResult") == "err:HTTP 401|handled=false",
+                  pg.evaluate("window.__lateResult"))
+            check("[priv401] 新 token 没被误删（localStorage 仍是新票）",
+                  "preview-test-token-2" in (pg.evaluate("localStorage.getItem('mr7-auth-v1')") or ""),
+                  pg.evaluate("localStorage.getItem('mr7-auth-v1')"))
+            check("[priv401] 内存里仍是新票且保持解锁",
+                  pg.evaluate("window.__testAuth()") == {"token": "preview-test-token-2", "unlocked": True},
+                  pg.evaluate("window.__testAuth()"))
+            check("[priv401] 页面仍是解锁态（私有页签在、门禁显示「锁定」）",
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "锁定"
+                  and pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 0
+                  and pg.eval_on_selector_all("[data-extratab]", "e => e.length") == 2,
+                  pg.eval_on_selector_all("[data-extratab]", "e => e.length"))
+            check("[priv401] PRIV 仍在内存（迟到的旧 401 没把私有 payload 清掉）",
+                  pg.evaluate("!!window.__testPriv()") is True)
+
+            # --- 13-C：新票自己真失效时，同一个入口仍然要清（守卫不能把修复关掉） ---
+            print("  [13-C] 新票被判失效：同一个入口照常清 localStorage + 锁回")
+            st["private_dead_tokens"] = ["preview-test-token-2"]
+            res = pg.evaluate("""() => window.__testLoadPrivate().then(
+                () => ({ ok: true }),
+                e => ({ ok: false, handled: !!(e && e.handled), msg: String((e && e.message) || e) })
+            )""")
+            pg.wait_for_timeout(600)
+            check("[priv401] 新票的 401 被识别为会话失效", res.get("handled") is True, res)
+            check("[priv401] 新票也被清掉（localStorage 为空）",
+                  pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
+            check("[priv401] 门禁锁回「解锁」且 PRIV 清空",
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
+                  and pg.evaluate("window.__testPriv()") is None)
+            js_errs = [e for e in errs if not (e[0] == "console:error" and "401" in e[1])]
+            check("[priv401] B/C 段无 JS 报错（401 网络日志除外）", len(js_errs) == 0, js_errs)
+            pg.screenshot(path=str(SHOTS / "29-private-401-late-old-token.png"))
+            ctx.close()
+
+            # --- 13-D：本机留着旧票时重开页面（复核场景：死票不能一直留在 localStorage 里被反复用） ---
+            print("  [13-D] 本机遗留死票 + 刷新：/private 401 → 同样清掉并锁在启动态")
+            st = {"notes": 200, "private_dead_tokens": ["preview-test-token"]}
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+            stub_api(ctx, st)
+            inject_token(ctx)
+            pg = ctx.new_page()
+            errs = []
+            collect(pg, errs)
+            pg.goto(base4 + "/index.html", wait_until="networkidle")
+            pg.wait_for_timeout(1500)
+            check("[priv401] 刷新后：死票已从 localStorage 删掉",
+                  pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
+            check("[priv401] 刷新后：停在锁定态、私有页签不存在",
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
+                  and pg.eval_on_selector_all("[data-extratab]", "e => e.length") == 0
+                  and pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 3,
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent"))
+            check("[priv401] 刷新后：页面里没有私有数据，PRIV 为 null",
+                  pg.evaluate("() => !document.documentElement.innerHTML.includes('TEST-ONLY')")
+                  and pg.evaluate("window.__testPriv()") is None)
+            js_errs = [e for e in errs if not (e[0] == "console:error" and "401" in e[1])]
+            check("[priv401] D 段无 JS 报错（401 网络日志除外）", len(js_errs) == 0, js_errs)
+            pg.screenshot(path=str(SHOTS / "30-private-401-boot-stale-token.png"))
+            ctx.close()
+        finally:
+            httpd4.shutdown()
 
         browser.close()
     httpd.shutdown()

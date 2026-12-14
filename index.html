@@ -2306,6 +2306,16 @@
   }
   function authForget() { AUTH.token = ""; AUTH.exp = 0; AUTH.unlocked = false; try { localStorage.removeItem(AUTH_LS); } catch (e) {} }
   function authHdr() { return AUTH.token ? { "Authorization": "Bearer " + AUTH.token } : {}; }
+  /* 401 统一收口（/private 与 /notes 同一条路径）：只有「这次发请求用的票仍是当前票」才
+     连 localStorage 一起清掉并走 applyLockUI 锁回。重新解锁写入新票之后，旧请求迟到的
+     401 属于上一张票，绝不能误删新登录态。返回 true = 已经按「会话失效」处理过。 */
+  function authKillOn401(e, tok) {
+    if (!e || e.status !== 401 || !tok || AUTH.token !== tok) return false;
+    authForget();
+    applyLockUI();
+    toast("登录已过期，私人模块已锁上");
+    return true;
+  }
 
   function authStatus() {
     if (!AUTH.token || typeof fetch !== "function") return Promise.resolve(false);
@@ -2386,8 +2396,12 @@
 
   function loadPrivate() {
     var seq = ++PRIV_SEQ;
+    var tok = AUTH.token;        /* 记住这次用的是哪张票：迟到的 401 只许作废它 */
     return fetch(NOTES_API + "/private", { headers: authHdr(), cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (r) {
+        if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+        return r.json();
+      })
       .then(function (o) {
         /* 锁定后到达的旧响应：不写 PRIV，返回 null 让调用方原地停手。
            注意不能在这里要求 AUTH.unlocked——启动时的首次 /private 本来就是「先取数据后解锁」。 */
@@ -2395,6 +2409,13 @@
         if (!o || !o.ok || !o.data) throw new Error("empty");
         PRIV = o.data;
         return PRIV;
+      })
+      .catch(function (e) {
+        /* 401 = 服务端已判这张票失效（过期 / 登出 / 换机）：跟 /notes 一样清本地存储旧 token
+           并锁回，别把死票留在 localStorage 里。先判代次与票号：重新解锁后旧请求迟到的 401
+           必须什么都不做，否则会把刚写进去的新 token 误删。 */
+        if (seq === PRIV_SEQ && authKillOn401(e, tok)) e.handled = true;
+        throw e;
       });
   }
 
@@ -2942,7 +2963,10 @@
       if (ok === null) { applyLockUI(); return; }        /* 断网时保持锁定但留着 token */
       if (!ok) { authForget(); applyLockUI(); return; }
       return loadPrivate().then(function (d) { if (!d) return; applyUnlockUI(); })
-        .catch(function () { PRIV_STATE = "error"; applyLockUI(); toast("私人数据没拉到，已保持锁定"); });
+        .catch(function (e) {
+          if (e && e.handled) return;      /* 401 已按「会话失效」清票 + 锁回，不再重复报错 */
+          PRIV_STATE = "error"; applyLockUI(); toast("私人数据没拉到，已保持锁定");
+        });
     });
   }
 
@@ -3033,7 +3057,10 @@
         if (!d) return;                       /* 途中已被锁定：不渲染任何私有数据 */
         applyUnlockUI(); toast("已解锁：日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度 / 圈子");
       })
-        .catch(function () { applyLockUI(); toast("解锁成功但私人数据没拉到，稍后重试"); });
+        .catch(function (e) {
+          if (e && e.handled) return;         /* 401 已清票 + 锁回，不再提示「解锁成功」 */
+          applyLockUI(); toast("解锁成功但私人数据没拉到，稍后重试");
+        });
       if (state.tab && LOCK_TABS[state.tab]) showTab(state.tab);
     }).catch(function (err) {
       PIN.busy = false;
@@ -5409,8 +5436,12 @@
       if (io) done(io); else failed("本地打开且没有内嵌资产数据");
       return;
     }
+    var mtok = AUTH.token;       /* 资产页自己发的 /private：同样只作废这次用的票 */
     fetch(NOTES_API + "/private", { headers: authHdr(), cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (r) {
+        if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+        return r.json();
+      })
       .then(function (o) {
         if (!o || !o.ok || !o.data || !o.data.assets) throw new Error("bad assets data");
         /* 先判代次与锁定，再写任何状态：锁定后晚到的 /private 不得把 PRIV 放回内存 */
@@ -5419,6 +5450,8 @@
         done(o.data.assets);
       })
       .catch(function (e) {
+        /* 401：这张票已失效，清存储 + 锁回，比「回退到内嵌资产」更优先 */
+        if (!stale() && authKillOn401(e, mtok)) return;
         var io2 = null;
         try { io2 = inlineAssets(); } catch (e2) { io2 = null; }
         if (io2) done(io2); else failed(String((e && e.message) || e));
