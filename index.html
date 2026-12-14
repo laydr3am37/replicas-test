@@ -266,6 +266,41 @@
   html[data-theme="light"] .kw-orange{background:rgba(234,88,12,.14);color:#c2410c}
   html[data-theme="light"] .kw-red{background:rgba(220,38,38,.14);color:#b91c1c}
   html[data-theme="light"] .kw-blue{background:rgba(37,99,235,.14);color:#1d4ed8}
+
+  /* ---------- 🏷️ 彩色状态标签（[绿:已完成] 这类标记，文本一律先转义再认标记） ----------
+     变量跟页面同一套约定：:root 是暗色（页面默认），html[data-theme="light"] 覆盖成浅色。
+     五色：绿=已完成 / 黄=待处理 / 红=阻塞 / 蓝=信息 / 灰=已归档。 */
+  :root{
+    --tag-green-bg:#153d2a;  --tag-green-fg:#b9f6ce;
+    --tag-yellow-bg:#493711; --tag-yellow-fg:#ffe49a;
+    --tag-red-bg:#512321;    --tag-red-fg:#ffc2bd;
+    --tag-blue-bg:#18375d;   --tag-blue-fg:#c3ddff;
+    --tag-gray-bg:#343b45;   --tag-gray-fg:#e1e7ef;
+  }
+  html[data-theme="light"]{
+    --tag-green-bg:#e4f5e9;  --tag-green-fg:#14532d;
+    --tag-yellow-bg:#fff4cc; --tag-yellow-fg:#713f12;
+    --tag-red-bg:#fee4e2;    --tag-red-fg:#8f1d18;
+    --tag-blue-bg:#e3efff;   --tag-blue-fg:#174a8b;
+    --tag-gray-bg:#eceff2;   --tag-gray-fg:#374151;
+  }
+  .status-tag{
+    display:inline-block;
+    padding:.12em .55em;
+    border:1px solid currentColor;
+    border-radius:.35rem;
+    font-size:.875em;
+    font-weight:600;
+    line-height:1.5;
+    vertical-align:baseline;
+    white-space:nowrap;
+  }
+  .status-tag--green{background:var(--tag-green-bg);color:var(--tag-green-fg)}
+  .status-tag--yellow{background:var(--tag-yellow-bg);color:var(--tag-yellow-fg)}
+  .status-tag--red{background:var(--tag-red-bg);color:var(--tag-red-fg)}
+  .status-tag--blue{background:var(--tag-blue-bg);color:var(--tag-blue-fg)}
+  .status-tag--gray{background:var(--tag-gray-bg);color:var(--tag-gray-fg)}
+
   .cnote{font-size:11.5px;line-height:1.45;color:var(--muted);background:var(--panel2);border-left:2px solid var(--line2);padding:5px 8px;border-radius:0 6px 6px 0;margin:0 0 9px}
   .cnote .ck{color:var(--muted2);font-size:10.5px;margin-left:6px}
   .empty{padding:56px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--radius)}
@@ -2011,6 +2046,20 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  /* ---------------- 🏷️ 彩色状态标签 ----------------
+     [绿:已完成] [黄:待处理] [红:阻塞] [蓝:信息] [灰:已归档]
+     安全顺序：先把整串输入 esc() 转义，再认标记；反过来就是 XSS。
+     标签文字按 Unicode 码点计（Array.from）限 1–20 个，不含 '['；
+     空文字 / 超长 / 嵌套候选 / 未知颜色一律原样当普通文本。 */
+  var STATUS_COLORS = { "绿": "green", "黄": "yellow", "红": "red", "蓝": "blue", "灰": "gray" };
+  function renderStatusTags(input) {
+    return esc(input).replace(/\[(绿|黄|红|蓝|灰):([^\]]*)\]/g, function (whole, color, label) {
+      var len = Array.from(label).length;
+      if (len === 0 || len > 20 || label.indexOf("[") >= 0) return whole;
+      return '<span class="status-tag status-tag--' + STATUS_COLORS[color] +
+        '" role="status">' + label + "</span>";
+    });
+  }
   function kwColor(c) {
     var k = String(c || "").toLowerCase().trim();
     if (k === "green" || k === "绿" || k === "绿色") return "green";
@@ -2668,7 +2717,7 @@
   }
   function cl(k, v) {
     if (!v) return "";
-    return '<div class="clog-row"><span class="k">' + k + "</span><span>" + esc(v) + "</span></div>";
+    return '<div class="clog-row"><span class="k">' + k + "</span><span>" + renderStatusTags(v) + "</span></div>";
   }
   function circleCount(k) {
     var n = 0;
@@ -2697,7 +2746,7 @@
         '<span class="cc-nm">' + esc(p.name) + "</span>" +
         '<span class="cc-st ' + cStatusClass(p.status) + '">' +
           esc(cStatusLabel(p.status)) + "</span></span>" +
-      '<span class="cc-p">' + esc(p.progress || "") + "</span>" +
+      '<span class="cc-p">' + renderStatusTags(p.progress || "") + "</span>" +
       '<span class="cc-tags"><span class="cc-tag">' + (p.scope === "shared" ? "共同项目" : "我的项目") + "</span>" +
         (p.guestOk ? '<span class="cc-tag guest">👁 客座可进（只给脱敏任务）</span>'
                    : '<span class="cc-tag lock">🔒 客座不可进</span>') + "</span>" +
@@ -2750,11 +2799,11 @@
       return '<div class="cmsg">' + cAvatar(m.who) + '<div class="cmsg-b"><div class="cmsg-h">' + esc(who.name) +
         '<span class="cd-role ' + cRoleClass(who.role) + '">' + esc(cRoleLabel(who.role)) + '</span>' +
         '<span class="cmsg-t">' + esc(m.time) + '</span></div>' +
-        '<p class="cmsg-x">' + esc(m.text) + "</p></div></div>";
+        '<p class="cmsg-x">' + renderStatusTags(m.text) + "</p></div></div>";
     }).join("") || '<div class="cempty">还没有留言。派单 / 验收 / 改需求都记在这里，跟项目走。</div>';
     var logs = (p.logs || []).map(function (l) {
       return '<div class="clog"><div class="clog-h"><span class="clog-v">' + esc(l.version) + "</span>" +
-        '<span class="clog-k">' + esc(l.title || l.change) + "</span></div>" +
+        '<span class="clog-k">' + renderStatusTags(l.title || l.change) + "</span></div>" +
         cl("改动", l.change) + cl("影响", l.impact) + cl("验收", l.accept) + cl("回退", l.rollback) + "</div>";
     }).join("") || '<div class="cempty">本项目还没有规则 / 功能变更记录；公告与规则统一在「📜 公告与变更」维护。</div>';
     det.innerHTML =
@@ -2824,9 +2873,9 @@
     var box = document.getElementById("changelogList");
     if (!box) return;
     box.innerHTML = CHANGELOG.map(function (c) {
-      return '<div class="cpanel" style="margin-bottom:14px"><h4>' + esc(c.icon) + " " + esc(c.title) +
+      return '<div class="cpanel" style="margin-bottom:14px"><h4>' + esc(c.icon) + " " + renderStatusTags(c.title) +
         ' <span class="clog-v">' + esc(c.version) + '</span><span class="hint">' + esc(c.when) + " · " + esc(c.by) + "</span></h4>" +
-        (c.summary ? '<div class="clog-row" style="margin-bottom:6px"><span>' + esc(c.summary) + "</span></div>" : "") +
+        (c.summary ? '<div class="clog-row" style="margin-bottom:6px"><span>' + renderStatusTags(c.summary) + "</span></div>" : "") +
         cl("改动", c.change) + cl("影响", c.impact) + cl("验收", c.accept) + cl("回退", c.rollback) + "</div>";
     }).join("");
   }

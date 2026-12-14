@@ -20,6 +20,7 @@ feed.json / macro.json / echarts 全走同目录本地文件。
   [9] 锁定竞态回归：晚到的 /private 响应不得把 PRIV 放回内存（本轮新增）
   [10] 写竞态回归：锁定 + 快速重新解锁后，旧 POST 响应不得覆盖 NOTES / DOM（本轮新增）
   [11] 排队写请求回归：第 1 个写请求在途时排队的第 2 个，锁定并快速重新解锁后必须从未发出（本轮新增）
+  [12] 🏷️ 彩色状态标签：五色渲染 / 码点边界 / 嵌套与未知颜色 / XSS 拦截 / 深浅色对比度 / 锁定即清（本轮新增）
 
 脚本里没有任何真实 PIN、token、账号或私人数据：解锁用的是测试副本里的假 token，
 私有数据全部是标注 TEST-ONLY 的假值。
@@ -123,6 +124,56 @@ def make_priv_probe_root(root):
         anchor,
         "  window.__testPriv = function () { return PRIV; };\n" + anchor,
     )
+    (d / "index.html").write_text(html, encoding="utf-8")
+    try:
+        import os
+        os.symlink((pathlib.Path(root) / "public").resolve(), d / "public")
+    except OSError:
+        import shutil
+        shutil.copytree(pathlib.Path(root) / "public", d / "public")
+    return d
+
+
+# ---------- 彩色状态标签（[绿:文字]）用的夹具 ----------
+# 只改圈子 / 公告 mock 里的可展示文本，不碰产品代码路径；外加一个只存在于测试副本里的
+# 函数探针 window.__testTags，用来直接验 20 码点、嵌套、未知颜色这些边界返回值。
+TAGS_L20 = "一" * 20          # 正好 20 个 Unicode 码点
+TAGS_L21 = "一" * 21          # 21 个码点 → 超长
+TAGS_E20 = "🚀" * 20          # 20 个码点，但 40 个 UTF-16 code unit（必须按码点算）
+TAGS_E21 = "🚀" * 21
+TAGS_FIVE = "[绿:已完成] [黄:待处理] [红:阻塞] [蓝:信息] [灰:已归档]"
+TAGS_MSG = " ".join([
+    TAGS_FIVE,
+    "[绿:%s]" % TAGS_L20, "[绿:%s]" % TAGS_L21,
+    "[蓝:%s]" % TAGS_E20, "[蓝:%s]" % TAGS_E21,
+    "[绿:]", "[绿:外[红:内]]", "[紫:未知]",
+    "[绿:<img src=x onerror=\\x22window.__xss=(window.__xss||0)+1\\x22>]",
+    "[红:<b>x</b>]",
+])
+
+
+def make_tags_root(root):
+    """复制一份站点根：圈子描述 / 留言 / 规则变更 / 公告摘要换成带状态标签的样例。"""
+    d = pathlib.Path(tempfile.mkdtemp(prefix="p0-1-t1-tags-"))
+    html = (pathlib.Path(root) / "index.html").read_text(encoding="utf-8")
+    reps = [
+        ('progress: "T1 数据契约 + 前端原型（mock）；T2 权限方案、T3 Worker 接口排队中",',
+         'progress: "%s",' % TAGS_FIVE),
+        ('{ who: "p7", text: "P0-1 与 T1 已启动，完成交 C7 复核，上线前报 MR.LAI 确认。", time: "12-14 00:47" }',
+         '{ who: "p7", text: "%s", time: "12-14 00:47" }' % TAGS_MSG),
+        ('change: "公告、规则、功能变更从聊天室/ handoff 迁入圈子统一维护（现在为占位）。",',
+         'change: "[黄:待处理] 公告 / 规则 / 变更迁入圈子统一维护（占位）。",'),
+        ('summary: "角色与边界 / 任务队列 / 回复与轮询 / 记录与发布。',
+         'summary: "[红:阻塞] 角色与边界 / 任务队列未确认；[蓝:信息] 记录与发布。'),
+    ]
+    for old, new in reps:
+        if html.count(old) != 1:
+            raise RuntimeError("标签夹具找不到唯一锚点（index.html 改过了）: " + old[:40])
+        html = html.replace(old, new)
+    anchor = "  feedLoadLocal();\n  authLoad();\n  boot();\n})();"
+    if html.count(anchor) != 1:
+        raise RuntimeError("标签探针找不到唯一锚点（index.html 改过了）")
+    html = html.replace(anchor, "  window.__testTags = renderStatusTags;\n" + anchor)
     (d / "index.html").write_text(html, encoding="utf-8")
     try:
         import os
@@ -1145,6 +1196,186 @@ def run(root):
         check("[queued] 无 JS 报错", len(errs) == 0, errs)
         pg.screenshot(path=str(SHOTS / "24-desktop-queued-write-abort.png"))
         ctx.close()
+
+        # ---------- 12. 🏷️ 彩色状态标签（本轮新增） ----------
+        # 走线上那条渲染代码：先 esc() 再认标记。夹具只换圈子 / 公告的 mock 文本，
+        # 产品文件里不加任何测试钩子；边界返回值用副本里的探针直接看。
+        print("\n[12] 彩色状态标签 · 五色 / 边界 / XSS / 深浅色对比度 / 锁定即清")
+        tags_root = make_tags_root(root)
+        httpd3, base3 = serve(tags_root)
+        try:
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+            stub_api(ctx, {})
+            inject_token(ctx)
+            pg = ctx.new_page()
+            errs = []
+            collect(pg, errs)
+            pg.goto(base3 + "/index.html", wait_until="networkidle")
+            pg.wait_for_timeout(1500)
+
+            def tag_span(color, label):
+                return '<span class="status-tag status-tag--%s" role="status">%s</span>' % (color, label)
+
+            # 12a. 函数边界：直接看 renderStatusTags 的返回值
+            check("[tags] 测试副本里的函数探针已挂上", pg.evaluate("typeof window.__testTags") == "function")
+            cases = [
+                ("单标签", "[绿:a]", tag_span("green", "a")),
+                ("一句两个标签", "[黄:待处理]；[红:阻塞]",
+                 tag_span("yellow", "待处理") + "；" + tag_span("red", "阻塞")),
+                ("20 码点正好渲染", "[灰:%s]" % TAGS_L20, tag_span("gray", TAGS_L20)),
+                ("21 码点保留原文", "[灰:%s]" % TAGS_L21, "[灰:%s]" % TAGS_L21),
+                ("20 个 emoji（40 个 UTF-16 单元）渲染", "[蓝:%s]" % TAGS_E20, tag_span("blue", TAGS_E20)),
+                ("21 个 emoji 保留原文", "[蓝:%s]" % TAGS_E21, "[蓝:%s]" % TAGS_E21),
+                ("空文字保留原文", "[绿:]", "[绿:]"),
+                ("嵌套保留原文", "[绿:外[红:内]]", "[绿:外[红:内]]"),
+                ("未知颜色保留原文", "[紫:未知]", "[紫:未知]"),
+                ("XSS 尖括号被转义", "[绿:<img src=x onerror=alert(1)>]",
+                 "[绿:&lt;img src=x onerror=alert(1)&gt;]"),
+                ("短标签里的 HTML 只当文字", "[红:<b>x</b>]", tag_span("red", "&lt;b&gt;x&lt;/b&gt;")),
+                ("无标记时整串转义", "& < >", "&amp; &lt; &gt;"),
+            ]
+            outs = pg.evaluate("(cases) => cases.map(c => window.__testTags(c))", [c[1] for c in cases])
+            for (name, _inp, exp), got in zip(cases, outs):
+                check("[tags/函数] " + name, got == exp, got)
+
+            # 12b. 圈子项目描述（.cc-p）
+            pg.click('#tabs .tab[data-group="circle"]')
+            pg.wait_for_timeout(400)
+            card = pg.evaluate("""() => {
+              const c = document.querySelector('#circleGrid .ccard[data-cp="circle"]');
+              if (!c) return null;
+              const tags = [...c.querySelectorAll('.status-tag')];
+              return {n: tags.length,
+                      cls: tags.map(t => t.className),
+                      role: tags.map(t => t.getAttribute('role')),
+                      txt: tags.map(t => t.textContent),
+                      desc: (c.querySelector('.cc-p') || {}).textContent || ''};
+            }""")
+            check("[tags] 项目描述渲染出 5 个标签", bool(card) and card["n"] == 5, card)
+            check("[tags] 五色类名正确（绿 / 黄 / 红 / 蓝 / 灰）",
+                  bool(card) and card["cls"] == ["status-tag status-tag--green", "status-tag status-tag--yellow",
+                                               "status-tag status-tag--red", "status-tag status-tag--blue",
+                                               "status-tag status-tag--gray"], card and card["cls"])
+            check("[tags] 每个标签都带 role=status",
+                  bool(card) and card["role"] == ["status"] * 5, card and card["role"])
+            check("[tags] 标签文字就是标记里的文字",
+                  bool(card) and card["txt"] == ["已完成", "待处理", "阻塞", "信息", "已归档"], card and card["txt"])
+            check("[tags] 描述里不再残留 [绿:…] 这样的原文",
+                  bool(card) and "[" not in card["desc"], card and card["desc"])
+
+            # 12c. 深浅色对比度（计算样式 + WCAG 相对亮度）
+            contrast_js = """() => {
+              const lum = (c) => {
+                const m = (c || '').match(/[\\d.]+/g) || [];
+                const v = m.slice(0, 3).map(Number).map(x => {
+                  x /= 255;
+                  return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+                });
+                return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+              };
+              const out = {};
+              document.querySelectorAll('#circleGrid .ccard[data-cp="circle"] .status-tag').forEach(el => {
+                const key = [...el.classList].find(c => c.indexOf('status-tag--') === 0).slice(12);
+                const cs = getComputedStyle(el);
+                const a = lum(cs.color), b = lum(cs.backgroundColor);
+                out[key] = {fg: cs.color, bg: cs.backgroundColor,
+                            ratio: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100,
+                            bgLum: Math.round(b * 1000) / 1000};
+              });
+              return out;
+            }"""
+            check("[tags] 页面默认是暗色主题", pg.eval_on_selector("html", "e => e.getAttribute('data-theme')") == "dark")
+            dark = pg.evaluate(contrast_js)
+            check("[tags] 暗色下五色都量到了", sorted(dark) == ["blue", "gray", "green", "red", "yellow"], sorted(dark))
+            check("[tags] 暗色下五色对比度都 ≥ 4.5", all(v["ratio"] >= 4.5 for v in dark.values()),
+                  {k: v["ratio"] for k, v in dark.items()})
+            check("[tags] 暗色标签底色确实是深色（亮度 < 0.2）", all(v["bgLum"] < 0.2 for v in dark.values()),
+                  {k: v["bgLum"] for k, v in dark.items()})
+            pg.click("#themeBtn")
+            pg.wait_for_timeout(350)
+            check("[tags] 已切到浅色主题", pg.eval_on_selector("html", "e => e.getAttribute('data-theme')") == "light")
+            light = pg.evaluate(contrast_js)
+            check("[tags] 浅色下五色都量到了", sorted(light) == ["blue", "gray", "green", "red", "yellow"], sorted(light))
+            check("[tags] 浅色下五色对比度都 ≥ 4.5", all(v["ratio"] >= 4.5 for v in light.values()),
+                  {k: v["ratio"] for k, v in light.items()})
+            check("[tags] 浅色标签底色确实是浅色（亮度 > 0.5）", all(v["bgLum"] > 0.5 for v in light.values()),
+                  {k: v["bgLum"] for k, v in light.items()})
+            check("[tags] 深浅两套颜色各自独立（前后景都变了）",
+                  all(light[k]["bg"] != dark[k]["bg"] and light[k]["fg"] != dark[k]["fg"] for k in dark),
+                  {"light": {k: light[k]["bg"] for k in light}, "dark": {k: dark[k]["bg"] for k in dark}})
+            pg.screenshot(path=str(SHOTS / "25-circle-tags-light.png"))
+            pg.click("#themeBtn")
+            pg.wait_for_timeout(350)
+
+            # 12d. 项目内留言气泡：五色 + 码点边界 + 嵌套 / 未知颜色 + XSS
+            pg.click('#circleGrid .ccard[data-cp="circle"]')
+            pg.wait_for_timeout(400)
+            msg = pg.evaluate("""() => {
+              const box = [...document.querySelectorAll('#circleDetail .cmsg-x')]
+                .find(e => e.textContent.indexOf('已完成') >= 0);
+              if (!box) return null;
+              const tags = [...box.querySelectorAll('.status-tag')];
+              return {html: box.innerHTML, text: box.textContent, n: tags.length,
+                      cls: tags.map(t => t.className), role: tags.map(t => t.getAttribute('role')),
+                      txt: tags.map(t => t.textContent),
+                      bad: box.querySelectorAll('img, script, iframe, b').length};
+            }""")
+            check("[tags] 留言气泡里渲染出标签", bool(msg) and msg["n"] >= 6, msg and msg["n"])
+            check("[tags] 气泡里每个标签都带 role=status",
+                  bool(msg) and all(r == "status" for r in msg["role"]), msg and msg["role"])
+            check("[tags] 气泡里五色齐全",
+                  bool(msg) and all(any(("status-tag--" + c) in x for x in msg["cls"])
+                                    for c in ("green", "yellow", "red", "blue", "gray")),
+                  msg and msg["cls"])
+            check("[tags] 20 码点的标签在气泡里渲染", bool(msg) and TAGS_L20 in msg["txt"])
+            check("[tags] 20 个 emoji 的标签在气泡里渲染（按码点算）", bool(msg) and TAGS_E20 in msg["txt"])
+            check("[tags] 21 码点保留原文（不渲染）",
+                  bool(msg) and TAGS_L21 not in msg["txt"] and ("[绿:%s]" % TAGS_L21) in msg["text"],
+                  msg and msg["text"][:120])
+            check("[tags] 21 个 emoji 保留原文（不渲染）",
+                  bool(msg) and TAGS_E21 not in msg["txt"] and ("[蓝:%s]" % TAGS_E21) in msg["text"])
+            check("[tags] 空文字 [绿:] 保留原文", bool(msg) and "[绿:]" in msg["text"])
+            check("[tags] 嵌套 [绿:外[红:内]] 保留原文", bool(msg) and "[绿:外[红:内]]" in msg["text"])
+            check("[tags] 未知颜色 [紫:未知] 保留原文",
+                  bool(msg) and "[紫:未知]" in msg["text"] and "未知" not in msg["txt"])
+            check("[tags] XSS 载荷没有变成节点（img / script / iframe / b 全 0）",
+                  bool(msg) and msg["bad"] == 0, msg and msg["bad"])
+            check("[tags] XSS 载荷的尖括号是转义文本",
+                  bool(msg) and '&lt;img src=x onerror=' in msg["html"] and "<img" not in msg["html"],
+                  msg and msg["html"][-160:])
+            check("[tags] XSS 载荷一行脚本都没执行", pg.evaluate("window.__xss") is None, pg.evaluate("window.__xss"))
+            check("[tags] 短标签里的 <b> 只当文字",
+                  bool(msg) and "<b>x</b>" in msg["txt"] and msg["bad"] == 0, msg and msg["txt"][-3:])
+
+            # 12e. 规则 / 功能变更 + 公告与变更记录
+            log_tags = pg.eval_on_selector_all("#circleDetail .clog .status-tag",
+                                               "els => els.map(e => e.textContent)")
+            check("[tags] 规则 / 功能变更记录里也渲染标签", log_tags == ["待处理"], log_tags)
+            pg.click('#subtabs .stab[data-tab="changelog"]')
+            pg.wait_for_timeout(400)
+            cl_tags = pg.eval_on_selector_all("#changelogList .status-tag",
+                                              "els => els.map(e => [e.className, e.textContent])")
+            check("[tags] 公告与变更记录摘要里渲染标签",
+                  len(cl_tags) >= 2 and ["status-tag status-tag--red", "阻塞"] in cl_tags, cl_tags)
+            pg.screenshot(path=str(SHOTS / "26-changelog-tags.png"))
+
+            # 12f. 锁定即清：标签节点也不许留在页面里
+            pg.evaluate("document.getElementById('lockBtn').click()")
+            pg.wait_for_timeout(500)
+            check("[tags] 锁定后全页不留任何标签节点",
+                  pg.eval_on_selector_all(".status-tag", "e => e.length") == 0,
+                  pg.eval_on_selector_all(".status-tag", "e => e.length"))
+            check("[tags] 锁定后圈子详情清空且隐藏",
+                  pg.eval_on_selector("#circleDetail", "e => e.hidden && e.textContent === ''") is True)
+            check("[tags] 锁定后公告与变更清空",
+                  pg.eval_on_selector_all("#changelogList .cpanel", "e => e.length") == 0)
+            check("[tags] 锁定后门禁回到锁定态", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁",
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent"))
+            check("[tags] 无 JS 报错", len(errs) == 0, errs)
+            pg.screenshot(path=str(SHOTS / "27-circle-tags-locked.png"))
+            ctx.close()
+        finally:
+            httpd3.shutdown()
 
         browser.close()
     httpd.shutdown()
