@@ -1391,6 +1391,98 @@
   .crule b{color:#fca5a5;font-size:12.6px;letter-spacing:.3px}
   .crule ul{margin:6px 0 0;padding-left:18px;font-size:12.3px;line-height:1.75;color:var(--muted)}
   .crule ul b{color:var(--text);font-size:inherit}
+
+  /* ---------- 圈子：项目墙 / 研发团队 视图切换 ---------- */
+  .cviewbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 12px;min-width:0}
+  .cvb-tip{font-size:11.8px;color:var(--muted2);min-width:0;line-height:1.5}
+  .cvb-go{
+    font-family:inherit;font-size:12.2px;font-weight:620;line-height:1;cursor:pointer;white-space:nowrap;
+    padding:8px 13px;border-radius:9px;border:1px solid var(--accent2);
+    background:rgba(124,92,255,.16);color:var(--text);transition:.14s;
+  }
+  .cvb-go:hover{filter:brightness(1.12)}
+  .cvb-go:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+  /* ---------- 🧑‍💻 研发团队（纯前端 Mock） ---------- */
+  .ctbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+  .tbtn{
+    font-family:inherit;font-size:12.2px;font-weight:620;line-height:1;cursor:pointer;white-space:nowrap;
+    padding:8px 12px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--text);transition:.14s;
+  }
+  .tbtn:hover{border-color:var(--accent2);background:rgba(124,92,255,.12)}
+  .tbtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .cthint{font-size:11.6px;color:var(--muted2);flex:1 1 190px;min-width:0;line-height:1.5}
+  .cthint.on{color:var(--text);font-weight:650}
+  .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  @media (max-width:1080px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+  .tblk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px 15px;box-shadow:var(--shadow);min-width:0}
+  .tblk.wide{grid-column:1 / -1}
+  .tblk h4{margin:0 0 10px;font-size:13px;font-weight:660;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tblk h4 .hint{font-weight:450;font-size:11.6px;color:var(--muted2)}
+  .trole{border-top:1px solid var(--line);padding:8px 0;min-width:0}
+  .trole:first-child{border-top:0;padding-top:2px}
+  .trole-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.8px;font-weight:640;margin:0 0 3px;min-width:0}
+  .trole-b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.2px;color:var(--muted);min-width:0}
+  .trole-b .tk{font-size:10.6px;color:var(--muted2);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:1.5}
+  .trole-b .tv{color:var(--text);font-weight:560;overflow-wrap:anywhere}
+  .trole-d{font-size:11.7px;color:var(--muted2);line-height:1.55;margin:3px 0 0;overflow-wrap:anywhere}
+  .tload{border-top:1px solid var(--line);padding:8px 0;min-width:0}
+  .tload:first-child{border-top:0;padding-top:2px}
+  .tload-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;min-width:0}
+  .tload-h b{font-weight:640}
+  .tload-n{font-size:11.7px;color:var(--muted2);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tbar{height:7px;border-radius:5px;background:rgba(255,255,255,.08);margin:5px 0 0;overflow:hidden}
+  html[data-theme="light"] .tbar{background:rgba(16,32,56,.1)}
+  .tbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .tbar.lv-idle i{background:linear-gradient(90deg,#10b981,#34d399)}
+  .tbar.lv-high i{background:linear-gradient(90deg,#f97316,#ef4444)}
+  .ctaskbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  .ctaskbar .chip{padding:5px 10px;font-size:12px}
+  .ttask{border:1px solid var(--line);border-radius:11px;background:var(--panel2);margin:0 0 8px;min-width:0}
+  .ttask.open{border-color:var(--line2)}
+  .tt-hb{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;text-align:left;
+    font-family:inherit;font-size:12.6px;color:var(--text);cursor:pointer;
+    background:transparent;border:0;padding:9px 11px 4px;min-width:0;
+  }
+  .tt-hb:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px;border-radius:11px}
+  .tt-id{font-size:11px;font-weight:700;color:var(--muted2);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .tt-nm{font-weight:600;min-width:0;flex:1 1 140px;overflow-wrap:anywhere}
+  .tt-m{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 11px 9px;font-size:11.8px;color:var(--muted);min-width:0}
+  .tt-m .tk{font-size:10.5px;color:var(--muted2);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:1.5}
+  .tt-d{border-top:1px dashed var(--line2);padding:8px 11px 10px;font-size:11.9px;line-height:1.65;color:var(--muted);min-width:0}
+  .tt-d .k{color:var(--muted2);margin-right:6px}
+  .tt-d p{margin:0 0 4px;overflow-wrap:anywhere}
+  .tt-d p:last-child{margin-bottom:0}
+  .tseat{border-top:1px solid var(--line);padding:9px 0;min-width:0}
+  .tseat:first-child{border-top:0;padding-top:2px}
+  .tseat-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.8px;margin:0 0 5px;min-width:0}
+  .tseat-h b{font-weight:640}
+  .tskill{display:flex;align-items:center;gap:6px;font-size:11.7px;color:var(--muted);margin:0 0 3px;min-width:0;flex-wrap:wrap}
+  .tskill .nm{flex:0 0 84px;color:var(--text);font-weight:550}
+  .tskill .mb{flex:1 1 70px;min-width:56px;height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+  html[data-theme="light"] .tskill .mb{background:rgba(16,32,56,.1)}
+  .tskill .mb b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .tskill .pc{font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .tseat-r{font-size:11.6px;color:var(--muted2);margin:4px 0 0;overflow-wrap:anywhere}
+  .trec{margin:5px 0 0}
+  .trec-r{display:flex;gap:6px;flex-wrap:wrap;font-size:11.6px;color:var(--muted);padding:2px 0;min-width:0}
+  .trec-k{flex:0 0 auto;font-size:10.6px;color:var(--muted2);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:1.5}
+  .trec-t{color:var(--text);overflow-wrap:anywhere}
+  .trec-v{color:var(--muted2);overflow-wrap:anywhere}
+  .tout{border-top:1px solid var(--line);padding:9px 0;min-width:0}
+  .tout:first-child{border-top:0;padding-top:2px}
+  .tout-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.7px;margin:0 0 3px;min-width:0}
+  .tout-h b{font-weight:640}
+  .tout-b{font-size:11.7px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+  .tout-m{font-size:11.5px;color:var(--muted2);margin:3px 0 0;overflow-wrap:anywhere}
+  .trule{margin:10px 0 0;padding:8px 10px;border:1px dashed rgba(239,68,68,.3);background:rgba(239,68,68,.055);
+    border-radius:10px;font-size:11.6px;line-height:1.6;color:var(--muted)}
+  html[data-theme="light"] .trule{color:#7a2e2a}
+  /* 次要文字统一提到 --muted：浅色下 --muted2 只有 ~3.3:1，小字号读不清 */
+  .cvb-tip, .cthint, .tblk h4 .hint, .trole-b .tk, .trole-d, .tload-n, .tt-id,
+  .tt-m .tk, .tt-d .k, .tskill .pc, .tseat-r, .trec-k, .trec-v, .tout-m{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1795,7 +1887,11 @@
 
     <!-- ================= 👥 圈子 / 项目墙（纯前端示例预览，全部渲染自内存 mock 数据） ================= -->
     <section id="view-circle" hidden>
-      <div class="cnote">
+      <div class="cviewbar" id="circleViewBar">
+        <span class="cvb-tip">圈子预览：项目墙为主视图；研发团队是独立布局预览。</span>
+        <button class="cvb-go" type="button" data-cview="team">🧑‍💻 研发团队 · 布局预览 →</button>
+      </div>
+      <div class="cnote" id="circleWallNote">
         <b>🧱 圈子 / 项目墙 · 纯前端预览</b>
         <span>项目、成员、留言都是<b>虚构示例数据</b>（成员 A / B / C、示例项目 Alpha…），<b>没接任何后端接口</b>。新数据接入前不上线：列表、详情、留言都必须在服务端校验身份与角色，未授权项目服务端不返回（前端隐藏不算数）。</span>
       </div>
@@ -1813,6 +1909,37 @@
           <li>项目列表 / 详情 / 留言 / 交付物一律服务端校验成员身份与角色，不靠前端藏。</li>
           <li>项目内留言默认不唤醒 AI；派单或点名才唤醒，每单带预算（归谁 / 用什么二级 agent / 预计消耗）。</li>
         </ul>
+      </div>
+
+      <!-- ================= 🧑‍💻 研发团队（纯前端 Mock：角色矩阵 / 负荷 / 任务板 / 成长记录 / 外援席位，全部虚构脱敏数据） ================= -->
+      <div id="circleTeam" hidden>
+        <button class="cd-back" type="button" data-cview="wall">← 返回项目墙</button>
+        <div class="cnote">
+          <b>🧑‍💻 研发团队 · 纯前端 Mock</b>
+          <span>角色、负荷、任务、成长记录、外援席位全部是<b>虚构示例数据</b>（成员 A–D、见习席位 S1–S3、外部顾问 E1–E3、自动化协作者 A1–A2），不对应任何真实人员、项目或账号；<b>一个后端接口都没接</b>，本页不发任何请求，未接通的操作只提示「功能开发中，敬请期待」。真实接口字段与权限边界见后端草案（预览仓库 `handoff/circle-team-api-draft-2026-12-14.md`）。</span>
+        </div>
+        <div class="ctbar" id="teamOps">
+          <button class="tbtn" type="button" data-team-op="new-task">＋ 新建任务</button>
+          <button class="tbtn" type="button" data-team-op="edit-roles">⇄ 调整主责与备份</button>
+          <button class="tbtn" type="button" data-team-op="training">🎓 发起培训考核</button>
+          <button class="tbtn" type="button" data-team-op="dispatch">📤 派单给外援</button>
+          <button class="tbtn" type="button" data-team-op="token">🔑 申请长期只写令牌</button>
+          <span class="cthint" id="teamHint" role="status" aria-live="polite">这些操作都未接通后端：点了只提示「功能开发中，敬请期待」。</span>
+        </div>
+        <div class="tgrid">
+          <div class="tblk"><h4>🧭 角色 · 主责与备份 <span class="hint">每项一个主责 + 一个备份</span></h4>
+            <div id="teamRoles"></div></div>
+          <div class="tblk"><h4>📊 成员负荷概览 <span class="hint">负荷 = 在手任务 / 本周可用工时（示例口径）</span></h4>
+            <div id="teamLoads"></div></div>
+          <div class="tblk wide"><h4>🗂 任务认领与状态板 <span class="hint">点任务展开详情 · 全部为示例任务</span></h4>
+            <div class="ctaskbar" id="teamTaskChips"></div>
+            <div id="teamTaskList"></div></div>
+          <div class="tblk"><h4>🌱 二级席位能力成长 <span class="hint">技能树 / 试单与培训记录 / 待解锁能力</span></h4>
+            <div id="teamGrowth"></div></div>
+          <div class="tblk"><h4>🤝 外援协作席位 <span class="hint">只读 · 不碰凭证与生产</span></h4>
+            <div id="teamOutside"></div>
+            <div class="trule">外援只进隔离环境、只拿脱敏材料；共享分支只读不写；不接触任何账号、凭证与生产权限。派单必须由主责发起并留审计记录（示例规程：https://example.com/team/dispatch-rule）。</div></div>
+        </div>
       </div>
     </section>
 
@@ -2331,7 +2458,7 @@
                      circle: "🧱 圈子 / 项目墙", changelog: "📜 公告与变更" };
   /* 锁弹占位页的说明文案：圈子是团队区，不放进公开页 */
   var LOCK_SUB = {
-    circle: "圈子是团队区（项目墙 / 留言 / 公告），按项目切权限；公开打开不加载、不展示任何项目名。",
+    circle: "圈子是团队区（项目墙 / 留言 / 公告 / 研发团队），按项目切权限；公开打开不加载、不展示任何项目名。",
     changelog: "公告、规则与功能变更记录属于团队区；公开打开不加载，输入密码后可见。"
   };
 
@@ -2897,6 +3024,14 @@
     paintCircleChips();
     var list = circleVisible();
     grid.innerHTML = list.length ? list.map(circleCard).join("") : '<div class="xempty">这个筛选下没有项目</div>';
+    /* 回到项目墙（从其它页签进来也停在这里），研发团队视图收起来 */
+    teamOpen = false;
+    var team = document.getElementById("circleTeam");
+    if (team) team.hidden = true;
+    var nb = document.getElementById("circleWallNote");
+    if (nb) nb.hidden = false;
+    var vb = document.getElementById("circleViewBar");
+    if (vb) vb.hidden = false;
   }
   function renderCircleDetail(id) {
     var p = null;
@@ -2910,6 +3045,8 @@
     if (grid) grid.hidden = true;
     if (bar) bar.hidden = true;
     if (rule) rule.hidden = true;
+    var vb = document.getElementById("circleViewBar");
+    if (vb) vb.hidden = true;          /* 详情里不摆“研发团队”入口，返回项目墙再出现 */
     det.hidden = false;
     var mem = p.members.map(function (mid) {
       var m = cMember(mid);
@@ -2971,6 +3108,7 @@
     CIRCLE.roleLabel = JSON.parse(JSON.stringify(CIRCLE_SEED.roleLabel));
     circleFilter = "all";
     circleOpenId = null;
+    teamReset();              /* 研发团队的筛选 / 展开项也回到初始 */
   }
   function circleClear() {
     var grid = document.getElementById("circleGrid");
@@ -2985,6 +3123,23 @@
     if (bar) bar.hidden = false;
     if (rule) rule.hidden = false;
     if (log) log.textContent = "";
+    /* 研发团队：DOM 清空 + 状态回初始，锁上后页面里不留任何成员名 / 任务名 */
+    var tIds = ["teamRoles", "teamLoads", "teamTaskChips", "teamTaskList", "teamGrowth", "teamOutside"];
+    tIds.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = "";
+    });
+    var tHint = document.getElementById("teamHint");
+    if (tHint) {
+      tHint.textContent = "这些操作都未接通后端：点了只提示「功能开发中，敬请期待」。";
+      tHint.className = "cthint";
+    }
+    var tView = document.getElementById("circleTeam");
+    if (tView) tView.hidden = true;
+    var wNote = document.getElementById("circleWallNote");
+    if (wNote) wNote.hidden = false;
+    var vBar = document.getElementById("circleViewBar");
+    if (vBar) vBar.hidden = false;
     circleReset();
   }
   /* 状态流转：只改内存里的 mock，再重绘详情 / 项目卡 / 筛选计数，并写一条前端合成的变更记录。
@@ -3081,6 +3236,316 @@
         }
       });
     }
+  }
+
+  /* ================= 🧑‍💻 研发团队（纯前端 Mock，全部虚构脱敏数据） =================
+     目的：给「长期培养二级席位 / 合理分配负荷 / 引入外围协作」这版布局做预览。
+     约束（跟项目墙同一套口径）：
+       - 一个后端接口都没接：未接通的按钮只弹「功能开发中，敬请期待」，全程不发 fetch / XHR；
+       - 人员 / 任务 / 席位全部虚构脱敏（成员 A–D、见习席位 S1–S3、外部顾问 E1–E3、
+         自动化协作者 A1–A2），不出现任何真实代号、真实项目名或凭证；
+       - 动态文本一律走 esc() / textContent；百分比只做 0–100 数值收敛，不裸拼任何字段；
+       - 锁定（circleClear）即清空 DOM，并把 mock 恢复成初始快照。
+     T3 接真实接口时，把 TEAM 换成 GET /circle/team 的响应即可（字段与权限边界草案见
+     handoff/circle-team-api-draft-2026-12-14.md），渲染层不用改。 */
+  var TEAM = {
+    roles: [
+      { key: "product", name: "产品负责人", owner: "成员 A", backup: "成员 D", state: "已认领", stateCls: "green",
+        duty: "定目标 / 范围 / 优先级；生产发布与权限变更最后拍板" },
+      { key: "pm", name: "项目协调 / 验收", owner: "成员 B", backup: "成员 C", state: "已认领", stateCls: "green",
+        duty: "拆任务、盯依赖与交接、汇总结论；不替代产品决策" },
+      { key: "arch", name: "架构 / 技术负责人", owner: "成员 C", backup: "成员 D", state: "待确认", stateCls: "yellow",
+        duty: "接口、分支与集成顺序；跨模块改动复核" },
+      { key: "fe", name: "前端实现", owner: "见习席位 S1", backup: "成员 B", state: "已认领", stateCls: "green",
+        duty: "只做脱敏小块补丁，由主责集成后再进预览分支" },
+      { key: "be", name: "服务端 / Worker 实现", owner: "成员 D", backup: "成员 C", state: "已认领", stateCls: "green",
+        duty: "接口草案与本地 stub；不碰生产配置与凭证" },
+      { key: "ui", name: "UI / 体验", owner: "见习席位 S2", backup: "成员 A", state: "已认领", stateCls: "green",
+        duty: "排版、深浅色对比、390×844 窄屏可读性" },
+      { key: "qa", name: "测试 / 安全", owner: "见习席位 S3", backup: "成员 B", state: "待确认", stateCls: "yellow",
+        duty: "反例用例、XSS / 越权回归；不复核自己写的东西" },
+      { key: "bench", name: "场外补位", owner: "外部顾问 E1", backup: "自动化协作者 A1", state: "只读", stateCls: "gray",
+        duty: "仅脱敏复现 / 测试设计 / UI 评估；不碰凭证与生产" }
+    ],
+    loads: [
+      { name: "成员 A", pct: 35, level: "正常", levelCls: "blue", tasks: 2 },
+      { name: "成员 B", pct: 78, level: "高负荷", levelCls: "yellow", tasks: 5 },
+      { name: "成员 C", pct: 62, level: "正常", levelCls: "blue", tasks: 4 },
+      { name: "成员 D", pct: 48, level: "正常", levelCls: "blue", tasks: 3 },
+      { name: "见习席位 S1", pct: 22, level: "空闲", levelCls: "green", tasks: 1 },
+      { name: "见习席位 S2", pct: 30, level: "空闲", levelCls: "green", tasks: 1 },
+      { name: "见习席位 S3", pct: 85, level: "高负荷", levelCls: "yellow", tasks: 4 },
+      { name: "外部顾问 E1", pct: 15, level: "空闲", levelCls: "green", tasks: 1 }
+    ],
+    tasks: [
+      { id: "T-101", name: "项目卡筛选回归补测", owner: "见习席位 S3", backup: "成员 B", status: "review", hours: "4h",
+        note: "只补反例用例，不改产品代码；补完由主责集成。",
+        dep: "示例项目 Alpha 的组件清单（虚构）", material: "脱敏筛选清单 1 份、截图 2 张",
+        accept: "反例全部由红转绿，且没有新增请求" },
+      { id: "T-102", name: "示例接口 stub 字段核对", owner: "成员 C", backup: "成员 D", status: "active", hours: "6h",
+        note: "按接口草案逐字段核对本地 stub，不连任何真实服务。",
+        dep: "接口草案 v0.1（虚构）", material: "字段表 1 份（全部示例值）",
+        accept: "字段名 / 类型 / 必填三项与草案一致" },
+      { id: "T-103", name: "窄屏排版校准（390×844）", owner: "见习席位 S2", backup: "成员 A", status: "active", hours: "3h",
+        note: "只调样式与间距，不改交互。",
+        dep: "桌面版排版定稿", material: "手机端截图 3 张",
+        accept: "没有横向溢出，深浅色都可读" },
+      { id: "T-104", name: "脱敏样例数据整理", owner: "待认领", backup: "成员 B", status: "open", hours: "2h",
+        note: "把样例里的真实字段全部替换成虚构值。",
+        dep: "无", material: "样例包 1 份（虚构）",
+        accept: "抽查 20 条，0 条真实信息" },
+      { id: "T-105", name: "越权用例清单", owner: "成员 B", backup: "见习席位 S3", status: "active", hours: "5h",
+        note: "只写用例，不执行任何真实越权测试。",
+        dep: "角色矩阵定稿", material: "角色矩阵表（虚构）",
+        accept: "覆盖 3 类角色 × 4 类操作，空项写清原因" },
+      { id: "T-106", name: "外援复现包（UI 评估）", owner: "外部顾问 E2", backup: "自动化协作者 A1", status: "active", hours: "2h",
+        note: "外援只拿脱敏材料，在隔离环境里复现。",
+        dep: "脱敏样例数据整理（T-104）", material: "隔离环境地址（示例）、脱敏截图",
+        accept: "结论回传，不改共享分支" },
+      { id: "T-107", name: "变更记录模板核对", owner: "成员 D", backup: "成员 C", status: "done", hours: "2h",
+        note: "核对版本 / 改动 / 影响 / 验收 / 回退五栏是否齐全。",
+        dep: "无", material: "模板 1 份",
+        accept: "五栏齐全，示例条目都能对上" },
+      { id: "T-108", name: "培训试单：反例测试讲解", owner: "见习席位 S3", backup: "成员 B", status: "review", hours: "3h",
+        note: "试单成果要做一次讲解，由非实现者复核。",
+        dep: "越权用例清单（T-105）", material: "讲解提纲 1 份",
+        accept: "讲解与复核结论都留档" }
+    ],
+    growth: [
+      { id: "s1", name: "见习席位 S1", phase: "见习 · 第 1 轮", phaseCls: "blue", round: "前端小块补丁 / 样式整理",
+        trial: 2, train: 3, unlock: "独立提交补丁（需主责复核）· 共享分支写权限（未解锁）",
+        skills: [["组件拆分", 60], ["样式变量整理", 45], ["回归脚本阅读", 30]],
+        records: [["试单", "示例任务 T-104 脱敏样例整理", "复核 成员 B · 结论 通过（1 处备注）"],
+                  ["培训", "虚构组件目录规范 · 第 1/4 节", "自测 8/8"],
+                  ["试单", "示例任务 T-103 窄屏排版校准", "复核 成员 A · 结论 通过"]] },
+      { id: "s2", name: "见习席位 S2", phase: "见习 · 第 2 轮", phaseCls: "blue", round: "UI / 体验 · 排版与对比度",
+        trial: 3, train: 4, unlock: "独立 UI 评审 · 草案定稿（未解锁）",
+        skills: [["排版与间距", 70], ["深浅色对比度", 55], ["窄屏适配", 50]],
+        records: [["试单", "示例任务 T-103 手机端排版校准", "复核 成员 A · 结论 通过（2 处备注）"],
+                  ["培训", "对比度检查清单 · 第 2/3 节", "自测 10/10"],
+                  ["试单", "示例 UI 评估：外援复现包", "复核 外部顾问 E2 · 结论 待补图"]] },
+      { id: "s3", name: "见习席位 S3", phase: "转正评估中", phaseCls: "yellow", round: "测试 / 安全 · 反例与复核",
+        trial: 4, train: 5, unlock: "生产只读巡场（需人工批准）· 独立验收签字（未解锁）",
+        skills: [["反例用例设计", 80], ["XSS 拦截验证", 65], ["越权复核", 60]],
+        records: [["试单", "示例任务 T-101 项目卡筛选回归补测", "复核 成员 B · 结论 通过"],
+                  ["培训", "脱敏红线与白名单 · 第 4/4 节", "自测 12/12"],
+                  ["试单", "示例任务 T-105 越权用例清单", "复核 成员 C · 结论 通过（1 处备注）"],
+                  ["培训", "交接说明写作 · 第 1/2 节", "提纲已交，待复核"]] }
+    ],
+    outside: [
+      { id: "e1", name: "外部顾问 E1", kind: "外部顾问", kindCls: "blue", access: "只读",
+        boundary: "仅限脱敏复现 / 测试设计 / UI 评估；不碰凭证与生产",
+        claim: "示例任务 T-108 脱敏复现（演示）", write: "无 · 共享分支不可见 · 凭证不可见" },
+      { id: "e2", name: "外部顾问 E2", kind: "外部顾问", kindCls: "blue", access: "只读",
+        boundary: "仅限 UI 评估与测试设计；只拿脱敏截图与样例",
+        claim: "示例任务 T-106 UI 评估（演示）", write: "无 · 共享分支不可见 · 凭证不可见" },
+      { id: "e3", name: "外部顾问 E3", kind: "外部顾问", kindCls: "blue", access: "只读",
+        boundary: "仅限脱敏复现；待接入，尚未派单",
+        claim: "未认领（待接入）", write: "无 · 共享分支不可见 · 凭证不可见" },
+      { id: "a1", name: "自动化协作者 A1", kind: "自动化协作者", kindCls: "gray", access: "只读",
+        boundary: "只在隔离环境跑脱敏稿的回归与截图，不写共享分支",
+        claim: "示例任务 T-106 回归执行（隔离环境）", write: "无 · 只读临时目录" },
+      { id: "a2", name: "自动化协作者 A2", kind: "自动化协作者", kindCls: "gray", access: "只读",
+        boundary: "只做脱敏文档的校对与格式检查；待接入",
+        claim: "未认领（待接入）", write: "无 · 只读临时目录" }
+    ]
+  };
+  var TEAM_SEED = JSON.parse(JSON.stringify(TEAM));
+  var TFILTER = [["all", "全部"], ["open", "待认领"], ["active", "进行中"], ["review", "待验收"], ["done", "已完成"]];
+  var teamOpen = false, teamFilter = "all", teamOpenId = null;
+  /* 任务状态只做白名单映射：任何字段值都不会直接拼进 class */
+  var TSTATE = {
+    open:   { label: "待认领", cls: "gray" },
+    active: { label: "进行中", cls: "blue" },
+    review: { label: "待验收", cls: "yellow" },
+    done:   { label: "已完成", cls: "green" }
+  };
+  function tSt(k) { return TSTATE[k] || TSTATE.open; }
+  function tCls(c) { return (c === "green" || c === "yellow" || c === "red" || c === "blue") ? c : "gray"; }
+  function tTag(text, c) {
+    return '<span class="status-tag status-tag--' + tCls(c) + '">' + esc(text) + "</span>";
+  }
+  /* 百分比 / 计数只取有限数值并收敛到 0–100（或 0–999），再拼进 style 宽度 */
+  function tPct(v) {
+    var n = Number(v);
+    if (!isFinite(n)) n = 0;
+    return Math.max(0, Math.min(100, Math.round(n)));
+  }
+  function tNum(v) {
+    var n = Number(v);
+    if (!isFinite(n)) n = 0;
+    return Math.max(0, Math.min(999, Math.round(n)));
+  }
+  function teamCount(k) {
+    var n = 0;
+    TEAM.tasks.forEach(function (t) { if (k === "all" || t.status === k) n++; });
+    return n;
+  }
+  function teamLoadBarCls(c) {
+    return c === "yellow" ? "high" : (c === "green" ? "idle" : "mid");
+  }
+  function paintTeamChips() {
+    var box = document.getElementById("teamTaskChips");
+    if (!box) return;
+    box.innerHTML = TFILTER.map(function (f) {
+      var on = (teamFilter === f[0]);
+      return '<button class="chip' + (on ? " on" : "") + '" type="button" data-tf="' + f[0] +
+        '" aria-pressed="' + (on ? "true" : "false") + '">' + f[1] +
+        ' <span class="c">' + teamCount(f[0]) + "</span></button>";
+    }).join("");
+  }
+  function teamTaskCard(t) {
+    var st = tSt(t.status);
+    var open = (teamOpenId === t.id);
+    return '<div class="ttask' + (open ? " open" : "") + '" data-ttask="' + esc(t.id) + '">' +
+      '<button class="tt-hb" type="button" data-tt-b="' + esc(t.id) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+        '<span class="tt-id">' + esc(t.id) + "</span>" +
+        '<span class="tt-nm">' + esc(t.name) + "</span>" +
+        tTag(st.label, st.cls) +
+      "</button>" +
+      '<div class="tt-m"><span class="tk">认领</span>' + esc(t.owner) +
+        '<span class="tk">备份</span>' + esc(t.backup) +
+        '<span class="tk">预计</span>' + esc(t.hours) + "</div>" +
+      (open ? '<div class="tt-d">' +
+        '<p><span class="k">说明</span>' + esc(t.note) + "</p>" +
+        '<p><span class="k">依赖</span>' + esc(t.dep) + "</p>" +
+        '<p><span class="k">脱敏材料</span>' + esc(t.material) + "</p>" +
+        '<p><span class="k">验收口径</span>' + esc(t.accept) + "</p>" +
+        "</div>" : "") +
+      "</div>";
+  }
+  function renderTeamTasks() {
+    var box = document.getElementById("teamTaskList");
+    if (!box) return;
+    var list = TEAM.tasks.filter(function (t) { return teamFilter === "all" || t.status === teamFilter; });
+    box.innerHTML = list.length ? list.map(teamTaskCard).join("") : '<div class="cempty">这个筛选下没有示例任务</div>';
+  }
+  function renderTeam() {
+    var roles = document.getElementById("teamRoles");
+    var loads = document.getElementById("teamLoads");
+    var growth = document.getElementById("teamGrowth");
+    var outside = document.getElementById("teamOutside");
+    if (!roles || !loads || !growth || !outside) return;
+    roles.innerHTML = TEAM.roles.map(function (r) {
+      return '<div class="trole" data-trole="' + esc(r.key) + '">' +
+        '<div class="trole-h"><span>' + esc(r.name) + "</span>" + tTag(r.state, r.stateCls) + "</div>" +
+        '<div class="trole-b"><span class="tk">主责</span><span class="tv">' + esc(r.owner) + "</span>" +
+          '<span class="tk">备份</span><span class="tv">' + esc(r.backup) + "</span></div>" +
+        '<div class="trole-d">' + esc(r.duty) + "</div></div>";
+    }).join("");
+    loads.innerHTML = TEAM.loads.map(function (l) {
+      var p = tPct(l.pct);
+      return '<div class="tload" data-tload="' + esc(l.name) + '">' +
+        '<div class="tload-h"><b>' + esc(l.name) + "</b>" + tTag(l.level, l.levelCls) +
+          '<span class="tload-n">' + p + "% · 在手 " + tNum(l.tasks) + " 项</span></div>" +
+        '<div class="tbar lv-' + teamLoadBarCls(l.levelCls) + '" role="img" aria-label="' + esc(l.name) +
+          " 负荷 " + p + '%"><i style="width:' + p + '%"></i></div></div>';
+    }).join("");
+    growth.innerHTML = TEAM.growth.map(function (g) {
+      var skills = (g.skills || []).map(function (s) {
+        var p = tPct(s[1]);
+        return '<div class="tskill"><span class="nm">' + esc(s[0]) + "</span>" +
+          '<span class="mb"><b style="width:' + p + '%"></b></span>' +
+          '<span class="pc">' + p + "%</span></div>";
+      }).join("");
+      var recs = (g.records || []).map(function (r) {
+        return '<div class="trec-r"><span class="trec-k">' + esc(r[0]) + "</span>" +
+          '<span class="trec-t">' + esc(r[1]) + "</span>" +
+          '<span class="trec-v">' + esc(r[2]) + "</span></div>";
+      }).join("");
+      return '<div class="tseat" data-tseat="' + esc(g.id) + '">' +
+        '<div class="tseat-h"><b>' + esc(g.name) + "</b>" + tTag(g.phase, g.phaseCls) +
+          '<span class="hint">' + esc(g.round) + "</span></div>" +
+        skills +
+        '<div class="tseat-r">试单 ' + tNum(g.trial) + " 项 · 培训 " + tNum(g.train) +
+          " 项 · 待解锁：" + esc(g.unlock) + "</div>" +
+        '<div class="trec">' + recs + "</div></div>";
+    }).join("");
+    outside.innerHTML = TEAM.outside.map(function (o) {
+      return '<div class="tout" data-tout="' + esc(o.id) + '">' +
+        '<div class="tout-h"><b>' + esc(o.name) + "</b>" + tTag(o.kind, o.kindCls) + tTag(o.access, "gray") + "</div>" +
+        '<div class="tout-b">边界：' + esc(o.boundary) + "</div>" +
+        '<div class="tout-m">当前认领：' + esc(o.claim) + " · 写权限：" + esc(o.write) + "</div></div>";
+    }).join("");
+    paintTeamChips();
+    renderTeamTasks();
+  }
+  /* 未接通的操作：统一提示「功能开发中，敬请期待」。只改本页文字 + 弹一个 2.6 秒的 toast，
+     不发 fetch / XHR、不写存储、不改任何 mock 状态。 */
+  var TEAM_OPS = {
+    "new-task": "新建任务",
+    "edit-roles": "调整主责与备份",
+    "training": "发起培训考核",
+    "dispatch": "派单给外援",
+    "token": "申请长期只写令牌"
+  };
+  function teamPlaceholder(op) {
+    var label = TEAM_OPS[op] || "该操作";
+    var msg = "功能开发中，敬请期待";
+    var hint = document.getElementById("teamHint");
+    if (hint) {
+      hint.textContent = "「" + label + "」" + msg + "（预览版只展示布局，未接后端，也没有发出任何请求）。";
+      hint.className = "cthint on";
+    }
+    toast(msg);
+    return msg;
+  }
+  /* 视图切换：项目墙（默认）/ 研发团队。两者互斥显示，项目墙的既有逻辑一行不改。 */
+  function circleShowTeam(on) {
+    teamOpen = !!on;
+    var t = document.getElementById("circleTeam");
+    var vb = document.getElementById("circleViewBar");
+    if (!teamOpen) {
+      if (t) t.hidden = true;
+      if (vb) vb.hidden = false;
+      renderCircle();                 /* 回项目墙：沿用原来的重绘（筛选 / 卡片 / 计数） */
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    ["circleWallNote", "circleBar", "circleGrid", "circleRule"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+    var det = document.getElementById("circleDetail");
+    if (det) { det.hidden = true; det.textContent = ""; }
+    if (vb) vb.hidden = true;
+    if (t) t.hidden = false;
+    renderTeam();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  /* 研发团队的筛选 / 展开项回到初始（锁定与重新解锁用） */
+  function teamReset() {
+    TEAM = JSON.parse(JSON.stringify(TEAM_SEED));
+    teamFilter = "all";
+    teamOpenId = null;
+    teamOpen = false;
+  }
+  function wireTeam() {
+    var v = document.getElementById("view-circle");
+    if (v) v.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cview]"); if (!b) return;
+      circleShowTeam(b.getAttribute("data-cview") === "team");
+    });
+    var ops = document.getElementById("teamOps");
+    if (ops) ops.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-team-op]"); if (!b) return;
+      teamPlaceholder(b.getAttribute("data-team-op"));
+    });
+    var chips = document.getElementById("teamTaskChips");
+    if (chips) chips.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-tf]"); if (!b) return;
+      teamFilter = b.getAttribute("data-tf");
+      teamOpenId = null;
+      paintTeamChips();
+      renderTeamTasks();
+    });
+    var list = document.getElementById("teamTaskList");
+    if (list) list.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-tt-b]"); if (!b) return;
+      var id = b.getAttribute("data-tt-b");
+      teamOpenId = (teamOpenId === id) ? null : id;
+      renderTeamTasks();
+    });
   }
 
   /* ================= 📜 公告 / 规则 / 功能变更记录（纯前端示例数据） =================
@@ -6856,6 +7321,7 @@
     wireMacro();
     wireAssets();
     wireCircle();
+    wireTeam();
 
     /* 会话过期立刻收起私有模块：解锁状态下页面可见时每 5 分钟问一次 /auth/status */
     setInterval(function () {

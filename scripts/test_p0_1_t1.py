@@ -23,6 +23,7 @@ feed.json / macro.json / echarts 全走同目录本地文件。
   [12] 🏷️ 彩色状态标签：五色渲染 / 码点边界 / 嵌套与未知颜色 / XSS 拦截 / 深浅色对比度 / 锁定即清（本轮新增）
   [13] /private 返回 401：清本地旧 token + 锁回；重新解锁后旧票迟到的 401 不得误删新 token（本轮新增）
   [14] 圈子 v1 纯前端预览：状态流转 / 新增留言（链接协议白名单 + XSS）/ 锁定即清（DOM 与内存态）/ ai-room-read 三重校验
+  [15] 研发团队前端 Mock：五大区块 / 占位交互（功能开发中，敬请期待）/ 零请求 / 脱敏 / 深浅色对比度 / 锁定即清 / 390×844
 
 脚本里没有任何真实 PIN、token、账号或私人数据：解锁用的是测试副本里的假 token，
 私有数据全部是标注 TEST-ONLY 的假值。
@@ -98,6 +99,52 @@ def make_xss_root(root):
     for old, new in reps:
         if html.count(old) != 1:
             raise RuntimeError("XSS 夹具找不到唯一锚点（index.html 改过了）: " + old[:40])
+        html = html.replace(old, new)
+    (d / "index.html").write_text(html, encoding="utf-8")
+    try:
+        import os
+        os.symlink((pathlib.Path(root) / "public").resolve(), d / "public")
+    except OSError:
+        import shutil
+        shutil.copytree(pathlib.Path(root) / "public", d / "public")
+    return d
+
+
+def make_team_probe_root(root):
+    """复制一份站点根：只把「研发团队」mock 里的可展示字段换成攻击载荷 / 非法数值，
+    然后原样跑线上渲染代码（TEAM 渲染层一行不改）。
+
+    验证的是：真接口将来把字段回填成什么，都不会变成 HTML / 事件属性 / 注入的 style 宽度；
+    百分比必须是 0–100 的整数，计数必须是非负整数。
+    """
+    d = pathlib.Path(tempfile.mkdtemp(prefix="p0-1-t1-team-"))
+    html = (pathlib.Path(root) / "index.html").read_text(encoding="utf-8")
+    reps = [
+        ('{ key: "product", name: "产品负责人", owner: "成员 A", backup: "成员 D", state: "已认领", stateCls: "green",',
+         '{ key: "%s", name: "%s", owner: "%s", backup: "%s", state: "%s", stateCls: "%s",'
+         % (XSS_P, XSS_S, XSS_P, XSS_P, XSS_P, XSS_TAG.format("state"))),
+        ('{ id: "T-101", name: "项目卡筛选回归补测", owner: "见习席位 S3", backup: "成员 B", status: "review", hours: "4h",',
+         '{ id: "%s", name: "%s", owner: "%s", backup: "%s", status: "%s", hours: "%s",'
+         % (XSS_P, XSS_S, XSS_P, XSS_P, XSS_TAG.format("tstat"), XSS_P)),
+        ('note: "只补反例用例，不改产品代码；补完由主责集成。",',
+         'note: "%s",' % XSS_S),
+        ('{ name: "成员 A", pct: 35, level: "正常", levelCls: "blue", tasks: 2 },',
+         '{ name: "%s", pct: 9999, level: "%s", levelCls: "%s", tasks: -7 },'
+         % (XSS_P, XSS_P, XSS_TAG.format("lv"))),
+        ('{ name: "成员 B", pct: 78, level: "高负荷", levelCls: "yellow", tasks: 5 },',
+         '{ name: "%s", pct: "abc", level: "高负荷", levelCls: "yellow", tasks: 5 },' % XSS_S),
+        ('{ name: "外部顾问 E1", pct: 15, level: "空闲", levelCls: "green", tasks: 1 }',
+         '{ name: "%s", pct: -20, level: "空闲", levelCls: "green", tasks: 1 }' % XSS_S),
+        ('skills: [["组件拆分", 60], ["样式变量整理", 45], ["回归脚本阅读", 30]],',
+         'skills: [["%s", 60], ["%s", -9], ["%s", 120]],' % (XSS_P, XSS_S, XSS_TAG.format("sk"))),
+        ('boundary: "仅限脱敏复现 / 测试设计 / UI 评估；不碰凭证与生产",',
+         'boundary: "%s",' % XSS_P),
+        ('claim: "示例任务 T-108 脱敏复现（演示）",',
+         'claim: "%s",' % XSS_S),
+    ]
+    for old, new in reps:
+        if html.count(old) != 1:
+            raise RuntimeError("研发团队 XSS 夹具找不到唯一锚点（index.html 改过了）: " + old[:48])
         html = html.replace(old, new)
     (d / "index.html").write_text(html, encoding="utf-8")
     try:
@@ -382,6 +429,20 @@ def inject_token(ctx):
     ctx.add_init_script(
         "try{localStorage.setItem('mr7-auth-v1',JSON.stringify({token:'preview-test-token',exp:0}));}catch(e){}"
     )
+
+
+def inject_net_counter(ctx):
+    """只读计数器：包住 fetch / XMLHttpRequest.open，数页面到底发了几个网络请求。
+    页面代码一行不改；计数只增不改，用来证明「占位操作没发请求」。"""
+    ctx.add_init_script("""
+try {
+  window.__nw = 0;
+  var of = window.fetch;
+  if (of) window.fetch = function () { window.__nw++; return of.apply(this, arguments); };
+  var oo = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function () { window.__nw++; return oo.apply(this, arguments); };
+} catch (e) {}
+""")
 
 
 def collect(page, bag):
@@ -2057,6 +2118,394 @@ def run(root):
             ctx.close()
         finally:
             httpd5.shutdown()
+
+        # --- 15 研发团队（前端 Mock：角色 / 负荷 / 任务板 / 成长记录 / 外援） ---
+        print("\n[15] 研发团队 · 桌面 / 占位交互 / 零请求 / 锁定清空")
+        st = {"login_token": "preview-test-token"}
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        stub_api(ctx, st)
+        inject_token(ctx)
+        inject_net_counter(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        dialogs = []
+        pg.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
+        calls = []
+        pg.on("request", lambda r: calls.append((time.time(), r.resource_type, r.url)))
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+
+        pg.click('#tabs .tab[data-group="circle"]')
+        pg.wait_for_timeout(400)
+        t_team = time.time()
+        check("[t1] 默认仍是项目墙（7 张示例卡）",
+              pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 7)
+        check("[t1] 研发团队入口可见",
+              pg.eval_on_selector("#circleViewBar [data-cview='team']",
+                                  "e => e.getBoundingClientRect().width > 0") is True)
+        entry_txt = pg.eval_on_selector("#circleViewBar [data-cview='team']", "e => e.textContent") or ""
+        check("[t1] 入口文案写明是研发团队布局预览", "研发团队" in entry_txt and "预览" in entry_txt, entry_txt)
+        check("[t1] 入口在项目墙卡片之前（圈子顶部）",
+              pg.evaluate("""() => {
+                const b = document.querySelector('#circleViewBar [data-cview="team"]').getBoundingClientRect();
+                const g = document.getElementById('circleGrid').getBoundingClientRect();
+                return b.bottom <= g.top + 1;
+              }"""))
+
+        pg.evaluate("window.__nw = 0")
+        pg.click("#circleViewBar [data-cview='team']")
+        pg.wait_for_timeout(500)
+
+        check("[t1] 进入研发团队：项目墙收起",
+              pg.eval_on_selector("#circleGrid", "e => e.hidden") is True
+              and pg.eval_on_selector("#circleBar", "e => e.hidden") is True
+              and pg.eval_on_selector("#circleRule", "e => e.hidden") is True)
+        counts = [pg.eval_on_selector_all(s, "e => e.length") for s in
+                  ("#teamRoles .trole", "#teamLoads .tload", "#teamTaskList .ttask",
+                   "#teamGrowth .tseat", "#teamOutside .tout")]
+        check("[t1] 五大区块：角色 8 / 负荷 8 / 任务 8 / 见习席位 3 / 外援 5",
+              counts == [8, 8, 8, 3, 5], counts)
+        t_text = pg.eval_on_selector("#circleTeam", "e => e.innerText") or ""
+        check("[t1] 五个区块标题都在",
+              all(k in t_text for k in ("角色 · 主责与备份", "成员负荷概览", "任务认领与状态板",
+                                        "二级席位能力成长", "外援协作席位")), t_text[:200])
+        check("[t1] 页面写明是虚构数据 + 未接后端",
+              "虚构" in t_text and "没接" in t_text and "不发任何请求" in t_text)
+        check("[t1] 桌面无横向溢出",
+              pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") is True,
+              pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+        pg.screenshot(path=str(SHOTS / "41-team-desktop.png"), full_page=True)
+
+        # --- 15-A 角色 / 负荷 ---
+        roles = pg.evaluate("""() => [...document.querySelectorAll('#teamRoles .trole')].map(r => ({
+            name: (r.querySelector('.trole-h span') || {}).textContent || '',
+            tags: [...r.querySelectorAll('.trole-b .tk')].map(e => e.textContent.trim()),
+            vals: [...r.querySelectorAll('.trole-b .tv')].map(e => e.textContent.trim()),
+            duty: (r.querySelector('.trole-d') || {}).textContent || ''
+          }))""")
+        check("[t2] 每项角色都有「主责 + 备份」两个标签",
+              all(r["tags"] == ["主责", "备份"] for r in roles), roles[0]["tags"])
+        check("[t2] 每项角色的主责 / 备份都不为空且不是同一人",
+              all(r["vals"][0] and r["vals"][1] and r["vals"][0] != r["vals"][1] for r in roles),
+              [r["vals"] for r in roles if not (r["vals"][0] and r["vals"][1])])
+        check("[t2] 主责与备份都写成虚构席位",
+              all(any(k in v for k in ("成员", "见习席位", "外部顾问", "自动化协作者"))
+                  for r in roles for v in r["vals"]))
+        want_roles = ["产品负责人", "项目协调 / 验收", "架构 / 技术负责人", "前端实现",
+                      "服务端 / Worker 实现", "UI / 体验", "测试 / 安全", "场外补位"]
+        check("[t2] 八个角色齐全（含场外补位）", [r["name"] for r in roles] == want_roles,
+              [r["name"] for r in roles])
+        check("[t2] 每个角色都写了负责范围", all(len(r["duty"]) >= 8 for r in roles))
+        check("[t2] 角色状态只用 已认领 / 待确认 / 只读 三种",
+              set(pg.eval_on_selector_all("#teamRoles .status-tag", "e => e.map(x => x.textContent.trim())"))
+              <= {"已认领", "待确认", "只读"})
+
+        loads = pg.evaluate("""() => [...document.querySelectorAll('#teamLoads .tload')].map(l => ({
+            name: l.querySelector('.tload-h b').textContent.trim(),
+            level: (l.querySelector('.status-tag') || {}).textContent || '',
+            num: (l.querySelector('.tload-n') || {}).textContent || '',
+            w: (l.querySelector('.tbar i') || {style: {}}).style.width,
+            cls: (l.querySelector('.tbar') || {}).className || ''
+          }))""")
+        check("[t2] 负荷条宽度全是 0–100% 的整数",
+              all(re.fullmatch(r"(100|\d{1,2})%", l["w"]) for l in loads), [l["w"] for l in loads])
+        check("[t2] 三档状态都出现（空闲 / 正常 / 高负荷）",
+              {"空闲", "正常", "高负荷"} <= set(l["level"] for l in loads), [l["level"] for l in loads])
+        b_load = [l for l in loads if l["name"] == "成员 B"][0]
+        check("[t2] 示例负荷与条宽一致（成员 B 78%）", b_load["w"] == "78%" and "78%" in b_load["num"], b_load)
+        check("[t2] 高负荷 / 空闲用不同颜色条",
+              "lv-high" in [l for l in loads if l["level"] == "高负荷"][0]["cls"]
+              and "lv-idle" in [l for l in loads if l["level"] == "空闲"][0]["cls"])
+        check("[t2] 每人写了在手任务数",
+              all("在手" in l["num"] and "项" in l["num"] for l in loads), [l["num"] for l in loads][:3])
+
+        # --- 15-B 任务板：字段 / 筛选 / 展开 ---
+        task_cards = pg.evaluate("""() => [...document.querySelectorAll('#teamTaskList .ttask')].map(t => ({
+            id: t.getAttribute('data-ttask'),
+            meta: (t.querySelector('.tt-m') || {}).textContent || '',
+            status: (t.querySelector('.status-tag') || {}).textContent || ''
+          }))""")
+        check("[t3] 每张任务卡都有任务号 / 认领 / 备份 / 预计工时",
+              all(c["id"] and "认领" in c["meta"] and "备份" in c["meta"]
+                  and "预计" in c["meta"] and re.search(r"\d+h", c["meta"]) for c in task_cards),
+              [c["meta"] for c in task_cards][:2])
+        check("[t3] 任务状态只用四档",
+              set(c["status"] for c in task_cards) <= {"待认领", "进行中", "待验收", "已完成"},
+              set(c["status"] for c in task_cards))
+        chip_counts = pg.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#teamTaskChips .chip')]
+            .map(b => [b.textContent.trim().split(' ')[0], Number(b.querySelector('.c').textContent)]))""")
+        check("[t3] 筛选条 5 档且计数正确",
+              chip_counts == {"全部": 8, "待认领": 1, "进行中": 4, "待验收": 2, "已完成": 1}, chip_counts)
+        pg.click('#teamTaskChips [data-tf="review"]')
+        pg.wait_for_timeout(250)
+        rev_ids = pg.eval_on_selector_all("#teamTaskList .ttask", "e => e.map(x => x.getAttribute('data-ttask'))")
+        check("[t3] 「待验收」筛选只剩 2 张（T-101 / T-108）", rev_ids == ["T-101", "T-108"], rev_ids)
+        check("[t3] 筛选按钮 aria-pressed 跟着走",
+              pg.eval_on_selector('#teamTaskChips [data-tf="review"]', "e => e.getAttribute('aria-pressed')") == "true")
+        pg.click("#teamTaskList .tt-hb")
+        pg.wait_for_timeout(250)
+        det = pg.evaluate("""() => { const d = document.querySelector('#teamTaskList .tt-d');
+            return d ? { keys: [...d.querySelectorAll('.k')].map(e => e.textContent.trim()), text: d.textContent }
+                     : { keys: [], text: '' }; }""")
+        check("[t3] 点任务展开详情：说明 / 依赖 / 脱敏材料 / 验收口径",
+              det["keys"] == ["说明", "依赖", "脱敏材料", "验收口径"], det["keys"])
+        check("[t3] 详情写明只给脱敏材料", "脱敏" in det["text"])
+        check("[t3] 展开后 aria-expanded=true",
+              pg.eval_on_selector("#teamTaskList .tt-hb", "e => e.getAttribute('aria-expanded')") == "true")
+        pg.click("#teamTaskList .tt-hb")
+        pg.wait_for_timeout(200)
+        check("[t3] 再点一次收起详情", pg.eval_on_selector_all("#teamTaskList .tt-d", "e => e.length") == 0)
+        pg.click('#teamTaskChips [data-tf="all"]')
+        pg.wait_for_timeout(200)
+        check("[t3] 回「全部」恢复 8 张", pg.eval_on_selector_all("#teamTaskList .ttask", "e => e.length") == 8)
+        pg.screenshot(path=str(SHOTS / "42-team-tasks.png"))
+
+        # --- 15-C 二级席位成长 ---
+        seats = pg.evaluate("""() => [...document.querySelectorAll('#teamGrowth .tseat')].map(g => ({
+            name: (g.querySelector('.tseat-h b') || {}).textContent || '',
+            phase: (g.querySelector('.tseat-h .status-tag') || {}).textContent || '',
+            skills: [...g.querySelectorAll('.tskill')].map(s => (s.querySelector('.pc') || {}).textContent || ''),
+            records: g.querySelectorAll('.trec-r').length,
+            text: g.textContent
+          }))""")
+        check("[t4] 三个见习席位（S1 / S2 / S3）",
+              [s["name"] for s in seats] == ["见习席位 S1", "见习席位 S2", "见习席位 S3"],
+              [s["name"] for s in seats])
+        check("[t4] 每个席位都有技能树（≥ 3 项）", all(len(s["skills"]) >= 3 for s in seats))
+        check("[t4] 技能百分比全是 0–100%",
+              all(re.fullmatch(r"(100|\d{1,2})%", x) for s in seats for x in s["skills"]),
+              [s["skills"] for s in seats])
+        check("[t4] 每个席位都有试单 / 培训记录（≥ 3 条）", all(s["records"] >= 3 for s in seats),
+              [s["records"] for s in seats])
+        check("[t4] 每个席位都写了成长阶段与待解锁能力",
+              all(s["phase"] and "待解锁" in s["text"] and "试单" in s["text"] and "培训" in s["text"]
+                  for s in seats), [(s["phase"], "待解锁" in s["text"]) for s in seats])
+
+        # --- 15-C2 外援协作席位 ---
+        outs = pg.evaluate("""() => [...document.querySelectorAll('#teamOutside .tout')].map(o => ({
+            name: (o.querySelector('.tout-h b') || {}).textContent || '',
+            tags: [...o.querySelectorAll('.tout-h .status-tag')].map(t => t.textContent.trim()),
+            text: o.textContent
+          }))""")
+        check("[t5] 外援席位 5 个（外部顾问 3 + 自动化协作者 2）",
+              len(outs) == 5
+              and sum(1 for o in outs if o["name"].startswith("外部顾问")) == 3
+              and sum(1 for o in outs if o["name"].startswith("自动化协作者")) == 2,
+              [o["name"] for o in outs])
+        check("[t5] 每个外援都标「只读」", all("只读" in o["tags"] for o in outs), [o["tags"] for o in outs])
+        check("[t5] 每个外援都写了协作边界（脱敏 / 测试设计 / UI 评估 / 校对）",
+              all("边界" in o["text"] and ("脱敏" in o["text"] or "UI" in o["text"]) for o in outs),
+              [o["text"][:40] for o in outs])
+        check("[t5] 每个外援都写「写权限：无」", all("写权限：无" in o["text"] for o in outs))
+        team_inner = pg.eval_on_selector("#circleTeam", "e => e.innerText") or ""
+        check("[t5] 外援区写明不碰凭证与生产", "凭证" in team_inner and "生产权限" in team_inner)
+
+        # --- 15-D 脱敏校验 ---
+        team_all = pg.eval_on_selector("#circleTeam", "e => e.textContent") or ""
+        banned = ("MR.LAI", "MR.7", "P7", "M7", "C7", "Muse", "Cue", "TeleAgent",
+                  "ai-room", "Northwest", "l37.loc", "github.com")
+        hit = [b for b in banned if b in team_all]
+        check("[t5] 全页没有真实代号 / 真实项目名 / 真实域名", hit == [], hit)
+        check("[t5] 没有生成任何外链（示例规程只作纯文本）",
+              pg.eval_on_selector_all("#circleTeam a", "e => e.length") == 0)
+        check("[t5] 示例链接只用 example.com", "https://example.com/" in team_all)
+
+        # --- 15-E 占位交互：功能开发中，敬请期待 ---
+        ops = (("new-task", "新建任务"), ("edit-roles", "调整主责与备份"), ("training", "发起培训考核"),
+               ("dispatch", "派单给外援"), ("token", "申请长期只写令牌"))
+        for key, label in ops:
+            pg.click('#teamOps [data-team-op="%s"]' % key)
+            pg.wait_for_timeout(180)
+            tt = pg.eval_on_selector("#toast", "e => [e.classList.contains('show'), e.textContent]")
+            check("[t6] 「%s」弹出「功能开发中，敬请期待」" % label,
+                  tt == [True, "功能开发中，敬请期待"], tt)
+            hint = pg.eval_on_selector("#teamHint", "e => [e.className, e.textContent]")
+            check("[t6] 「%s」页面内提示条同步点出这项操作" % label,
+                  label in hint[1] and "功能开发中，敬请期待" in hint[1] and "on" in hint[0], hint)
+        check("[t6] 提示条是 aria-live（不阻塞操作）",
+              pg.eval_on_selector("#teamHint", "e => e.getAttribute('aria-live')") == "polite")
+        check("[t6] 五个操作按钮都在且可见",
+              pg.eval_on_selector_all("#teamOps .tbtn", "e => e.length") == 5
+              and pg.eval_on_selector_all("#teamOps .tbtn", "e => e.every(b => b.getBoundingClientRect().width > 0)") is True)
+        pg.screenshot(path=str(SHOTS / "43-team-toast.png"))
+
+        # --- 15-F 零请求实证 ---
+        check("[t7] 进入 + 筛选 + 展开 + 5 次占位点击：fetch / XHR 共 0 次",
+              pg.evaluate("window.__nw") == 0, pg.evaluate("window.__nw"))
+        backend = [c for c in calls if c[0] > t_team and
+                   (c[1] in ("xhr", "fetch") or "api.l37.loc.cc" in c[2] or "room.l37.loc.cc" in c[2])]
+        check("[t7] 请求记录里也没有任何后端调用", backend == [], backend[:4])
+        check("[t7] 没有弹任何对话框 / alert", dialogs == [], dialogs)
+        check("[t7] 全程无 JS 报错", errs == [], errs)
+
+        # --- 15-G 深浅色可读性（WCAG 相对亮度） ---
+        contrast_js = r"""() => {
+          const lum = (c) => { const m = c.match(/\d+(\.\d+)?/g).map(Number);
+            const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+            return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+          const ratio = (a, b) => { const x = lum(a), y = lum(b), hi = Math.max(x, y), lo = Math.min(x, y);
+            return (hi + 0.05) / (lo + 0.05); };
+          const panel = getComputedStyle(document.querySelector('#teamRoles').closest('.tblk')).backgroundColor;
+          const bar = getComputedStyle(document.getElementById('teamOps')).backgroundColor;
+          const col = (s) => getComputedStyle(document.querySelector(s)).color;
+          return {
+            theme: document.documentElement.getAttribute('data-theme'),
+            tv: ratio(col('#teamRoles .tv'), panel),
+            duty: ratio(col('#teamRoles .trole-d'), panel),
+            loadn: ratio(col('#teamLoads .tload-n'), panel),
+            pc: ratio(col('#teamGrowth .pc'), panel),
+            hint: ratio(col('#teamHint'), bar)
+          };
+        }"""
+        c_dark = pg.evaluate(contrast_js)
+        check("[t8] 暗色：角色正文 ≥ 7:1", c_dark["theme"] == "dark" and c_dark["tv"] >= 7, c_dark)
+        check("[t8] 暗色：次要文字 ≥ 4.5:1",
+              min(c_dark["duty"], c_dark["loadn"], c_dark["pc"], c_dark["hint"]) >= 4.5, c_dark)
+        pg.click("#themeBtn")
+        pg.wait_for_timeout(350)
+        c_light = pg.evaluate(contrast_js)
+        check("[t8] 切到浅色后重算对比度", c_light["theme"] == "light", c_light["theme"])
+        check("[t8] 浅色：角色正文 ≥ 7:1", c_light["tv"] >= 7, c_light)
+        check("[t8] 浅色：次要文字 ≥ 4.5:1",
+              min(c_light["duty"], c_light["loadn"], c_light["pc"], c_light["hint"]) >= 4.5, c_light)
+        check("[t8] 浅色下研发团队仍无横向溢出",
+              pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") is True)
+        pg.screenshot(path=str(SHOTS / "44-team-light.png"), full_page=True)
+        pg.click("#themeBtn")
+        pg.wait_for_timeout(250)
+
+        # --- 15-H 锁定即清 / 重新解锁回干净初始态 ---
+        pg.evaluate("document.getElementById('lockBtn').click()")
+        pg.wait_for_timeout(700)
+        check("[t9] 锁定后研发团队视图收起",
+              pg.eval_on_selector("#circleTeam", "e => e.hidden") is True)
+        ids = ("teamRoles", "teamLoads", "teamTaskChips", "teamTaskList", "teamGrowth", "teamOutside")
+        check("[t9] 锁定后五个区块容器全空",
+              all((pg.eval_on_selector("#" + i, "e => e.textContent") or "") == "" for i in ids),
+              [(i, pg.eval_on_selector("#" + i, "e => e.textContent")) for i in ids])
+        team_after = pg.evaluate("""() => {
+          const c = document.getElementById('circleTeam').cloneNode(true);
+          c.querySelectorAll('.cnote, #teamHint').forEach(e => e.remove());
+          return c.textContent;
+        }""") or ""
+        names = ("成员 A", "成员 B", "见习席位", "外部顾问", "自动化协作者", "T-101", "T-108")
+        check("[t9] 锁定后研发团队数据区不留任何成员名 / 任务号",
+              [n for n in names if n in team_after] == [], [n for n in names if n in team_after])
+        check("[t9] 锁定后提示条回到默认文案",
+              "新建任务" not in (pg.eval_on_selector("#teamHint", "e => e.textContent") or "")
+              and pg.eval_on_selector("#teamHint", "e => e.className") == "cthint")
+        check("[t9] 锁定后项目卡也归零（旧功能不变）",
+              pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 0)
+
+        pg.click("#lockBtn")
+        pg.wait_for_timeout(300)
+        pg.fill("#pinInput", "1234")
+        pg.click(".pinkey.ok")
+        pg.wait_for_timeout(1600)
+        check("[t9] 重新解锁成功", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "锁定")
+        pg.click('#tabs .tab[data-group="circle"]')
+        pg.wait_for_timeout(400)
+        check("[t9] 重新解锁后先看到项目墙 7 张卡",
+              pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 7)
+        pg.click("#circleViewBar [data-cview='team']")
+        pg.wait_for_timeout(400)
+        check("[t9] 重新解锁后研发团队回到初始：8 张任务 / 筛选在「全部」/ 无展开项",
+              pg.eval_on_selector_all("#teamTaskList .ttask", "e => e.length") == 8
+              and pg.eval_on_selector('#teamTaskChips [data-tf="all"]', "e => e.getAttribute('aria-pressed')") == "true"
+              and pg.eval_on_selector_all("#teamTaskList .tt-d", "e => e.length") == 0)
+        check("[t9] 重新解锁后提示条是初始文案",
+              pg.eval_on_selector("#teamHint", "e => e.className") == "cthint")
+        pg.screenshot(path=str(SHOTS / "45-team-after-relock.png"))
+        check("[t9] 锁定 / 重解锁路径无 JS 报错", errs == [], errs)
+        ctx.close()
+
+        # --- 15-I 手机端 390x844 ---
+        print("\n  [15-I] 手机端 390x844 · 研发团队")
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        stub_api(ctx, st)
+        inject_token(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+        pg.click('#tabs .tab[data-group="circle"]')
+        pg.wait_for_timeout(400)
+        check("[t11] 手机端入口可见且无横向溢出",
+              pg.eval_on_selector("#circleViewBar [data-cview='team']", "e => e.getBoundingClientRect().width > 0") is True
+              and pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
+              pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+        pg.click("#circleViewBar [data-cview='team']")
+        pg.wait_for_timeout(500)
+        check("[t11] 手机端五大区块都在",
+              pg.eval_on_selector_all("#teamRoles .trole", "e => e.length") == 8
+              and pg.eval_on_selector_all("#teamLoads .tload", "e => e.length") == 8
+              and pg.eval_on_selector_all("#teamTaskList .ttask", "e => e.length") == 8
+              and pg.eval_on_selector_all("#teamGrowth .tseat", "e => e.length") == 3
+              and pg.eval_on_selector_all("#teamOutside .tout", "e => e.length") == 5)
+        check("[t11] 手机端无横向溢出",
+              pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") is True,
+              pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+        check("[t11] 手机端 5 个操作按钮都在视口宽度内",
+              pg.evaluate("""() => [...document.querySelectorAll('#teamOps .tbtn')].every(b => {
+                const r = b.getBoundingClientRect();
+                return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 1;
+              })"""))
+        pg.click('#teamOps [data-team-op="dispatch"]')
+        pg.wait_for_timeout(220)
+        check("[t11] 手机端点「派单给外援」也弹统一提示",
+              pg.eval_on_selector("#toast", "e => [e.classList.contains('show'), e.textContent]") == [True, "功能开发中，敬请期待"],
+              pg.eval_on_selector("#toast", "e => [e.classList.contains('show'), e.textContent]"))
+        pg.screenshot(path=str(SHOTS / "46-team-mobile.png"), full_page=True)
+        pg.screenshot(path=str(SHOTS / "47-team-mobile-toast.png"))
+        check("[t11] 手机端无 JS 报错", errs == [], errs)
+        ctx.close()
+
+        # --- 15-J 不可信字段转义 / 非法百分比（探针副本） ---
+        print("\n  [15-J] 研发团队不可信字段：转义与百分比收敛")
+        team_root = make_team_probe_root(root)
+        httpd6, base6 = serve(team_root)
+        try:
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+            stub_api(ctx, st)
+            inject_token(ctx)
+            pg = ctx.new_page()
+            errs = []
+            collect(pg, errs)
+            dialogs = []
+            pg.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
+            pg.goto(base6 + "/index.html", wait_until="networkidle")
+            pg.wait_for_timeout(1300)
+            pg.click('#tabs .tab[data-group="circle"]')
+            pg.wait_for_timeout(300)
+            pg.click("#circleViewBar [data-cview='team']")
+            pg.wait_for_timeout(400)
+            check("[t10] 载荷文案按纯文本原样显示",
+                  "<img src=x" in (pg.eval_on_selector("#teamRoles", "e => e.textContent") or ""),
+                  (pg.eval_on_selector("#teamRoles", "e => e.textContent") or "")[:120])
+            check("[t10] 没有生成 img / script / iframe / object / embed",
+                  pg.eval_on_selector_all("#circleTeam img, #circleTeam script, #circleTeam iframe, "
+                                          "#circleTeam object, #circleTeam embed", "e => e.length") == 0)
+            check("[t10] 没有 on* 事件属性",
+                  pg.evaluate("""() => [...document.querySelectorAll('#circleTeam *')]
+                    .every(e => [...e.attributes].every(a => !/^on/i.test(a.name)))"""))
+            check("[t10] 注入的 script 没有执行（window.__xss 未定义）",
+                  pg.evaluate("window.__xss") is None, pg.evaluate("typeof window.__xss"))
+            widths = pg.eval_on_selector_all("#teamLoads .tbar i", "e => e.map(x => x.style.width)")
+            check("[t10] 百分比收敛：9999→100% / 非数字→0% / 负数 -20→0%",
+                  widths == ["100%", "0%", "62%", "48%", "22%", "30%", "85%", "0%"], widths)
+            sk = pg.eval_on_selector_all("#teamGrowth .tseat:first-child .mb b", "e => e.map(x => x.style.width)")
+            check("[t10] 技能百分比同样收敛（-9→0% / 120→100%）", sk == ["60%", "0%", "100%"], sk)
+            check("[t10] 数值字段非法（在手 -7 项）也收敛成 0",
+                  "在手 0 项" in (pg.eval_on_selector("#teamLoads", "e => e.textContent") or ""))
+            check("[t10] 任务名 / 备注里的载荷也按纯文本显示",
+                  "<script>" in (pg.eval_on_selector("#teamTaskList", "e => e.textContent") or ""))
+            check("[t10] 没有弹出任何对话框", dialogs == [], dialogs)
+            check("[t10] 探针路径无 JS 报错", errs == [], errs)
+            ctx.close()
+        finally:
+            httpd6.shutdown()
 
         browser.close()
     httpd.shutdown()
