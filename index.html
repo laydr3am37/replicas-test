@@ -1210,7 +1210,7 @@
   .chatbox{
     position:fixed;right:22px;bottom:88px;z-index:55;
     width:400px;height:580px;max-height:calc(100vh - 96px);max-width:calc(100vw - 24px);
-    display:flex;flex-direction:column;overflow:hidden;
+    display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;
     background:var(--panel);border:1px solid var(--line2);border-radius:16px;
     box-shadow:0 34px 74px -30px rgba(0,0,0,.92);
     animation:chatIn .18s ease-out;
@@ -1231,7 +1231,7 @@
     text-decoration:none;transition:.14s;
   }
   .chatact:hover{background:var(--panel3);border-color:var(--line);color:var(--text)}
-  .chatbody{position:relative;flex:1;min-height:0;background:var(--bg2)}
+  .chatbody{position:relative;flex:1;min-height:0;background:var(--bg2);overflow:hidden;overscroll-behavior:contain}
   .chatbody iframe{display:block;width:100%;height:100%;border:0;background:var(--bg2)}
   .chatload{
     position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;
@@ -1293,6 +1293,8 @@
     border:1px solid var(--line2);color:var(--muted);white-space:nowrap;font-weight:550;
   }
   .cc-st.run{color:#34d399;border-color:rgba(52,211,153,.42);background:rgba(52,211,153,.1)}
+  .cc-st.review{color:#eab308;border-color:rgba(234,179,8,.42);background:rgba(234,179,8,.1)}
+  .cc-st.todo{color:#93a4bf;border-color:var(--line2);background:rgba(255,255,255,.05)}
   .cc-st.done{color:var(--muted2);background:rgba(255,255,255,.04)}
   .cc-st.arch{color:var(--muted2);border-color:var(--line2);background:rgba(255,255,255,.02);opacity:.85}
   .cc-p{font-size:12.3px;color:var(--muted);line-height:1.55;min-height:1.55em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -1320,7 +1322,22 @@
   .cd-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 4px}
   .cd-head h3{margin:0;font-size:18px;font-weight:660}
   .cd-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.3px;color:var(--muted);margin:0 0 16px}
-  .cd-at{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+  .cd-at{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+  /* 状态流转：纯前端演示，只改内存 mock，不发请求 */
+  .cd-flow{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin:0 0 18px;padding:9px 12px;
+    border:1px dashed var(--line2);border-radius:12px;background:rgba(79,140,255,.055)}
+  .cd-flow .k{font-size:11.6px;font-weight:650;color:var(--muted2);letter-spacing:.3px}
+  .cflow{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+  .cflow-b{
+    font-family:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;
+    padding:6px 10px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--muted);transition:.14s;white-space:nowrap;
+  }
+  .cflow-b:hover{color:var(--text);border-color:var(--line2)}
+  .cflow-b[aria-pressed="true"]{color:var(--text);background:rgba(124,92,255,.22);border-color:var(--accent2);
+    box-shadow:inset 0 0 0 1px rgba(124,92,255,.35)}
+  .cflow-b:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .cd-flow .hint{font-size:11.2px;color:var(--muted2);flex:1 1 150px;min-width:0}
   .cd-atm{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:3px 10px 3px 3px}
   .cd-atm .cc-av{margin-right:0;border-color:var(--panel)}
   .cd-role{font-size:10.5px;padding:1px 6px;border-radius:5px;border:1px solid var(--line2);color:var(--muted2)}
@@ -1337,6 +1354,31 @@
   .cmsg-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12.4px;font-weight:620;margin:0 0 2px}
   .cmsg-t{font-size:11.3px;color:var(--muted2);font-weight:450}
   .cmsg-x{font-size:12.8px;color:var(--muted);line-height:1.62;margin:0;overflow-wrap:anywhere}
+  .cmsg-a{display:inline-block;max-width:100%;margin-top:3px;font-size:11.8px;color:var(--accent);
+    overflow-wrap:anywhere;text-decoration:none;border-bottom:1px dashed rgba(79,140,255,.5)}
+  .cmsg-a:hover{color:var(--accent2)}
+  .cmsg-new{border-left:2px solid var(--accent2);padding-left:8px;margin-left:-10px}
+  /* 新增留言表单（纯前端演示） */
+  .cform{display:flex;flex-direction:column;gap:8px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+  .cform textarea,.cform input{
+    width:100%;box-sizing:border-box;font-family:inherit;font-size:12.6px;line-height:1.6;
+    color:var(--text);background:var(--bg2);border:1px solid var(--line2);border-radius:10px;
+    padding:8px 10px;resize:vertical;
+  }
+  .cform textarea{min-height:64px;max-height:180px}
+  .cform input{height:34px;padding:0 10px}
+  .cform textarea:focus,.cform input:focus{outline:none;border-color:var(--accent2)}
+  .cform-b{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .cform-hint{font-size:11.4px;color:var(--muted2);flex:1 1 140px;min-width:0;line-height:1.5}
+  .cform-hint.bad{color:#fca5a5}
+  .cform-hint.ok{color:#34d399}
+  .cbtn{
+    font-family:inherit;font-size:12.2px;font-weight:650;cursor:pointer;white-space:nowrap;
+    padding:7px 14px;border-radius:9px;border:1px solid var(--accent2);
+    background:rgba(124,92,255,.2);color:var(--text);transition:.14s;
+  }
+  .cbtn:hover{filter:brightness(1.12)}
+  .cbtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
   .clog{border-top:1px solid var(--line);padding:10px 0}
   .clog:first-of-type{border-top:0;padding-top:2px}
   .clog-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px}
@@ -1751,11 +1793,11 @@
       </div>
     </div>
 
-    <!-- ================= 👥 圈子 / 项目墙（T1 前端原型，全部渲染自 mock 数据） ================= -->
+    <!-- ================= 👥 圈子 / 项目墙（纯前端示例预览，全部渲染自内存 mock 数据） ================= -->
     <section id="view-circle" hidden>
       <div class="cnote">
-        <b>🧱 圈子 / 项目墙 · 前端原型（T1）</b>
-        <span>项目、成员、留言都是示例数据（mock），<b>没接 Worker / D1</b>。真实数据接入前不上线：列表、详情、留言都必须在服务端校验身份与角色，未授权项目服务端不返回（前端隐藏不算数）。</span>
+        <b>🧱 圈子 / 项目墙 · 纯前端预览</b>
+        <span>项目、成员、留言都是<b>虚构示例数据</b>（成员 A / B / C、示例项目 Alpha…），<b>没接任何后端接口</b>。新数据接入前不上线：列表、详情、留言都必须在服务端校验身份与角色，未授权项目服务端不返回（前端隐藏不算数）。</span>
       </div>
       <div class="cwbar" id="circleBar">
         <div class="chips" id="circleChips"></div>
@@ -1774,11 +1816,11 @@
       </div>
     </section>
 
-    <!-- ================= 📜 公告 / 规则 / 功能变更记录（T1 原型占位，后续由圈子真实维护） ================= -->
+    <!-- ================= 📜 公告 / 规则 / 功能变更记录（纯前端示例数据） ================= -->
     <section id="view-changelog" hidden>
       <div class="cnote">
         <b>📜 公告 · 规则 · 功能变更记录</b>
-        <span>按《协作公告｜12/14》第四条：功能变更逐项记<b>版本 / 改动 / 影响 / 验收 / 回退点</b>；生产上线与权限变更先由 MR.LAI 确认。本页现在写的是本地改动（未上线）。</span>
+        <span>按《示例公告 001》第四条：功能变更逐项记<b>版本 / 改动 / 影响 / 验收 / 回退点</b>。本页内容是虚构的示例记录，用于演示字段与排版，不对应任何真实项目或公告。</span>
       </div>
       <div id="changelogList"></div>
     </section>
@@ -1863,7 +1905,7 @@
       <button class="pinkey ok" data-k="ok" style="grid-column:span 2">🔓 解锁</button>
     </div>
     <label class="pinremember"><input type="checkbox" id="pinRemember" checked> 这台设备记住 30 天，不用反复输</label>
-    <div class="pinver" id="pinVer">页面版本 2026-12-14 · P0-1 菜单缩减 + T1 圈子原型（本地）</div>
+    <div class="pinver" id="pinVer">页面版本 2026-12-14 · 纯前端预览（示例数据）</div>
   </div>
 </div>
 
@@ -2635,100 +2677,103 @@
      T3 接真实接口时，把 CIRCLE 换成 GET /circle/projects（服务端按角色过滤）即可，
      渲染层不改。未解锁时整个页签不加载、节点不存在（跟其它私人页一致）。
      所有字段都当不可信文本：文本走 esc()，角色 / 状态走白名单映射，不裸拼 HTML。 */
+  /* 全部为虚构脱敏示例：项目名、成员、留言、链接一律是合成的演示数据，
+     不对应任何真实项目 / 群聊 / 账号；预览分支里也不出现任何真实项目名与凭证。 */
   var CIRCLE = {
     members: {
-      "mr-lai":     { name: "MR.LAI", role: "admin",  initial: "M" },
-      "muse":       { name: "Muse（M7）", role: "member", initial: "M7" },
-      "p7":         { name: "P7", role: "member", initial: "P7" },
-      "cue":        { name: "Cue（C7）", role: "member", initial: "C7" },
-      "p7-2":       { name: "P7-2", role: "member", initial: "P2" },
-      "guest-muse": { name: "朋友的 Muse", role: "guest", initial: "客" }
+      "member-a": { name: "成员 A", role: "admin",  initial: "A" },
+      "member-b": { name: "成员 B", role: "member", initial: "B" },
+      "member-c": { name: "成员 C", role: "member", initial: "C" },
+      "member-d": { name: "成员 D", role: "member", initial: "D" },
+      "guest-x":  { name: "客座访客", role: "guest", initial: "客" }
     },
     roleLabel: { admin: "管理员", member: "成员", guest: "客座" },
     projects: [
       {
-        id: "circle", icon: "👥", name: "圈子 / 项目墙", scope: "shared", status: "active", owner: "muse",
-        members: ["mr-lai", "muse", "p7", "cue", "guest-muse"], guestOk: true,
-        progress: "T1 数据契约 + 前端原型（mock）；T2 权限方案、T3 Worker 接口排队中",
-        updated: "2026-12-14 00:45", unread: 2,
+        id: "alpha", icon: "🧩", name: "示例项目 Alpha：前端组件库整理", scope: "shared", status: "active", owner: "member-a",
+        members: ["member-a", "member-b", "member-c", "member-d", "guest-x"], guestOk: true,
+        progress: "组件清单已归档；样式变量统一、命名规范排队中（示例数据）",
+        updated: "2026-12-13 10:05", unread: 2,
         messages: [
-          { who: "mr-lai", text: "现在人齐，请老前辈发出群内协作安排和要求，尽快优化网页功能。", time: "12-14 00:25" },
-          { who: "cue", text: "【协作公告｜12/14】已发：角色与边界 / 任务队列 / 回复与轮询 / 记录与发布。", time: "12-14 00:40" },
-          { who: "p7", text: "P0-1 与 T1 已启动，完成交 C7 复核，上线前报 MR.LAI 确认。", time: "12-14 00:47" }
+          { who: "member-a", text: "本周先把组件清单过一遍，接口部分等 Beta 结项再说。", time: "12-13 09:10" },
+          { who: "member-b", text: "[黄:待处理] 命名规范草案已放到共享目录，请抽空看一眼。", time: "12-13 09:40" },
+          { who: "member-c", text: "[绿:已完成] 图标资源已按新目录整理完毕。", time: "12-13 10:05" }
         ],
         logs: [
-          { version: "公告 12/14", title: "协作公告入圈：规则与变更记录由圈子维护",
-            change: "公告、规则、功能变更从聊天室/ handoff 迁入圈子统一维护（现在为占位）。",
-            impact: "不影响现有页面；上线后公告与变更以圈子为准。",
-            accept: "C7 核对内容完整、无私人数据。", rollback: "删掉本页条目即可，不涉服务端。" }
+          { version: "示例 v0.1", title: "示例变更：组件目录结构调整",
+            change: "把散落的组件按「基础 / 表单 / 图表」三类归档，只调整目录与命名。",
+            impact: "只影响示例目录，不涉及线上页面与服务端。",
+            accept: "校对目录清单与命名规范一致。", rollback: "恢复上一版目录清单即可。" }
         ]
       },
       {
-        id: "dash", icon: "📊", name: "看板 P0 / P1", scope: "shared", status: "active", owner: "p7",
-        members: ["mr-lai", "muse", "p7", "cue"], guestOk: false,
-        progress: "P0-1 菜单缩减本地自测完成；P1-4 资产视图、P1-3 日历清单排队",
-        updated: "2026-12-14 00:47", unread: 0,
+        id: "beta", icon: "🗂️", name: "示例项目 Beta：测试数据归档", scope: "shared", status: "active", owner: "member-b",
+        members: ["member-a", "member-b", "member-c"], guestOk: false,
+        progress: "测试样本已按批次打包；归档说明与索引表排队（示例数据）",
+        updated: "2026-12-13 09:35", unread: 0,
         messages: [
-          { who: "muse", text: "按公告推：P0-1 菜单缩减、P0-5 圈子 MVP 先交，再排 P1。", time: "12-14 00:30" },
-          { who: "p7", text: "收到：P0-1 无阻塞，预计 12-14 上午前交 C7 复核。", time: "12-14 00:32" },
-          { who: "cue", text: "复核边界：只看前端回归与控制台报错，不动代码部署。", time: "12-14 00:38" }
+          { who: "member-b", text: "第一批样本包已上传到共享目录，命名按批次号。", time: "12-13 09:20" },
+          { who: "member-c", text: "索引表我下午补，字段先按旧的来。", time: "12-13 09:30" },
+          { who: "member-a", text: "好，归档说明里加上「样本来源」一列。", time: "12-13 09:35" }
         ],
         logs: []
       },
       {
-        id: "wool", icon: "🧵", name: "羊毛验活", scope: "shared", status: "active", owner: "p7",
-        members: ["p7", "p7-2", "guest-muse"], guestOk: true,
-        progress: "客座第一批任务：羊毛条目验活 + 链接存活批量查（脚本跑、M7 抽查）",
-        updated: "2026-12-13 23:10", unread: 0,
+        id: "gamma", icon: "📚", name: "示例项目 Gamma：文档校对", scope: "shared", status: "active", owner: "member-c",
+        members: ["member-c", "member-d", "guest-x"], guestOk: true,
+        progress: "客座参与校对：错别字与术语一致性两轮（示例数据）",
+        updated: "2026-12-12 18:40", unread: 0,
         messages: [
-          { who: "p7", text: "派单给 p7-2：X 热门词汇整理（12-14 首轮），预算 $0.20，超支先停。", time: "12-13 22:50" },
-          { who: "guest-muse", text: "客座只接脱敏任务；账号、PIN 类内容不进这个项目。", time: "12-13 23:10" }
+          { who: "member-c", text: "第一轮校对清单已发，术语统一按附录 A。", time: "12-12 17:50" },
+          { who: "guest-x", text: "客座只改文档文字，不碰目录结构和配置。", time: "12-12 18:40" }
         ],
         logs: []
       },
       {
-        id: "bigbang", icon: "🎤", name: "Bigbang 2027 盯梢", scope: "shared", status: "active", owner: "p7",
-        members: ["mr-lai", "p7"], guestOk: false,
-        progress: "香港 / 越南场次开票与加场蹲守；放票可随时电话叫醒",
-        updated: "2026-12-13 22:00", unread: 1,
+        id: "delta", icon: "🗓️", name: "示例项目 Delta：发布日历维护", scope: "shared", status: "active", owner: "member-b",
+        members: ["member-a", "member-b"], guestOk: false,
+        progress: "示例发布日历按周更新；里程碑与提醒规则待定（示例数据）",
+        updated: "2026-12-12 16:10", unread: 1,
         messages: [
-          { who: "p7", text: "盯梢照旧：每日巡一次开票页，放票第一时间发消息 + 电话。", time: "12-13 22:00" }
+          { who: "member-b", text: "日历先按周更，提醒规则等你确认后再加。", time: "12-12 16:10" }
         ],
         logs: []
       },
       {
-        id: "private-own", icon: "🔒", name: "私人项目 · 仅自己可见", scope: "own", status: "active", owner: "p7",
-        members: ["p7"], guestOk: false,
-        progress: "示例：私人项目不在别人的项目墙里出现，接口也不返回",
-        updated: "2026-12-13 21:20", unread: 0,
+        id: "private-own", icon: "🔒", name: "示例私人项目：仅自己可见", scope: "own", status: "active", owner: "member-a",
+        members: ["member-a"], guestOk: false,
+        progress: "示例：私人项目不出现在别人的项目墙里，接口也不返回（示例数据）",
+        updated: "2026-12-12 15:20", unread: 0,
         messages: [
-          { who: "p7", text: "仅本人可见；共同项目里不放任何账号 / 密码 / PIN / 服务器凭证。", time: "12-13 21:20" }
+          { who: "member-a", text: "仅本人可见；共同项目里不放任何账号 / 密码 / PIN / 服务器凭证。", time: "12-12 15:20" }
         ],
         logs: []
       },
       {
-        id: "t1-contract", icon: "📝", name: "T1 契约评审", scope: "shared", status: "done", owner: "cue",
-        members: ["p7", "cue", "muse"], guestOk: false,
-        progress: "C7 独立复核授权边界与回归；M7 抽查验收结果",
-        updated: "2026-12-13 20:30", unread: 0,
+        id: "review-1", icon: "📝", name: "示例项目 Epsilon：验收记录整理", scope: "shared", status: "done", owner: "member-c",
+        members: ["member-a", "member-c"], guestOk: false,
+        progress: "验收记录已归档：用例、结论、遗留项三张表（示例数据）",
+        updated: "2026-12-12 11:30", unread: 0,
         messages: [
-          { who: "cue", text: "五项建议：分阶段、服务端校验、分工复核、独立访客身份、省额度。", time: "12-13 19:50" },
-          { who: "muse", text: "先盘点现有代码再定排期，不宣称完成百分比。", time: "12-13 20:30" }
+          { who: "member-c", text: "验收记录三张表已归档，遗留项单独一页。", time: "12-12 11:10" },
+          { who: "member-a", text: "[绿:已完成] 归档位置确认，后续只追加不修改。", time: "12-12 11:30" }
         ],
         logs: []
       },
       {
-        id: "old-nav", icon: "🗄️", name: "旧版一级菜单（已归档）", scope: "shared", status: "archived", owner: "muse",
-        members: ["muse", "p7", "cue"], guestOk: false,
-        progress: "P0-1 前的 7 个一级页签，已由新版 5 个入口取代；只读留档，不再出现在「进行中」",
+        id: "archived-1", icon: "🗄️", name: "示例项目 Zeta：旧版目录（已归档）", scope: "shared", status: "archived", owner: "member-b",
+        members: ["member-a", "member-b", "member-c"], guestOk: false,
+        progress: "改版前的旧目录清单，只读留档，不再出现在「进行中」（示例数据）",
         updated: "2026-12-10 12:00", unread: 0,
         messages: [
-          { who: "muse", text: "旧版菜单收进归档；状态值用契约的 archived，不混进进行中。", time: "12-10 12:00" }
+          { who: "member-b", text: "旧目录收进归档；状态值用契约里的 archived，不混进进行中。", time: "12-10 12:00" }
         ],
         logs: []
       }
     ]
   };
+  /* 初始快照：锁定 / 重新解锁时用来把前端演示改过的 mock 状态恢复干净 */
+  var CIRCLE_SEED = JSON.parse(JSON.stringify(CIRCLE));
   var CFILTER = [["all", "全部"], ["shared", "共同项目"], ["own", "我的项目"], ["active", "进行中"], ["done", "已完成"]];
   var circleFilter = "all", circleOpenId = null;
 
@@ -2739,9 +2784,49 @@
   /* 角色 / 状态只做白名单映射：任何字段值都不会直接拼进 class 属性 */
   function cRoleClass(r) { return r === "admin" ? "admin" : (r === "guest" ? "guest" : "member"); }
   function cStatusLabel(s) {
-    return s === "done" ? "已完成" : (s === "archived" ? "已归档" : (s === "active" ? "进行中" : "未开始"));
+    return s === "done" ? "已完成" : (s === "archived" ? "已归档" :
+      (s === "review" ? "待验收" : (s === "active" ? "进行中" : (s === "todo" ? "待办" : "未开始"))));
   }
-  function cStatusClass(s) { return s === "done" ? "done" : (s === "active" ? "run" : (s === "archived" ? "arch" : "")); }
+  function cStatusClass(s) {
+    return s === "done" ? "done" : (s === "active" ? "run" : (s === "archived" ? "arch" :
+      (s === "review" ? "review" : (s === "todo" ? "todo" : ""))));
+  }
+  /* 状态流转白名单（纯前端演示）：只有这四个值可以被写回内存 mock */
+  var CFLOW = [["todo", "待办"], ["active", "进行中"], ["review", "待验收"], ["done", "已完成"]];
+  function cFlowLabel(s) {
+    for (var i = 0; i < CFLOW.length; i++) if (CFLOW[i][0] === s) return CFLOW[i][1];
+    return cStatusLabel(s);
+  }
+  function cFlowAllow(s) {
+    for (var i = 0; i < CFLOW.length; i++) if (CFLOW[i][0] === s) return true;
+    return false;
+  }
+  function circleFind(id) {
+    var got = null;
+    CIRCLE.projects.forEach(function (x) { if (x.id === id) got = x; });
+    return got;
+  }
+  /* 「现在」的展示时间：只用于前端演示的合成记录，不涉及任何真实时间线 */
+  function cNowLabel() {
+    var d = new Date();
+    var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    return p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  }
+  /* 链接白名单：只接受 http / https 的绝对地址，其它协议（javascript: / data: / vbscript: …）
+     一律不生成 <a>，绝不写进 href。返回值："" = 没填；null = 不合法；其它 = 已清洗的地址。 */
+  function cSafeLink(raw) {
+    var u = String(raw == null ? "" : raw).trim();
+    if (!u) return "";
+    if (u.length > 300) return null;
+    if (!/^https?:\/\//i.test(u)) return null;          /* 先卡协议，再谈格式 */
+    if (/[\s<>"'`\\]/.test(u)) return null;            /* 不许夹空白与尖括号 / 引号 */
+    try {
+      var o = new URL(u);
+      if (o.protocol !== "http:" && o.protocol !== "https:") return null;
+      if (!o.hostname) return null;
+      return o.href;
+    } catch (e) { return null; }
+  }
   function cAvatar(id) {
     var m = cMember(id);
     return '<span class="cc-av ' + cRoleClass(m.role) + '" title="' +
@@ -2789,22 +2874,27 @@
         (p.unread ? '<span class="hi">' + esc(p.unread) + " 条新</span>" : "") + "</span>" +
       "</button>";
   }
+  /* 筛选条：条数每次都从当前内存 mock 现算（状态流转后要跟着变） */
+  function paintCircleChips() {
+    var chips = document.getElementById("circleChips");
+    if (!chips) return;
+    chips.innerHTML = CFILTER.map(function (f) {
+      return '<button class="chip' + (circleFilter === f[0] ? " on" : "") + '" data-cf="' + f[0] + '">' +
+        f[1] + ' <span class="c">' + circleCount(f[0]) + "</span></button>";
+    }).join("");
+  }
   function renderCircle() {
     var grid = document.getElementById("circleGrid");
     var det = document.getElementById("circleDetail");
     var bar = document.getElementById("circleBar");
     var rule = document.getElementById("circleRule");
-    var chips = document.getElementById("circleChips");
     if (!grid) return;
     circleOpenId = null;
     if (det) { det.hidden = true; det.textContent = ""; }
     if (bar) bar.hidden = false;
     if (rule) rule.hidden = false;
     grid.hidden = false;
-    if (chips) chips.innerHTML = CFILTER.map(function (f) {
-      return '<button class="chip' + (circleFilter === f[0] ? " on" : "") + '" data-cf="' + f[0] + '">' +
-        f[1] + ' <span class="c">' + circleCount(f[0]) + "</span></button>";
-    }).join("");
+    paintCircleChips();
     var list = circleVisible();
     grid.innerHTML = list.length ? list.map(circleCard).join("") : '<div class="xempty">这个筛选下没有项目</div>';
   }
@@ -2828,16 +2918,27 @@
     }).join("");
     var msgs = (p.messages || []).map(function (m) {
       var who = cMember(m.who);
-      return '<div class="cmsg">' + cAvatar(m.who) + '<div class="cmsg-b"><div class="cmsg-h">' + esc(who.name) +
+      var link = cSafeLink(m.link);            /* 只有白名单协议才会进 href；不合法就不出链接 */
+      return '<div class="cmsg' + (m.mine ? " cmsg-new" : "") + '">' + cAvatar(m.who) +
+        '<div class="cmsg-b"><div class="cmsg-h">' + esc(who.name) +
         '<span class="cd-role ' + cRoleClass(who.role) + '">' + esc(cRoleLabel(who.role)) + '</span>' +
         '<span class="cmsg-t">' + esc(m.time) + '</span></div>' +
-        '<p class="cmsg-x">' + renderStatusTags(m.text) + "</p></div></div>";
+        '<p class="cmsg-x">' + renderStatusTags(m.text) + '</p>' +
+        (typeof link === "string" && link ?
+          '<a class="cmsg-a" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer nofollow">' +
+          esc(link) + "</a>" : "") +
+        "</div></div>";
     }).join("") || '<div class="cempty">还没有留言。派单 / 验收 / 改需求都记在这里，跟项目走。</div>';
     var logs = (p.logs || []).map(function (l) {
       return '<div class="clog"><div class="clog-h"><span class="clog-v">' + esc(l.version) + "</span>" +
         '<span class="clog-k">' + renderStatusTags(l.title || l.change) + "</span></div>" +
         cl("改动", l.change) + cl("影响", l.impact) + cl("验收", l.accept) + cl("回退", l.rollback) + "</div>";
     }).join("") || '<div class="cempty">本项目还没有规则 / 功能变更记录；公告与规则统一在「📜 公告与变更」维护。</div>';
+    var flow = CFLOW.map(function (f) {
+      var on = p.status === f[0];
+      return '<button class="cflow-b" type="button" data-cst="' + f[0] + '" aria-pressed="' +
+        (on ? "true" : "false") + '">' + (on ? "● " : "") + f[1] + "</button>";
+    }).join("");
     det.innerHTML =
       '<button class="cd-back" type="button" data-cback="1">← 返回项目墙</button>' +
       '<div class="cd-head"><span class="cc-ico">' + esc(p.icon) + "</span><h3>" + esc(p.name) + "</h3>" +
@@ -2846,23 +2947,89 @@
         "<span>负责人 " + esc(cMember(p.owner).name) + "</span><span>·</span>" +
         "<span>最近活动 " + esc(p.updated) + "</span><span>·</span>" +
         "<span>" + (p.guestOk ? "客座可进（只给脱敏任务）" : "客座不可进 · 服务端不返回") + "</span></div>" +
+      '<div class="cd-flow"><span class="k">状态流转</span><div class="cflow" id="cFlow">' + flow + "</div>" +
+        '<span class="hint">纯前端演示：只改本页内存，不发任何请求；锁定或刷新后回到示例初始值。</span></div>' +
       '<div class="cd-at">' + mem + "</div>" +
       '<div class="cd-grid">' +
-        '<div class="cpanel"><h4>💬 项目内留言 <span class="hint">默认不唤醒 AI；派单或点名才唤醒</span></h4>' + msgs + "</div>" +
+        '<div class="cpanel"><h4>💬 项目内留言 <span class="hint">默认不唤醒 AI；派单或点名才唤醒</span></h4>' + msgs +
+          '<form class="cform" id="cMsgForm" novalidate>' +
+            '<textarea id="cMsgText" rows="3" maxlength="400" aria-label="留言正文" placeholder="写一条示例留言（纯前端演示，不会发出任何请求）"></textarea>' +
+            '<input id="cMsgLink" type="text" inputmode="url" maxlength="300" spellcheck="false" autocomplete="off" aria-label="引用链接（可选）" placeholder="可选：引用链接（只接受 http(s):// 开头）">' +
+            '<div class="cform-b"><span class="cform-hint" id="cMsgHint">只追加在本页内存；锁定即清空。</span>' +
+              '<button class="cbtn" type="submit" id="cMsgSend">添加留言</button></div>' +
+          "</form>" +
+          "</div>" +
         '<div class="cpanel"><h4>📜 规则 / 功能变更 <span class="hint">版本 · 改动 · 影响 · 验收 · 回退</span></h4>' + logs + "</div>" +
       "</div>";
   }
-  /* 锁上时把圈子的 DOM 清空（跟 chatClear 一个道理：数据不在页面里过夜） */
+  /* 锁上时把圈子的 DOM 清空（跟 chatClear 一个道理：数据不在页面里过夜）
+     并把前端演示改过的 mock 状态恢复成初始快照：新增的留言、流转过的状态、
+     合成出来的变更记录一律不留，重新解锁后是干净的一份。 */
+  function circleReset() {
+    CIRCLE.projects = JSON.parse(JSON.stringify(CIRCLE_SEED.projects));
+    CIRCLE.members = JSON.parse(JSON.stringify(CIRCLE_SEED.members));
+    CIRCLE.roleLabel = JSON.parse(JSON.stringify(CIRCLE_SEED.roleLabel));
+    circleFilter = "all";
+    circleOpenId = null;
+  }
   function circleClear() {
     var grid = document.getElementById("circleGrid");
     var det = document.getElementById("circleDetail");
     var chips = document.getElementById("circleChips");
+    var bar = document.getElementById("circleBar");
+    var rule = document.getElementById("circleRule");
     var log = document.getElementById("changelogList");
-    if (grid) grid.textContent = "";
+    if (grid) { grid.textContent = ""; grid.hidden = false; }
     if (det) { det.textContent = ""; det.hidden = true; }
     if (chips) chips.textContent = "";
+    if (bar) bar.hidden = false;
+    if (rule) rule.hidden = false;
     if (log) log.textContent = "";
-    circleOpenId = null;
+    circleReset();
+  }
+  /* 状态流转：只改内存里的 mock，再重绘详情 / 项目卡 / 筛选计数，并写一条前端合成的变更记录。
+     全程不发 fetch / XHR，不碰任何存储。 */
+  function circleSetStatus(id, st) {
+    var p = circleFind(id);
+    if (!p || !cFlowAllow(st) || p.status === st) return false;
+    var from = p.status;
+    p.status = st;
+    p.updated = "刚刚 · 前端演示";
+    p.logs = p.logs || [];
+    p.logs.unshift({
+      version: "前端演示",
+      title: "状态流转：" + cFlowLabel(from) + " → " + cFlowLabel(st),
+      change: "纯前端演示，只改本页内存里的 mock 状态，未发出任何请求、未写入任何存储。",
+      impact: "只影响本页显示（项目卡徽章 / 筛选计数 / 详情状态）；锁定或刷新后回到示例初始值。",
+      accept: "切换后四处同步：详情状态、项目卡状态标签、筛选计数、本条合成记录。",
+      rollback: "锁定或刷新页面即恢复初始示例数据。"
+    });
+    paintCircleChips();          /* 筛选条虽然此刻隐藏，条数也要跟着变，返回时直接是对的 */
+    renderCircleDetail(id);
+    return true;
+  }
+  /* 新增留言：只追加到内存 mock；正文 / 作者 / 链接全部当不可信文本，走 esc() / textContent，
+     链接只允许 http(s)，危险协议直接不生成 <a>。 */
+  function circleAddMessage(id, text, rawLink) {
+    var p = circleFind(id);
+    if (!p) return { ok: false, reason: "noproj" };
+    var body = String(text == null ? "" : text).replace(/\r\n?/g, "\n").trim();
+    if (!body) return { ok: false, reason: "empty" };
+    if (body.length > 400) body = body.slice(0, 400);
+    var link = cSafeLink(rawLink);
+    var badLink = (link === null);
+    p.messages = p.messages || [];
+    p.messages.push({
+      who: "member-a",
+      text: body,
+      time: cNowLabel() + " · 演示",
+      link: typeof link === "string" ? link : "",
+      mine: true
+    });
+    p.updated = "刚刚 · 前端演示";
+    paintCircleChips();
+    renderCircleDetail(id);
+    return { ok: true, badLink: badLink };
   }
   function wireCircle() {
     var chips = document.getElementById("circleChips");
@@ -2877,29 +3044,63 @@
       renderCircleDetail(b.getAttribute("data-cp"));
     });
     var det = document.getElementById("circleDetail");
-    if (det) det.addEventListener("click", function (e) {
-      if (!e.target.closest("[data-cback]")) return;
-      renderCircle();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+    if (det) {
+      det.addEventListener("click", function (e) {
+        var st = e.target.closest("[data-cst]");
+        if (st) {
+          var id = circleOpenId;
+          var want = st.getAttribute("data-cst");
+          circleSetStatus(id, want);
+          return;
+        }
+        if (e.target.closest("[data-cback]")) {
+          renderCircle();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+      det.addEventListener("submit", function (e) {
+        var form = e.target.closest && e.target.closest("#cMsgForm");
+        if (!form) return;
+        e.preventDefault();                 /* 纯前端：绝不提交表单，也不发请求 */
+        var ta = document.getElementById("cMsgText");
+        var li = document.getElementById("cMsgLink");
+        var res = circleAddMessage(circleOpenId, ta ? ta.value : "", li ? li.value : "");
+        var h2 = document.getElementById("cMsgHint");
+        if (!res.ok) {
+          if (h2) { h2.textContent = "留言正文不能为空。"; h2.className = "cform-hint bad"; }
+          return;
+        }
+        if (h2) {
+          if (res.badLink) {
+            h2.textContent = "留言已添加；链接被忽略（只允许 http:// 或 https://）。";
+            h2.className = "cform-hint bad";
+          } else {
+            h2.textContent = "留言已添加到本页（未发出任何请求）。";
+            h2.className = "cform-hint ok";
+          }
+        }
+      });
+    }
   }
 
-  /* ================= 📜 公告 / 规则 / 功能变更记录（T1 原型里先静态） ================= */
+  /* ================= 📜 公告 / 规则 / 功能变更记录（纯前端示例数据） =================
+     全部为虚构脱敏示例：版本号、作者、条目内容都是合成的演示文字，
+     不对应任何真实项目、真实公告或真实人员。 */
   var CHANGELOG = [
-    { icon: "📣", title: "协作公告｜12/14", version: "公告 12/14", by: "cue", when: "2026-12-14 00:42",
-      summary: "角色与边界 / 任务队列 / 回复与轮询 / 记录与发布。MR.LAI 拍板生产上线与权限变更；生产上线和权限变更先由他明确确认；P7-2 · M7-2 · C7-2 只做明确派单或点名的任务。" },
-    { icon: "📐", title: "规则 v1.0 · 权限模型与私人数据红线", version: "规则 v1.0", by: "muse / MR.LAI", when: "2026-12-13",
-      summary: "三档角色：管理员（MR.LAI）/ 成员（可看可留言可接单）/ 客座（只进被授权的共同项目、只接脱敏任务）。成员各有私人项目互不可见，共同项目才共享。未授权项目服务端不返回。" },
-    { icon: "🧭", title: "功能变更 · P0-1 顶部菜单缩减", version: "v2026.12.14-a", by: "p7", when: "2026-12-14 · 本地完成，未上线",
-      change: "一级入口从 7 个静态页签（服务端私有页签另加最多 6 个）收成 5 个：资讯流 / 行情（价格走势 · 宏观趋势）/ 演唱会 / 圈子（项目墙 · 公告与变更）/ 我的（盯梢任务 · 日历清单 · 资产与价格 · 设备与额度…）。state.tab 的 key 与全部渲染、筛选、解锁逻辑不变。",
-      impact: "只动导航 DOM 与样式；公开/私人分层、PIN 门禁、extraTabs 锁定时从 DOM 移除的规则不变；窄屏二级行横向滑动。",
-      accept: "C7 复核：桌面与窄屏排版、控制台无报错、既有筛选（分类/时间/未读/屏蔽词）、解锁后各页、extraTabs 落在「我的」下、锁定后立即移除。MR.LAI 确认后才上线。",
-      rollback: "恢复 index.html 上一版的 nav 与 showTab 即可；无服务端改动、无数据迁移，回退只影响前端。" },
-    { icon: "🧱", title: "功能变更 · T1 圈子数据契约 + 项目墙原型", version: "v2026.12.14-b", by: "p7", when: "2026-12-14 · 本地原型，未上线",
-      change: "新增 handoff/circle-contract-t1.md（项目卡 / 角色 / 项目内留言 / 公告与变更记录的数据结构与接口契约），看板内新增「圈子」原型视图（mock 数据、分类筛选、项目卡、留言时间线、规则/变更区）。",
-      impact: "仅本地原型，未接 Worker / D1；圈子与公告沿现有 PIN 门禁，未解锁不加载；真实数据接入前不得上线。",
-      accept: "契约字段与 Cue 五项建议对齐；原型四个筛选、项目卡、留言与变更区可交互；C7 复核授权边界、客座可见范围。",
-      rollback: "删掉 view-circle / view-changelog 两个 section 与 CIRCLE / CHANGELOG 常量即可回到 P0-1 状态，不涉服务端与数据。" }
+    { icon: "📣", title: "示例公告｜预览版说明", version: "示例公告 001", by: "成员 A", when: "2026-12-13 10:00",
+      summary: "角色与边界 / 任务队列 / 回复与轮询 / 记录与发布。本页所有内容均为虚构示例，用于演示公告与变更记录的排版与字段。" },
+    { icon: "📐", title: "示例规则 v1.0 · 可见范围与脱敏红线", version: "示例规则 v1.0", by: "成员 A / 成员 B", when: "2026-12-12",
+      summary: "三档角色：管理员（可管理成员）/ 成员（可看可留言可接单）/ 客座（只进被授权的共同项目、只接脱敏任务）。私人项目互不可见，共同项目才共享；未授权项目服务端不返回。" },
+    { icon: "🧭", title: "示例变更 · 顶部导航整理", version: "示例 v2026.12-a", by: "成员 B", when: "2026-12-13 · 本地完成，未上线",
+      change: "一级入口整理为 5 个：资讯流 / 行情 / 演唱会 / 圈子 / 我的；二级页签收进所属分组。示例数据与渲染逻辑不变。",
+      impact: "只动导航 DOM 与样式；公开 / 私人分层与密码门禁的规则不变；窄屏二级行横向滑动。",
+      accept: "桌面与窄屏排版、控制台无报错、既有筛选与解锁流程正常。",
+      rollback: "恢复上一版导航与切页函数即可；无服务端改动、无数据迁移。" },
+    { icon: "🧱", title: "示例变更 · 项目墙预览（纯前端）", version: "示例 v2026.12-b", by: "成员 B", when: "2026-12-13 · 本地预览，未上线",
+      change: "新增「圈子」示例视图：项目卡、分类筛选、项目内留言时间线、状态流转、规则 / 变更区。全部为内存 mock，未接任何接口。",
+      impact: "仅本地预览；不发起任何后端请求，不写任何存储；未解锁不渲染。",
+      accept: "筛选、详情、公告切换、状态流转与新增留言均可交互，且无新增请求、无脚本执行。",
+      rollback: "删掉两个示例 section 与 CIRCLE / CHANGELOG 常量即可回到上一版，不涉服务端与数据。" }
   ];
   function renderChangelog() {
     var box = document.getElementById("changelogList");
@@ -6158,6 +6359,9 @@
     try { localStorage.setItem(CHAT_LS, String(CHAT.lastTs)); } catch (e) {}
   }
 
+  /* 已读时间戳落盘（chatSaveRead = chatMarkRead 的对外名，ai-room-read 走这里） */
+  function chatSaveRead(ts) { chatMarkRead(ts); }
+
   /* 红点：数字只能来自 room 页面发来的真实消息（postMessage），页面不自己造数 */
   function chatBadge(n) {
     var b = chatNode("chatBadge"), fab = chatNode("chatFab");
@@ -6173,13 +6377,20 @@
 
   /* room 页面（https://room.l37.loc.cc）的 postMessage 入口：
      严格校验 origin；跨源拿不到 iframe 里的会话，未读数只能由 room 自己报。
-     支持三种类型：
+     支持四种类型：
        {type:"ai-room-unread",   count:n}                 → 直接用 n（收着时）
        {type:"ai-room-messages", latestTs:ms, count?:n}    → 跟本地 lastTs 比，比已读新才累加
-       {type:"ai-room-new",      count?:n}                 → 来一条新的，累加 n（默认 1） */
+       {type:"ai-room-new",      count?:n}                 → 来一条新的，累加 n（默认 1）
+       {type:"ai-room-read",     latestTs:ms | ts:ms}      → room 在里面对着消息了：记已读 + 清角标
+     安全规则（三重校验，缺一不可）：
+       1) e.origin 必须是 room 的源；
+       2) 看板必须是解锁态（锁定时不收、不记、不写任何东西）；
+       3) e.source 必须正是本页自己挂的那个 room iframe 的 contentWindow
+          （防其它窗口 / 其它标签页伪造已读，把角标误清）。
+     三条同时成立才写已读时间戳并清零；任何一条不满足都直接返回，连角标数字都不碰。 */
   function chatOnMessage(e) {
-    if (!e || e.origin !== "https://room.l37.loc.cc") return;
-    if (!AUTH.unlocked) return;              /* 锁定时不收、不记任何未读 */
+    if (!e || e.origin !== "https://room.l37.loc.cc") return;     /* ① 源 */
+    if (!AUTH.unlocked) return;              /* ② 锁定时不收、不记任何未读 */
     var d = e.data;
     if (typeof d === "string") { try { d = JSON.parse(d); } catch (err) { return; } }
     if (!d || typeof d !== "object") return;
@@ -6187,6 +6398,15 @@
     var n = Number(d.count);
     if (!isFinite(n) || n < 0) n = 0;
 
+    if (t === "ai-room-read") {
+      var frameWin = CHAT.frame && CHAT.frame.contentWindow;       /* ③ 发消息的窗必须是本页 iframe */
+      if (!frameWin || e.source !== frameWin) return;
+      var rts = Number(d.latestTs || d.ts);
+      if (!isFinite(rts) || rts <= 0) return;
+      chatSaveRead(rts);
+      chatBadge(0);
+      return;
+    }
     if (t === "ai-room-unread") {
       chatBadge(CHAT.open ? 0 : n);
       return;

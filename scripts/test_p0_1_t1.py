@@ -22,6 +22,7 @@ feed.json / macro.json / echarts 全走同目录本地文件。
   [11] 排队写请求回归：第 1 个写请求在途时排队的第 2 个，锁定并快速重新解锁后必须从未发出（本轮新增）
   [12] 🏷️ 彩色状态标签：五色渲染 / 码点边界 / 嵌套与未知颜色 / XSS 拦截 / 深浅色对比度 / 锁定即清（本轮新增）
   [13] /private 返回 401：清本地旧 token + 锁回；重新解锁后旧票迟到的 401 不得误删新 token（本轮新增）
+  [14] 圈子 v1 纯前端预览：状态流转 / 新增留言（链接协议白名单 + XSS）/ 锁定即清（DOM 与内存态）/ ai-room-read 三重校验
 
 脚本里没有任何真实 PIN、token、账号或私人数据：解锁用的是测试副本里的假 token，
 私有数据全部是标注 TEST-ONLY 的假值。
@@ -76,22 +77,22 @@ def make_xss_root(root):
     d = pathlib.Path(tempfile.mkdtemp(prefix="p0-1-t1-xss-"))
     html = (pathlib.Path(root) / "index.html").read_text(encoding="utf-8")
     reps = [
-        ('id: "circle", icon: "👥", name: "圈子 / 项目墙",',
-         'id: "circle", icon: "%s", name: "%s",' % (XSS_P, XSS_S)),
-        ('scope: "shared", status: "active", owner: "muse"',
-         'scope: "%s", status: "%s", owner: "muse"' % (XSS_P, XSS_TAG.format("status"))),
-        ('progress: "T1 数据契约 + 前端原型（mock）；T2 权限方案、T3 Worker 接口排队中",',
+        ('id: "alpha", icon: "🧩", name: "示例项目 Alpha：前端组件库整理",',
+         'id: "alpha", icon: "%s", name: "%s",' % (XSS_P, XSS_S)),
+        ('scope: "shared", status: "active", owner: "member-a"',
+         'scope: "%s", status: "%s", owner: "member-a"' % (XSS_P, XSS_TAG.format("status"))),
+        ('progress: "组件清单已归档；样式变量统一、命名规范排队中（示例数据）",',
          'progress: "%s",' % XSS_P),
-        ('updated: "2026-12-14 00:45", unread: 2,',
+        ('updated: "2026-12-13 10:05", unread: 2,',
          'updated: "%s", unread: "%s",' % (XSS_P, XSS_P)),
-        ('"p7":         { name: "P7", role: "member", initial: "P7" },',
-         '"p7":         { name: "%s", role: "%s", initial: "%s" },' % (XSS_P, XSS_TAG.format("role"), XSS_P)),
-        ('{ who: "mr-lai", text: "现在人齐，请老前辈发出群内协作安排和要求，尽快优化网页功能。", time: "12-14 00:25" }',
-         '{ who: "p7", text: "%s", time: "%s" }' % (XSS_P, XSS_P)),
-        ('{ version: "公告 12/14", title: "协作公告入圈：规则与变更记录由圈子维护",',
+        ('"member-b": { name: "成员 B", role: "member", initial: "B" },',
+         '"member-b": { name: "%s", role: "%s", initial: "%s" },' % (XSS_P, XSS_TAG.format("role"), XSS_P)),
+        ('{ who: "member-a", text: "本周先把组件清单过一遍，接口部分等 Beta 结项再说。", time: "12-13 09:10" }',
+         '{ who: "member-b", text: "%s", time: "%s" }' % (XSS_P, XSS_P)),
+        ('{ version: "示例 v0.1", title: "示例变更：组件目录结构调整",',
          '{ version: "%s", title: "%s",' % (XSS_P, XSS_P)),
         # 全局变更记录：c.icon 原先是裸拼的，换成载荷后必须仍按纯文本显示
-        ('{ icon: "📣", title: "协作公告｜12/14", version: "公告 12/14",',
+        ('{ icon: "📣", title: "示例公告｜预览版说明", version: "示例公告 001",',
          '{ icon: "%s", title: "%s", version: "%s",' % (XSS_P, XSS_S, XSS_P)),
     ]
     for old, new in reps:
@@ -189,17 +190,53 @@ def make_auth_probe_root(root):
     return d
 
 
+def make_chat_probe_root(root):
+    """复制一份站点根，只加四个只读/只传参探针（页面脚本一行不改）：
+
+    window.__chatPost(origin, source, data)  拿真实的事件形状喂给线上那条 chatOnMessage
+    window.__chatState()                    读 { unlocked, unread, lastTs, open, hasFrame }
+    window.__chatFrameWin()                 读 CHAT.frame.contentWindow（没挂载时 null）
+    window.__chatSetUnlocked(v)             只改内存里的 AUTH.unlocked，不动 DOM / 不清 iframe：
+                                            用来把三重校验里的第②条（未解锁）单独隔离出来测
+
+    ai-room-read 的三重校验（origin / 解锁态 / e.source 是本页 iframe）在真浏览器里很难分别造，
+    所以用这个副本逐条反例 + 正例地喂给同一个 handler；产品代码与判定顺序完全不变。
+    """
+    d = pathlib.Path(tempfile.mkdtemp(prefix="p0-1-t1-chat-"))
+    html = (pathlib.Path(root) / "index.html").read_text(encoding="utf-8")
+    anchor = "  feedLoadLocal();\n  authLoad();\n  boot();\n})();"
+    if html.count(anchor) != 1:
+        raise RuntimeError("chat 探针找不到唯一锚点（index.html 改过了）")
+    html = html.replace(
+        anchor,
+        "  window.__chatPost = function (origin, source, data) {"
+        " chatOnMessage({ origin: origin, source: source, data: data }); };\n"
+        "  window.__chatState = function () { return { unlocked: AUTH.unlocked, unread: CHAT.unread,"
+        " lastTs: CHAT.lastTs, open: CHAT.open, hasFrame: !!(CHAT.frame && CHAT.frame.contentWindow) }; };\n"
+        "  window.__chatFrameWin = function () { return (CHAT.frame && CHAT.frame.contentWindow) || null; };\n"
+        "  window.__chatSetUnlocked = function (v) { AUTH.unlocked = !!v; };\n" + anchor,
+    )
+    (d / "index.html").write_text(html, encoding="utf-8")
+    try:
+        import os
+        os.symlink((pathlib.Path(root) / "public").resolve(), d / "public")
+    except OSError:
+        import shutil
+        shutil.copytree(pathlib.Path(root) / "public", d / "public")
+    return d
+
+
 def make_tags_root(root):
     """复制一份站点根：圈子描述 / 留言 / 规则变更 / 公告摘要换成带状态标签的样例。"""
     d = pathlib.Path(tempfile.mkdtemp(prefix="p0-1-t1-tags-"))
     html = (pathlib.Path(root) / "index.html").read_text(encoding="utf-8")
     reps = [
-        ('progress: "T1 数据契约 + 前端原型（mock）；T2 权限方案、T3 Worker 接口排队中",',
+        ('progress: "组件清单已归档；样式变量统一、命名规范排队中（示例数据）",',
          'progress: "%s",' % TAGS_FIVE),
-        ('{ who: "p7", text: "P0-1 与 T1 已启动，完成交 C7 复核，上线前报 MR.LAI 确认。", time: "12-14 00:47" }',
-         '{ who: "p7", text: "%s", time: "12-14 00:47" }' % TAGS_MSG),
-        ('change: "公告、规则、功能变更从聊天室/ handoff 迁入圈子统一维护（现在为占位）。",',
-         'change: "[黄:待处理] 公告 / 规则 / 变更迁入圈子统一维护（占位）。",'),
+        ('{ who: "member-c", text: "[绿:已完成] 图标资源已按新目录整理完毕。", time: "12-13 10:05" }',
+         '{ who: "member-c", text: "%s", time: "12-13 10:05" }' % TAGS_MSG),
+        ('change: "把散落的组件按「基础 / 表单 / 图表」三类归档，只调整目录与命名。",',
+         'change: "[黄:待处理] 组件目录与命名规范待统一定稿（占位）。",'),
         ('summary: "角色与边界 / 任务队列 / 回复与轮询 / 记录与发布。',
          'summary: "[红:阻塞] 角色与边界 / 任务队列未确认；[蓝:信息] 记录与发布。'),
     ]
@@ -567,7 +604,7 @@ def run(root):
             n_active = pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length")
             check("[%s] 进行中筛选 5（active）" % label, n_active == 5, n_active)
             active_ids = pg.eval_on_selector_all("#circleGrid .ccard", "els => els.map(e => e.getAttribute('data-cp'))")
-            check("[%s] 进行中里没有 archived 项目" % label, "old-nav" not in active_ids, active_ids)
+            check("[%s] 进行中里没有 archived 项目" % label, "archived-1" not in active_ids, active_ids)
             active_badges = pg.eval_on_selector_all("#circleGrid .ccard .cc-st", "els => els.map(e => e.textContent.trim())")
             check("[%s] 进行中卡片的徽章全部是「进行中」" % label, active_badges == ["进行中"] * 5, active_badges)
             check("[%s] 筛选按钮文案用「进行中」不用 run" % label,
@@ -576,12 +613,12 @@ def run(root):
             # archived 项目只在「全部」里出现，徽章是「已归档」
             pg.click('#circleChips [data-cf="all"]')
             pg.wait_for_timeout(250)
-            arch_badge = pg.eval_on_selector('#circleGrid .ccard[data-cp="old-nav"] .cc-st', "e => e.textContent.trim()")
+            arch_badge = pg.eval_on_selector('#circleGrid .ccard[data-cp="archived-1"] .cc-st', "e => e.textContent.trim()")
             check("[%s] 归档项目徽章是「已归档」" % label, arch_badge == "已归档", arch_badge)
             pg.wait_for_timeout(50)
 
             # 项目详情
-            pg.click('#circleGrid .ccard[data-cp="circle"]')
+            pg.click('#circleGrid .ccard[data-cp="alpha"]')
             pg.wait_for_timeout(350)
             check("[%s] 详情打开" % label, pg.eval_on_selector("#circleDetail", "e => !e.hidden") is True)
             check("[%s] 卡片墙隐藏（计算样式）" % label, pg.eval_on_selector("#circleGrid", "e => getComputedStyle(e).display") == "none")
@@ -600,18 +637,17 @@ def run(root):
                     const txt = e.textContent || '';
                     const r = e.querySelector('.cd-role');
                     const role = (r && r.textContent) || '';
-                    if (txt.indexOf('MR.LAI') >= 0) out.mr_lai = role;
-                    if (txt.indexOf('Muse（M7）') >= 0) out.muse = role;
-                    if (txt.indexOf('P7-2') >= 0) out.p72 = role;
-                    else if (txt.indexOf('P7') >= 0) out.p7 = role;
+                    if (txt.indexOf('成员 A') >= 0) out.member_a = role;
+                    if (txt.indexOf('成员 B') >= 0) out.member_b = role;
+                    if (txt.indexOf('客座访客') >= 0) out.guest = role;
                   });
                   out.admin_count = document.querySelectorAll('#circleDetail .cd-atm .cd-role.admin').length;
                   return out;
                 }""")
-                check("[desktop] 身份夹具：MR.LAI 显示为管理员", roles.get("mr_lai") == "管理员", roles)
-                check("[desktop] 身份夹具：Muse（M7）显示为成员（不是管理员）", roles.get("muse") == "成员", roles)
-                check("[desktop] 身份夹具：P7 显示为成员", roles.get("p7") == "成员", roles)
-                check("[desktop] 身份夹具：管理员角色标记只有 1 个（MR.LAI）", roles.get("admin_count") == 1, roles)
+                check("[desktop] 身份夹具：成员 A 显示为管理员", roles.get("member_a") == "管理员", roles)
+                check("[desktop] 身份夹具：成员 B 显示为成员（不是管理员）", roles.get("member_b") == "成员", roles)
+                check("[desktop] 身份夹具：客座访客显示为客座", roles.get("guest") == "客座", roles)
+                check("[desktop] 身份夹具：管理员角色标记只有 1 个（成员 A）", roles.get("admin_count") == 1, roles)
             if label == "desktop":
                 pg.screenshot(path=str(SHOTS / "11-desktop-circle-detail.png"))
             else:
@@ -835,7 +871,7 @@ def run(root):
             pg.click('#tabs .tab[data-group="circle"]')
             pg.wait_for_timeout(400)
             check("[xss] 前置：带载荷的项目卡已渲染", pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") >= 1)
-            pg.click('#circleGrid .ccard[data-cp="circle"]')
+            pg.click('#circleGrid .ccard[data-cp="alpha"]')
             pg.wait_for_timeout(400)
             check("[xss] 详情已打开", pg.eval_on_selector("#circleDetail", "e => !e.hidden") is True)
             check("[xss] 没有脚本被执行", pg.evaluate("window.__xss") is None, pg.evaluate("window.__xss"))
@@ -854,8 +890,8 @@ def run(root):
                   pg.eval_on_selector("#circleDetail h3", "e => e.textContent"))
             check("[xss] 角色 / 状态没被拼进 class 属性",
                   pg.eval_on_selector_all("#view-circle [class]", "els => els.filter(e => /[<>\"']|onerror/.test(e.getAttribute('class') || '')).length") == 0)
-            check("[xss] 状态 class 只可能是 done / run / arch / 空",
-                  pg.evaluate(r"() => [...document.querySelectorAll('#view-circle .cc-st')].every(e => /^cc-st (done|run|arch)?$/.test(e.className))"))
+            check("[xss] 状态 class 只可能是 done / run / arch / review / todo / 空",
+                  pg.evaluate(r"() => [...document.querySelectorAll('#view-circle .cc-st')].every(e => /^cc-st (done|run|arch|review|todo)?$/.test(e.className))"))
 
             # 全局变更记录（renderChangelog）：c.icon / title / version 也当不可信文本
             pg.click('#subtabs .stab[data-tab="changelog"]')
@@ -1294,7 +1330,7 @@ def run(root):
             pg.click('#tabs .tab[data-group="circle"]')
             pg.wait_for_timeout(400)
             card = pg.evaluate("""() => {
-              const c = document.querySelector('#circleGrid .ccard[data-cp="circle"]');
+              const c = document.querySelector('#circleGrid .ccard[data-cp="alpha"]');
               if (!c) return null;
               const tags = [...c.querySelectorAll('.status-tag')];
               return {n: tags.length,
@@ -1326,7 +1362,7 @@ def run(root):
                 return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
               };
               const out = {};
-              document.querySelectorAll('#circleGrid .ccard[data-cp="circle"] .status-tag').forEach(el => {
+              document.querySelectorAll('#circleGrid .ccard[data-cp="alpha"] .status-tag').forEach(el => {
                 const key = [...el.classList].find(c => c.indexOf('status-tag--') === 0).slice(12);
                 const cs = getComputedStyle(el);
                 const a = lum(cs.color), b = lum(cs.backgroundColor);
@@ -1360,7 +1396,7 @@ def run(root):
             pg.wait_for_timeout(350)
 
             # 12d. 项目内留言气泡：五色 + 码点边界 + 嵌套 / 未知颜色 + XSS
-            pg.click('#circleGrid .ccard[data-cp="circle"]')
+            pg.click('#circleGrid .ccard[data-cp="alpha"]')
             pg.wait_for_timeout(400)
             msg = pg.evaluate("""() => {
               const box = [...document.querySelectorAll('#circleDetail .cmsg-x')]
@@ -1640,6 +1676,387 @@ def run(root):
             ctx.close()
         finally:
             httpd4.shutdown()
+
+        # ---------- 14. 圈子 v1 纯前端预览：状态流转 / 新增留言 / 锁定清空 / ai-room-read 三重校验（本轮新增） ----------
+        print("\n[14] 圈子 v1 · 状态流转 / 新增留言 / 锁定即清 / ai-room-read 三重校验")
+
+        def c_state(p):
+            return p.evaluate("""() => {
+              const det = document.getElementById('circleDetail');
+              const st = det && det.querySelector('.cd-head .cc-st');
+              return {
+                detHidden: det ? det.hidden : null,
+                status: st ? st.textContent.trim() : '',
+                statusClass: st ? st.className : '',
+                msgs: det ? det.querySelectorAll('.cmsg').length : 0,
+                logs: det ? det.querySelectorAll('.clog').length : 0,
+                logTitle: (det && det.querySelector('.clog .clog-k')) ? det.querySelector('.clog .clog-k').textContent.trim() : '',
+                links: det ? [...det.querySelectorAll('a.cmsg-a')].map(a => ({href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target'), text: a.textContent})) : [],
+                pressed: det ? [...det.querySelectorAll('.cflow-b')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('data-cst')) : [],
+                flow: det ? [...det.querySelectorAll('.cflow-b')].map(b => b.getAttribute('data-cst')) : [],
+                badNodes: det ? det.querySelectorAll('img, script, iframe, object, embed').length : 0,
+                text: det ? det.textContent : ''
+              };
+            }""")
+
+        st = {"login_token": "preview-test-token"}
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        stub_api(ctx, st)
+        inject_token(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        dialogs = []
+        pg.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
+        calls = []
+        pg.on("request", lambda r: calls.append((time.time(), r.resource_type, r.url)))
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+
+        # --- 14-A 项目墙（桌面） ---
+        pg.click('#tabs .tab[data-group="circle"]')
+        pg.wait_for_timeout(400)
+        t_circle = time.time()
+        check("[c1] 圈子页可见（解锁态）", pg.eval_on_selector("#view-circle", "e => !e.hidden") is True)
+        names = pg.eval_on_selector_all("#circleGrid .ccard .cc-nm", "els => els.map(e => e.textContent.trim())")
+        check("[c1] 项目墙 7 张示例卡", len(names) == 7, names)
+        check("[c1] 卡片名全是虚构示例（示例项目 / 示例私人）",
+              all(n.startswith("示例项目") or n.startswith("示例私人") for n in names), names)
+        check("[c1] 卡片名不含真实项目 / 助理名",
+              not any(k in " ".join(names) for k in ("MR.7", "MR.LAI", "ai-room", "Northwest", "TeleAgent", "Muse", "Cue", "P7")))
+        check("[c1] 成员头像只出现 成员 A/B/C/D 与 客座访客",
+              pg.evaluate("""() => [...document.querySelectorAll('#circleGrid .cc-av')]
+                .every(e => ['A','B','C','D','客'].includes((e.textContent || '').trim()))"""))
+        check("[c1] 筛选条 5 个", pg.eval_on_selector_all("#circleChips .chip", "e => e.length") == 5)
+        check("[c1] 红线说明可见",
+              pg.eval_on_selector("#circleRule", "e => !e.hidden") is True
+              and "红线" in (pg.eval_on_selector("#circleRule", "e => e.textContent") or ""))
+        check("[c1] 桌面无横向溢出",
+              pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") is True,
+              pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+        pg.screenshot(path=str(SHOTS / "31-circle-v1-wall.png"))
+
+        # --- 14-B 状态流转（纯前端，无请求） ---
+        pg.click('#circleGrid .ccard[data-cp="alpha"]')
+        pg.wait_for_timeout(300)
+        s0 = c_state(pg)
+        check("[c2] 详情初始状态「进行中」", s0["status"] == "进行中", s0["status"])
+        check("[c2] 状态流转控件四个状态", s0["flow"] == ["todo", "active", "review", "done"], s0["flow"])
+        check("[c2] 当前状态按钮 aria-pressed=true", s0["pressed"] == ["active"], s0["pressed"])
+        check("[c2] 初始变更记录 1 条", s0["logs"] == 1, s0["logs"])
+
+        for idx, (val, label, cls) in enumerate((("todo", "待办", "todo"),
+                                                ("review", "待验收", "review"),
+                                                ("done", "已完成", "done"))):
+            pg.click('#circleDetail .cflow-b[data-cst="%s"]' % val)
+            pg.wait_for_timeout(250)
+            sv = c_state(pg)
+            check("[c2] 点「%s」后详情状态同步" % label, sv["status"] == label, sv["status"])
+            check("[c2] 点「%s」后状态样式是 %s" % (label, cls), sv["statusClass"] == "cc-st " + cls, sv["statusClass"])
+            check("[c2] 点「%s」后按钮高亮跟着变" % label, sv["pressed"] == [val], sv["pressed"])
+            check("[c2] 点「%s」后追加一条合成变更记录（%d 条）" % (label, idx + 2),
+                  sv["logs"] == idx + 2 and "状态流转" in sv["logTitle"], [sv["logs"], sv["logTitle"]])
+        check("[c2] 合成记录写明「纯前端演示、未发出请求」",
+              "前端演示" in c_state(pg)["text"] and "未发出任何请求" in c_state(pg)["text"])
+        pg.screenshot(path=str(SHOTS / "32-circle-v1-flow-done.png"))
+
+        pg.click("#circleDetail [data-cback]")
+        pg.wait_for_timeout(350)
+        badge = pg.eval_on_selector('#circleGrid .ccard[data-cp="alpha"] .cc-st', "e => e.textContent.trim()")
+        check("[c2] 返回项目墙：Alpha 卡徽章同步为「已完成」", badge == "已完成", badge)
+        counts = pg.evaluate("""() => Object.fromEntries(
+          [...document.querySelectorAll('#circleChips .chip')].map(b => [b.getAttribute('data-cf'), Number(b.querySelector('.c').textContent)]))""")
+        check("[c2] 筛选计数同步：已完成 1→2、进行中 5→4、全部 7",
+              counts == {"all": 7, "shared": 6, "own": 1, "active": 4, "done": 2}, counts)
+        pg.click('#circleChips [data-cf="done"]')
+        pg.wait_for_timeout(250)
+        done_ids = pg.eval_on_selector_all("#circleGrid .ccard", "els => els.map(e => e.getAttribute('data-cp'))")
+        check("[c2] 「已完成」筛选能筛到刚流转的 Alpha", "alpha" in done_ids and len(done_ids) == 2, done_ids)
+        pg.click('#circleChips [data-cf="all"]')
+        pg.wait_for_timeout(250)
+
+        # --- 14-C 新增留言（合法链接 / javascript: / XSS 载荷） ---
+        pg.click('#circleGrid .ccard[data-cp="alpha"]')
+        pg.wait_for_timeout(300)
+        n_msg0 = c_state(pg)["msgs"]
+        check("[c3] 详情有新增留言表单", pg.eval_on_selector_all("#cMsgForm", "e => e.length") == 1)
+        check("[c3] 留言数初始 3", n_msg0 == 3, n_msg0)
+
+        xss_msg = '<img src=x onerror="window.__xss=(window.__xss||0)+1">'
+        pg.fill("#cMsgText", xss_msg)
+        pg.fill("#cMsgLink", "javascript:alert(1)")
+        pg.click("#cMsgSend")
+        pg.wait_for_timeout(350)
+        s1 = c_state(pg)
+        check("[c3] XSS 载荷：留言已添加（+1 条）", s1["msgs"] == n_msg0 + 1, s1["msgs"])
+        check("[c3] XSS 载荷：正文按纯文本原样显示", xss_msg in s1["text"], s1["text"][-120:])
+        check("[c3] XSS 载荷：没有生成 img / script / iframe 节点", s1["badNodes"] == 0, s1["badNodes"])
+        check("[c3] XSS 载荷：没有任何 on* 事件属性",
+              pg.evaluate("() => [...document.querySelectorAll('#circleDetail *')]"
+                          ".every(e => [...e.attributes].every(a => !/^on/i.test(a.name)))"))
+        check("[c3] XSS 载荷：脚本没被执行（window.__xss 未定义）", pg.evaluate("window.__xss") is None, pg.evaluate("typeof window.__xss"))
+        check("[c3] XSS 载荷：没有弹出任何对话框", dialogs == [], dialogs)
+        check("[c3] javascript: 链接：没有生成任何 <a>", s1["links"] == [], s1["links"])
+        check("[c3] javascript: 链接：页面里没有 javascript: 的 href",
+              pg.evaluate("() => ![...document.querySelectorAll('#circleDetail a')].some(a => /^javascript:/i.test(a.getAttribute('href') || ''))"))
+        check("[c3] javascript: 链接：提示明确说链接被忽略",
+              "忽略" in (pg.eval_on_selector("#cMsgHint", "e => e.textContent") or ""),
+              pg.eval_on_selector("#cMsgHint", "e => e.textContent"))
+
+        pg.fill("#cMsgText", "示例留言：参考文档见链接。")
+        pg.fill("#cMsgLink", "https://example.com/demo-doc")
+        pg.click("#cMsgSend")
+        pg.wait_for_timeout(350)
+        s2 = c_state(pg)
+        check("[c3] 合法 https 链接：留言 +1 条", s2["msgs"] == n_msg0 + 2, s2["msgs"])
+        check("[c3] 合法 https 链接：生成一个可点链接", len(s2["links"]) == 1, s2["links"])
+        if s2["links"]:
+            lk = s2["links"][0]
+            check("[c3] 合法 https 链接：href 原样正确", lk["href"] == "https://example.com/demo-doc", lk["href"])
+            check("[c3] 合法 https 链接：rel 含 noopener", "noopener" in (lk["rel"] or ""), lk["rel"])
+            check("[c3] 合法 https 链接：新标签打开", lk["target"] == "_blank", lk["target"])
+            check("[c3] 合法 https 链接：可见文字就是地址", lk["text"] == "https://example.com/demo-doc", lk["text"])
+        check("[c3] 合法链接：提示为成功态",
+              "已添加" in (pg.eval_on_selector("#cMsgHint", "e => e.textContent") or ""))
+
+        for bad in ("data:text/html,<script>alert(1)</script>", "//example.com/proto-relative", "ftp://example.com/f"):
+            pg.fill("#cMsgText", "示例留言：再试一个链接 %s" % bad[:12])
+            pg.fill("#cMsgLink", bad)
+            pg.click("#cMsgSend")
+            pg.wait_for_timeout(280)
+            links_now = c_state(pg)["links"]
+            check("[c3] 非 http(s) 链接被拒（%s）" % bad[:18],
+                  len(links_now) == 1 and all(lk["href"] == "https://example.com/demo-doc" for lk in links_now),
+                  links_now)
+            check("[c3] 非 http(s) 链接被拒后提示为忽略（%s）" % bad[:18],
+                  "忽略" in (pg.eval_on_selector("#cMsgHint", "e => e.textContent") or ""))
+
+        pg.fill("#cMsgText", "")
+        pg.click("#cMsgSend")
+        pg.wait_for_timeout(250)
+        check("[c3] 空留言不添加", "不能为空" in (pg.eval_on_selector("#cMsgHint", "e => e.textContent") or ""))
+        pg.screenshot(path=str(SHOTS / "33-circle-v1-message.png"))
+
+        backend = [c for c in calls if c[0] > t_circle and
+                   (c[1] in ("xhr", "fetch") or "api.l37.loc.cc" in c[2] or "room.l37.loc.cc" in c[2])]
+        check("[c3] 筛选 / 流转 / 留言全程零后端请求", len(backend) == 0, backend[:4])
+        check("[c3] 留言 / 转义路径无 JS 报错", len(errs) == 0, errs)
+
+        # --- 14-D 锁定彻底清空（DOM + 内存态）---
+        n_live = c_state(pg)["msgs"]
+        pg.evaluate("document.getElementById('lockBtn').click()")
+        pg.wait_for_timeout(600)
+        check("[c4] 锁定后项目卡归零", pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 0)
+        check("[c4] 锁定后项目墙容器为空文本",
+              (pg.eval_on_selector("#circleGrid", "e => e.textContent") or "") == "")
+        check("[c4] 锁定后详情清空且隐藏",
+              pg.eval_on_selector("#circleDetail", "e => e.hidden && e.textContent === ''") is True)
+        check("[c4] 锁定后筛选条 / 公告清空",
+              (pg.eval_on_selector("#circleChips", "e => e.textContent") or "") == ""
+              and pg.eval_on_selector_all("#changelogList .cpanel", "e => e.length") == 0)
+        check("[c4] 锁定后页面里没有任何留言 / 流转控件 / 表单",
+              pg.eval_on_selector_all("#circleDetail .cmsg, #cMsgForm, .cflow-b", "e => e.length") == 0)
+        check("[c4] 锁定后演示留言一个字都没留在页面里",
+              pg.evaluate("() => !document.getElementById('view-circle').innerText.includes('示例留言')"),
+              pg.evaluate("document.getElementById('view-circle').innerText.slice(0,120)"))
+        check("[c4] 锁定后门禁回到「解锁」", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁")
+
+        pg.click("#lockBtn")
+        pg.wait_for_timeout(300)
+        pg.fill("#pinInput", "1234")
+        pg.click(".pinkey.ok")
+        pg.wait_for_timeout(1600)
+        check("[c4] 重新解锁成功", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "锁定")
+        pg.click('#tabs .tab[data-group="circle"]')
+        pg.wait_for_timeout(400)
+        badge2 = pg.eval_on_selector('#circleGrid .ccard[data-cp="alpha"] .cc-st', "e => e.textContent.trim()")
+        check("[c4] 重新解锁后 Alpha 回到示例初始状态「进行中」", badge2 == "进行中", badge2)
+        counts2 = pg.evaluate("""() => Object.fromEntries(
+          [...document.querySelectorAll('#circleChips .chip')].map(b => [b.getAttribute('data-cf'), Number(b.querySelector('.c').textContent)]))""")
+        check("[c4] 重新解锁后筛选计数回到初始",
+              counts2 == {"all": 7, "shared": 6, "own": 1, "active": 5, "done": 1}, counts2)
+        pg.click('#circleGrid .ccard[data-cp="alpha"]')
+        pg.wait_for_timeout(300)
+        s3 = c_state(pg)
+        check("[c4] 重新解锁后留言回到示例的 3 条（演示新增 %d 条已清）" % (n_live - 3), s3["msgs"] == 3, [n_live, s3["msgs"]])
+        check("[c4] 重新解锁后变更记录回到 1 条（流转记录已清）", s3["logs"] == 1, s3["logs"])
+        check("[c4] 重新解锁后状态与提示都干净", s3["status"] == "进行中" and "示例留言" not in s3["text"])
+        pg.screenshot(path=str(SHOTS / "34-circle-v1-after-relock.png"))
+        check("[c4] 锁定 / 重解锁路径无 JS 报错", len(errs) == 0, errs)
+        ctx.close()
+
+        # --- 14-E 手机端 390x844 ---
+        print("\n  [14-E] 手机端 390x844 · 项目墙 / 详情 / 表单")
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        stub_api(ctx, {})
+        inject_token(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+        pg.click('#tabs .tab[data-group="circle"]')
+        pg.wait_for_timeout(500)
+        check("[c5] 手机端项目墙卡片可见", pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 7)
+        check("[c5] 手机端项目墙无横向溢出",
+              pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") is True,
+              pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+        pg.screenshot(path=str(SHOTS / "35-circle-v1-mobile-wall.png"))
+        pg.click('#circleGrid .ccard[data-cp="alpha"]')
+        pg.wait_for_timeout(400)
+        check("[c5] 手机端详情打开且无横向溢出",
+              pg.eval_on_selector("#circleDetail", "e => !e.hidden") is True
+              and pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
+              pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+        check("[c5] 手机端四个流转按钮都在视口宽度内",
+              pg.evaluate("""() => [...document.querySelectorAll('#circleDetail .cflow-b')].every(b => {
+                const r = b.getBoundingClientRect();
+                return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 1;
+              })"""))
+        check("[c5] 手机端留言表单可见可输入",
+              pg.eval_on_selector("#cMsgText", "e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }") is True
+              and pg.eval_on_selector("#cMsgSend", "e => { const r = e.getBoundingClientRect(); return r.width > 0; }") is True)
+        pg.fill("#cMsgText", "手机端示例留言")
+        pg.click("#cMsgSend")
+        pg.wait_for_timeout(300)
+        check("[c5] 手机端也能添加留言", c_state(pg)["msgs"] == 4, c_state(pg)["msgs"])
+        check("[c5] 手机端加完留言仍无横向溢出",
+              pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") is True)
+        pg.screenshot(path=str(SHOTS / "36-circle-v1-mobile-detail.png"))
+        check("[c5] 手机端无 JS 报错", len(errs) == 0, errs)
+        ctx.close()
+
+        # --- 14-F ai-room-read：真实 postMessage 三重校验 ---
+        print("\n  [14-F] ai-room-read · 真 postMessage（origin / source）")
+        READ_TS = 1893456000000
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        stub_api(ctx, {})
+        inject_token(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+        pg.click("#chatFab")
+        pg.wait_for_timeout(900)
+        check("[c6] 讨论组 iframe 已挂载", pg.eval_on_selector_all("#chatBody iframe", "e => e.length") == 1)
+        pg.click("#chatMin")
+        pg.wait_for_timeout(300)
+        pg.evaluate("""() => window.dispatchEvent(new MessageEvent('message', {
+          origin: 'https://room.l37.loc.cc', data: {type: 'ai-room-new', count: 3}}))""")
+        pg.wait_for_timeout(200)
+        check("[c6] 前置：角标出现 3 条未读",
+              pg.eval_on_selector("#chatBadge", "e => !e.hidden && e.textContent") == "3",
+              pg.eval_on_selector("#chatBadge", "e => [e.hidden, e.textContent]"))
+        before_ls = pg.evaluate("localStorage.getItem('mr7-chat-read-v1')")
+        pg.evaluate("""() => {
+          const f = document.getElementById('chatFrame');
+          window.__fw = f.contentWindow;
+          window.dispatchEvent(new MessageEvent('message', {origin: 'https://evil.example',
+            data: {type: 'ai-room-read', latestTs: %d}, source: window.__fw}));
+        }""" % READ_TS)
+        pg.wait_for_timeout(200)
+        check("[c6] 错 origin + 对 source：角标不清",
+              pg.eval_on_selector("#chatBadge", "e => !e.hidden && e.textContent") == "3")
+        check("[c6] 错 origin：已读时间戳没被写",
+              pg.evaluate("localStorage.getItem('mr7-chat-read-v1')") == before_ls,
+              pg.evaluate("localStorage.getItem('mr7-chat-read-v1')"))
+        pg.evaluate("""() => window.dispatchEvent(new MessageEvent('message', {origin: 'https://room.l37.loc.cc',
+          data: {type: 'ai-room-read', latestTs: %d}, source: document.getElementById('chatFrame').contentWindow}))""" % READ_TS)
+        pg.wait_for_timeout(250)
+        check("[c6] 对 origin + 对 source：角标清零", pg.eval_on_selector("#chatBadge", "e => e.hidden") is True)
+        check("[c6] 对 origin + 对 source：已读时间戳已落盘",
+              pg.evaluate("localStorage.getItem('mr7-chat-read-v1')") == str(READ_TS),
+              pg.evaluate("localStorage.getItem('mr7-chat-read-v1')"))
+        check("[c6] 真 postMessage 路径无 JS 报错", len(errs) == 0, errs)
+        ctx.close()
+
+        # --- 14-G ai-room-read：源 / 未解锁两条反例的隔离验证（探针副本） ---
+        print("\n  [14-G] ai-room-read · 非本页 iframe / 未解锁时都不清角标")
+        chat_root = make_chat_probe_root(root)
+        httpd5, base5 = serve(chat_root)
+        try:
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+            stub_api(ctx, {})
+            inject_token(ctx)
+            pg = ctx.new_page()
+            errs = []
+            collect(pg, errs)
+            pg.goto(base5 + "/index.html", wait_until="networkidle")
+            pg.wait_for_timeout(1500)
+            pg.click("#chatFab")
+            pg.wait_for_timeout(900)
+            pg.click("#chatMin")
+            pg.wait_for_timeout(300)
+            check("[c7] 探针就绪：iframe 在、handler 可调",
+                  pg.evaluate("!!window.__chatFrameWin() && typeof window.__chatPost === 'function'"))
+
+            def chat_state(p):
+                return p.evaluate("window.__chatState()")
+
+            pg.evaluate("window.__chatPost('https://room.l37.loc.cc', null, {type: 'ai-room-new', count: 3})")
+            pg.wait_for_timeout(150)
+            s = chat_state(pg)
+            check("[c7] 前置：角标 3 条未读（source 为 null 的 ai-room-new 照旧生效）", s["unread"] == 3, s)
+            ls0 = pg.evaluate("localStorage.getItem('mr7-chat-read-v1')")
+            ts0 = s["lastTs"]
+
+            neg = [
+                ("错 origin", "https://evil.example", "FRAME", {"type": "ai-room-read", "latestTs": READ_TS}),
+                ("source 是本页 window", "https://room.l37.loc.cc", "PAGE", {"type": "ai-room-read", "latestTs": READ_TS}),
+                ("source 缺失", "https://room.l37.loc.cc", None, {"type": "ai-room-read", "latestTs": READ_TS}),
+                ("时间戳非法", "https://room.l37.loc.cc", "FRAME", {"type": "ai-room-read", "latestTs": "abc"}),
+            ]
+            for name, origin, src, data in neg:
+                pg.evaluate("""([o, which, d]) => {
+                  const s = which === 'FRAME' ? window.__chatFrameWin() : (which === 'PAGE' ? window : null);
+                  window.__chatPost(o, s, d);
+                }""", [origin, src, data])
+                pg.wait_for_timeout(120)
+                s = chat_state(pg)
+                check("[c7] %s：未读数仍是 3、已读时间戳不变" % name,
+                      s["unread"] == 3 and s["lastTs"] == ts0, [s, ts0])
+                check("[c7] %s：DOM 角标仍然显示 3" % name,
+                      pg.eval_on_selector("#chatBadge", "e => !e.hidden && e.textContent") == "3")
+
+            # 未解锁：用只改内存开关的探针把第②条单独隔离出来（iframe 不拆，确保不是被第③条挡下）
+            pg.evaluate("window.__chatSetUnlocked(false)")   # 未解锁
+            pg.evaluate("window.__chatPost('https://room.l37.loc.cc', window.__chatFrameWin(), {type: 'ai-room-read', latestTs: 1893455000000})")
+            pg.wait_for_timeout(120)
+            s = chat_state(pg)
+            check("[c7] 未解锁（iframe 仍在）：不清角标、不写已读",
+                  s["unlocked"] is False and s["unread"] == 3 and s["lastTs"] == ts0, s)
+            check("[c7] 未解锁：localStorage 已读时间戳没动",
+                  pg.evaluate("localStorage.getItem('mr7-chat-read-v1')") == ls0,
+                  pg.evaluate("localStorage.getItem('mr7-chat-read-v1')"))
+            pg.evaluate("window.__chatSetUnlocked(true)")    # 恢复解锁态
+
+            # 正例：三条齐备 → 记已读 + 清角标
+            pg.evaluate("window.__chatPost('https://room.l37.loc.cc', window.__chatFrameWin(), {type: 'ai-room-read', ts: 1893456000001})")
+            pg.wait_for_timeout(200)
+            s = chat_state(pg)
+            check("[c7] 三条齐备（用 ts 字段）：角标清零", s["unread"] == 0 and pg.eval_on_selector("#chatBadge", "e => e.hidden") is True, s)
+            check("[c7] 三条齐备：已读时间戳写成 ts", s["lastTs"] == 1893456000001, s["lastTs"])
+            check("[c7] 已读时间戳已落盘（localStorage）",
+                  pg.evaluate("localStorage.getItem('mr7-chat-read-v1')") == "1893456000001",
+                  pg.evaluate("localStorage.getItem('mr7-chat-read-v1')"))
+            pg.evaluate("window.__chatPost('https://room.l37.loc.cc', window.__chatFrameWin(), {type: 'ai-room-read', latestTs: 1893456000002, ts: 1})")
+            pg.wait_for_timeout(150)
+            check("[c7] latestTs 优先于 ts", chat_state(pg)["lastTs"] == 1893456000002, chat_state(pg)["lastTs"])
+
+            # 锁定真流程：chatClear 之后 iframe 不在了，同一条已读消息也不会再被接受
+            pg.evaluate("document.getElementById('lockBtn').click()")
+            pg.wait_for_timeout(400)
+            ts_after_lock = chat_state(pg)["lastTs"]
+            pg.evaluate("window.__chatPost('https://room.l37.loc.cc', null, {type: 'ai-room-read', latestTs: 1893456000009})")
+            pg.wait_for_timeout(150)
+            s = chat_state(pg)
+            check("[c7] 锁定后 iframe 已拆、不再接受 ai-room-read",
+                  s["hasFrame"] is False and s["lastTs"] == ts_after_lock and s["unread"] == 0, s)
+            check("[c7] 无 JS 报错", len(errs) == 0, errs)
+            ctx.close()
+        finally:
+            httpd5.shutdown()
 
         browser.close()
     httpd.shutdown()

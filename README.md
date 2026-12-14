@@ -44,6 +44,17 @@
 - 筛选：全部 / 共同项目 / 我的项目 / 进行中（`status=active`）/ 已完成（`done`）；`archived` 项目只在「全部」里出现、徽章「已归档」，不混进进行中；项目卡点开是成员与角色、项目内留言时间线、规则/变更区。
 - 状态值只有契约那一套 `active / done / archived`（原型旧值 `run` 已废弃）；渲染层文本一律 `esc()`，角色 / 状态只经白名单映射成 CSS class（XSS 回归见下）。
 
+### 圈子 v1 纯前端预览（分支 `feat/circle-v1-preview`，不合 main、不部署）
+
+预览分支上把原型做成了可直接点的 demo，全部仍是内存 mock，**零后端请求**：
+
+- **数据全部虚构脱敏**：成员只有「成员 A / B / C / D / 客座访客」，项目是「示例项目 Alpha / Beta / …」，留言、公告、链接（`https://example.com/demo-doc`）都是合成示例，不含任何真实项目名、群聊内容、账号、PIN 或凭证。
+- **状态流转**（项目详情）：`待办 / 进行中 / 待验收 / 已完成` 四个按钮，点击只改内存里的 `status`，同步刷新详情状态、项目卡徽章、筛选条计数，并往 `logs` 顶部插一条标着「前端演示」的合成记录；不发请求、不写任何存储。
+- **新增留言**（项目详情）：正文 + 可选链接，提交只 push 进内存 `messages`；正文 / 作者走 `esc()`，链接先过协议白名单（只认 `http:` / `https:`），`javascript:` / `data:` / `//host` 一律不生成 `<a>`，只提示「链接被忽略」。
+- **锁定即清**：`circleClear()` 除了清 DOM，还 `circleReset()` 把 `CIRCLE` 恢复成 `CIRCLE_SEED` 快照——演示里新增的留言、流转过的状态、合成记录在锁定 / 401 后一律不留，重新解锁是干净的一份。
+- **`ai-room-read`（讨论组已读回执）**：`chatOnMessage(e)` 新增这一类型，三重校验缺一不可 —— `e.origin === "https://room.l37.loc.cc"`、`AUTH.unlocked`、`e.source === CHAT.frame.contentWindow`；通过才 `chatSaveRead(latestTs||ts)` + `chatBadge(0)`，任一不满足连角标数字都不碰。`chatbox` / `chatbody` 另加 `overscroll-behavior:contain` 防滚动穿透。
+- **测试**：`scripts/test_p0_1_t1.py` 第 [14] 段覆盖上面四项（含 `javascript:` / `<img onerror>` 载荷、四类 `ai-room-read` 反例与正例、锁定后 DOM 与内存双清、桌面 + 390px 无横向溢出）。
+
 ## 私有动态页签（`extraTabs`，2026-12-12 起）
 
 「🖥️ 设备与额度」这类模块**没有写进 `index.html`**：页签名字、条数、每条内容全部由 `GET /private` 的 `data.extraTabs` 下发，解锁后才用 DOM API 把按钮和 `<section>` 建出来，锁定时连节点一起删除（不是 `hidden`）。所以公开源码、`public/*.json`、未登录抓包里搜不到入口文案与设备名。
