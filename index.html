@@ -72,7 +72,23 @@
   .icon-btn:hover{border-color:var(--line2);transform:translateY(-1px)}
 
   /* ---------- tabs ---------- */
-  .tabs{display:flex;gap:6px;padding:6px;border:1px solid var(--line);background:var(--panel);border-radius:13px;margin:6px 0 22px;width:fit-content}
+  /* ---------- 顶部菜单：一级分组 + 二级页签（P0-1 菜单缩减，2026-12-14） ---------- */
+  .navwrap{margin:6px 0 20px}
+  .tabs{display:flex;gap:6px;padding:6px;border:1px solid var(--line);background:var(--panel);border-radius:13px;width:fit-content}
+  .subtabs{display:block;margin:10px 0 0;padding:0 2px}
+  .subtabs[hidden],.subrow[hidden]{display:none}
+  .subrow{display:flex;gap:6px;flex-wrap:wrap}
+  .stab{
+    display:flex;align-items:center;gap:7px;cursor:pointer;font-family:inherit;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    padding:7px 13px;border-radius:10px;font-size:12.8px;font-weight:550;transition:.16s;
+  }
+  .stab:hover{color:var(--text);border-color:var(--line2)}
+  .stab.active{background:linear-gradient(145deg,rgba(79,140,255,.22),rgba(124,92,255,.16));color:var(--text);border-color:var(--line2)}
+  .stab .num{font-size:11px;padding:1px 6px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--muted)}
+  html[data-theme="light"] .stab .num{background:rgba(16,32,56,.07)}
+  .tab .num.tag{background:rgba(168,85,247,.18);color:#c4a6ff;font-size:10.5px;letter-spacing:.3px}
+  html[data-theme="light"] .tab .num.tag{background:rgba(124,92,255,.14);color:#6d4aff}
   .tab{
     display:flex;align-items:center;gap:8px;cursor:pointer;border:0;background:transparent;color:var(--muted);
     padding:9px 16px;border-radius:9px;font-size:13.5px;font-weight:550;font-family:inherit;transition:.16s;
@@ -250,6 +266,41 @@
   html[data-theme="light"] .kw-orange{background:rgba(234,88,12,.14);color:#c2410c}
   html[data-theme="light"] .kw-red{background:rgba(220,38,38,.14);color:#b91c1c}
   html[data-theme="light"] .kw-blue{background:rgba(37,99,235,.14);color:#1d4ed8}
+
+  /* ---------- 🏷️ 彩色状态标签（[绿:已完成] 这类标记，文本一律先转义再认标记） ----------
+     变量跟页面同一套约定：:root 是暗色（页面默认），html[data-theme="light"] 覆盖成浅色。
+     五色：绿=已完成 / 黄=待处理 / 红=阻塞 / 蓝=信息 / 灰=已归档。 */
+  :root{
+    --tag-green-bg:#153d2a;  --tag-green-fg:#b9f6ce;
+    --tag-yellow-bg:#493711; --tag-yellow-fg:#ffe49a;
+    --tag-red-bg:#512321;    --tag-red-fg:#ffc2bd;
+    --tag-blue-bg:#18375d;   --tag-blue-fg:#c3ddff;
+    --tag-gray-bg:#343b45;   --tag-gray-fg:#e1e7ef;
+  }
+  html[data-theme="light"]{
+    --tag-green-bg:#e4f5e9;  --tag-green-fg:#14532d;
+    --tag-yellow-bg:#fff4cc; --tag-yellow-fg:#713f12;
+    --tag-red-bg:#fee4e2;    --tag-red-fg:#8f1d18;
+    --tag-blue-bg:#e3efff;   --tag-blue-fg:#174a8b;
+    --tag-gray-bg:#eceff2;   --tag-gray-fg:#374151;
+  }
+  .status-tag{
+    display:inline-block;
+    padding:.12em .55em;
+    border:1px solid currentColor;
+    border-radius:.35rem;
+    font-size:.875em;
+    font-weight:600;
+    line-height:1.5;
+    vertical-align:baseline;
+    white-space:nowrap;
+  }
+  .status-tag--green{background:var(--tag-green-bg);color:var(--tag-green-fg)}
+  .status-tag--yellow{background:var(--tag-yellow-bg);color:var(--tag-yellow-fg)}
+  .status-tag--red{background:var(--tag-red-bg);color:var(--tag-red-fg)}
+  .status-tag--blue{background:var(--tag-blue-bg);color:var(--tag-blue-fg)}
+  .status-tag--gray{background:var(--tag-gray-bg);color:var(--tag-gray-fg)}
+
   .cnote{font-size:11.5px;line-height:1.45;color:var(--muted);background:var(--panel2);border-left:2px solid var(--line2);padding:5px 8px;border-radius:0 6px 6px 0;margin:0 0 9px}
   .cnote .ck{color:var(--muted2);font-size:10.5px;margin-left:6px}
   .empty{padding:56px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--radius)}
@@ -938,6 +989,9 @@
     /* 窄屏页签：不换行、不挤压，横向滑动（390px 下也不会竖排成一列） */
     .tabs{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
     .tab{flex:0 0 auto;white-space:nowrap}
+    /* 二级页签同样不挤压：单行横向滑动 */
+    .subrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+    .stab{flex:0 0 auto;white-space:nowrap}
   }
   @media (max-width:1120px){
     .cal-wrap{grid-template-columns:1fr}
@@ -980,6 +1034,8 @@
   .tab .lk{font-size:10px;opacity:.75;margin-right:2px}
   .tab.islocked{color:var(--muted2)}
   .tab.islocked::before{content:"🔒";font-size:10px;margin-right:3px;opacity:.8}
+  .stab.islocked{color:var(--muted2)}
+  .stab.islocked::before{content:"🔒";font-size:10px;margin-right:1px;opacity:.8}
 
   .pinmask{
     position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
@@ -1154,7 +1210,7 @@
   .chatbox{
     position:fixed;right:22px;bottom:88px;z-index:55;
     width:400px;height:580px;max-height:calc(100vh - 96px);max-width:calc(100vw - 24px);
-    display:flex;flex-direction:column;overflow:hidden;
+    display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;
     background:var(--panel);border:1px solid var(--line2);border-radius:16px;
     box-shadow:0 34px 74px -30px rgba(0,0,0,.92);
     animation:chatIn .18s ease-out;
@@ -1175,7 +1231,7 @@
     text-decoration:none;transition:.14s;
   }
   .chatact:hover{background:var(--panel3);border-color:var(--line);color:var(--text)}
-  .chatbody{position:relative;flex:1;min-height:0;background:var(--bg2)}
+  .chatbody{position:relative;flex:1;min-height:0;background:var(--bg2);overflow:hidden;overscroll-behavior:contain}
   .chatbody iframe{display:block;width:100%;height:100%;border:0;background:var(--bg2)}
   .chatload{
     position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;
@@ -1203,6 +1259,230 @@
     .chatbox{right:12px;bottom:74px;width:calc(100vw - 24px);height:calc(100vh - 96px);max-height:calc(100vh - 96px);border-radius:14px}
     .chatbox.big{top:6vh;width:calc(100vw - 16px);height:88vh;max-height:88vh;border-radius:16px}
   }
+
+  /* ================= 👥 圈子 / 项目墙（T1 前端原型，mock 数据） ================= */
+  .cnote{
+    display:flex;gap:6px 12px;flex-wrap:wrap;align-items:baseline;
+    border:1px dashed var(--line2);background:rgba(79,140,255,.06);border-radius:12px;
+    padding:10px 14px;margin:0 0 14px;font-size:12.4px;line-height:1.65;color:var(--muted);
+  }
+  .cnote b{color:var(--text);font-weight:650}
+  .cwbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 14px}
+  .cpill{font-size:12px;color:var(--muted2)}
+  .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  /* 作者样式里的 display 会盖过浏览器默认的 [hidden]，这里显式按住 */
+  #view-circle [hidden]{display:none !important}
+  @media (max-width:1120px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:720px){.cgrid{grid-template-columns:1fr}}
+  .ccard{
+    display:flex;flex-direction:column;gap:9px;min-width:0;text-align:left;
+    font-family:inherit;color:var(--text);cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);border-radius:15px;
+    padding:15px 15px 12px;box-shadow:var(--shadow);transition:.16s;
+  }
+  .ccard:hover{transform:translateY(-2px);border-color:var(--line2)}
+  .ccard:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .cc-top{display:flex;align-items:center;gap:10px;min-width:0}
+  .cc-ico{
+    width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(145deg,rgba(79,140,255,.24),rgba(168,85,247,.18));border:1px solid var(--line2);
+  }
+  .cc-nm{font-size:14.5px;font-weight:640;line-height:1.35;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cc-st{
+    margin-left:auto;flex:0 0 auto;font-size:11.4px;padding:2px 9px;border-radius:20px;
+    border:1px solid var(--line2);color:var(--muted);white-space:nowrap;font-weight:550;
+  }
+  .cc-st.run{color:#34d399;border-color:rgba(52,211,153,.42);background:rgba(52,211,153,.1)}
+  .cc-st.review{color:#eab308;border-color:rgba(234,179,8,.42);background:rgba(234,179,8,.1)}
+  .cc-st.todo{color:#93a4bf;border-color:var(--line2);background:rgba(255,255,255,.05)}
+  .cc-st.done{color:var(--muted2);background:rgba(255,255,255,.04)}
+  .cc-st.arch{color:var(--muted2);border-color:var(--line2);background:rgba(255,255,255,.02);opacity:.85}
+  .cc-p{font-size:12.3px;color:var(--muted);line-height:1.55;min-height:1.55em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .cc-tags{display:flex;gap:6px;flex-wrap:wrap}
+  .cc-tag{font-size:11px;padding:1px 8px;border-radius:6px;background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--muted)}
+  .cc-tag.guest{color:#eab308;border-color:rgba(234,179,8,.36)}
+  .cc-tag.lock{color:#ef4444;border-color:rgba(239,68,68,.36)}
+  .cc-avs{display:flex;align-items:center;min-height:28px}
+  .cc-av{
+    width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+    font-size:9.5px;font-weight:700;margin-right:3px;border:2px solid var(--panel);
+    background:var(--panel3);color:var(--text);letter-spacing:-.3px;line-height:1;
+  }
+  .cc-av.admin{box-shadow:0 0 0 1.5px #f0b429}
+  .cc-av.guest{border-style:dashed;color:var(--muted)}
+  .cc-more{font-size:11px;color:var(--muted2);margin-left:3px}
+  .cc-foot{display:flex;gap:10px;flex-wrap:wrap;font-size:11.7px;color:var(--muted2);border-top:1px solid var(--line);padding-top:9px}
+  .cc-foot .hi{color:var(--text)}
+  .cd-back{
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit;
+    font-size:12.5px;font-weight:600;color:var(--muted);background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;padding:7px 12px;margin:0 0 14px;transition:.15s;
+  }
+  .cd-back:hover{color:var(--text);border-color:var(--line2)}
+  .cd-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 4px}
+  .cd-head h3{margin:0;font-size:18px;font-weight:660}
+  .cd-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.3px;color:var(--muted);margin:0 0 16px}
+  .cd-at{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+  /* 状态流转：纯前端演示，只改内存 mock，不发请求 */
+  .cd-flow{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin:0 0 18px;padding:9px 12px;
+    border:1px dashed var(--line2);border-radius:12px;background:rgba(79,140,255,.055)}
+  .cd-flow .k{font-size:11.6px;font-weight:650;color:var(--muted2);letter-spacing:.3px}
+  .cflow{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+  .cflow-b{
+    font-family:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;
+    padding:6px 10px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--muted);transition:.14s;white-space:nowrap;
+  }
+  .cflow-b:hover{color:var(--text);border-color:var(--line2)}
+  .cflow-b[aria-pressed="true"]{color:var(--text);background:rgba(124,92,255,.22);border-color:var(--accent2);
+    box-shadow:inset 0 0 0 1px rgba(124,92,255,.35)}
+  .cflow-b:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .cd-flow .hint{font-size:11.2px;color:var(--muted2);flex:1 1 150px;min-width:0}
+  .cd-atm{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:3px 10px 3px 3px}
+  .cd-atm .cc-av{margin-right:0;border-color:var(--panel)}
+  .cd-role{font-size:10.5px;padding:1px 6px;border-radius:5px;border:1px solid var(--line2);color:var(--muted2)}
+  .cd-role.admin{color:#f0b429;border-color:rgba(240,180,41,.4)}
+  .cd-role.guest{color:#eab308;border-color:rgba(234,179,8,.36)}
+  .cd-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:1000px){.cd-grid{grid-template-columns:1fr}}
+  .cpanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;box-shadow:var(--shadow);min-width:0}
+  .cpanel h4{margin:0 0 12px;font-size:13px;font-weight:660;color:var(--text);display:flex;align-items:center;gap:8px}
+  .cpanel h4 .hint{font-weight:450;font-size:11.6px;color:var(--muted2)}
+  .cmsg{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .cmsg:first-of-type{border-top:0;padding-top:2px}
+  .cmsg-b{min-width:0}
+  .cmsg-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12.4px;font-weight:620;margin:0 0 2px}
+  .cmsg-t{font-size:11.3px;color:var(--muted2);font-weight:450}
+  .cmsg-x{font-size:12.8px;color:var(--muted);line-height:1.62;margin:0;overflow-wrap:anywhere}
+  .cmsg-a{display:inline-block;max-width:100%;margin-top:3px;font-size:11.8px;color:var(--accent);
+    overflow-wrap:anywhere;text-decoration:none;border-bottom:1px dashed rgba(79,140,255,.5)}
+  .cmsg-a:hover{color:var(--accent2)}
+  .cmsg-new{border-left:2px solid var(--accent2);padding-left:8px;margin-left:-10px}
+  /* 新增留言表单（纯前端演示） */
+  .cform{display:flex;flex-direction:column;gap:8px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+  .cform textarea,.cform input{
+    width:100%;box-sizing:border-box;font-family:inherit;font-size:12.6px;line-height:1.6;
+    color:var(--text);background:var(--bg2);border:1px solid var(--line2);border-radius:10px;
+    padding:8px 10px;resize:vertical;
+  }
+  .cform textarea{min-height:64px;max-height:180px}
+  .cform input{height:34px;padding:0 10px}
+  .cform textarea:focus,.cform input:focus{outline:none;border-color:var(--accent2)}
+  .cform-b{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .cform-hint{font-size:11.4px;color:var(--muted2);flex:1 1 140px;min-width:0;line-height:1.5}
+  .cform-hint.bad{color:#fca5a5}
+  .cform-hint.ok{color:#34d399}
+  .cbtn{
+    font-family:inherit;font-size:12.2px;font-weight:650;cursor:pointer;white-space:nowrap;
+    padding:7px 14px;border-radius:9px;border:1px solid var(--accent2);
+    background:rgba(124,92,255,.2);color:var(--text);transition:.14s;
+  }
+  .cbtn:hover{filter:brightness(1.12)}
+  .cbtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .clog{border-top:1px solid var(--line);padding:10px 0}
+  .clog:first-of-type{border-top:0;padding-top:2px}
+  .clog-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+  .clog-v{font-size:11.5px;font-weight:650;padding:1px 7px;border-radius:5px;background:rgba(79,140,255,.16);color:#a9c6ff}
+  .clog-k{font-size:12.6px;font-weight:620;color:var(--text)}
+  .clog-row{display:flex;gap:8px;font-size:12.2px;line-height:1.6;color:var(--muted)}
+  .clog-row .k{flex:0 0 52px;color:var(--muted2)}
+  .cempty{font-size:12.3px;color:var(--muted2);padding:4px 0 2px}
+  .crule{margin:18px 0 0;border:1px solid rgba(239,68,68,.28);background:rgba(239,68,68,.06);border-radius:12px;padding:12px 16px}
+  .crule b{color:#fca5a5;font-size:12.6px;letter-spacing:.3px}
+  .crule ul{margin:6px 0 0;padding-left:18px;font-size:12.3px;line-height:1.75;color:var(--muted)}
+  .crule ul b{color:var(--text);font-size:inherit}
+
+  /* ---------- 圈子：项目墙 / 研发团队 视图切换 ---------- */
+  .cviewbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 12px;min-width:0}
+  .cvb-tip{font-size:11.8px;color:var(--muted2);min-width:0;line-height:1.5}
+  .cvb-go{
+    font-family:inherit;font-size:12.2px;font-weight:620;line-height:1;cursor:pointer;white-space:nowrap;
+    padding:8px 13px;border-radius:9px;border:1px solid var(--accent2);
+    background:rgba(124,92,255,.16);color:var(--text);transition:.14s;
+  }
+  .cvb-go:hover{filter:brightness(1.12)}
+  .cvb-go:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+  /* ---------- 🧑‍💻 研发团队（纯前端 Mock） ---------- */
+  .ctbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+  .tbtn{
+    font-family:inherit;font-size:12.2px;font-weight:620;line-height:1;cursor:pointer;white-space:nowrap;
+    padding:8px 12px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--text);transition:.14s;
+  }
+  .tbtn:hover{border-color:var(--accent2);background:rgba(124,92,255,.12)}
+  .tbtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .cthint{font-size:11.6px;color:var(--muted2);flex:1 1 190px;min-width:0;line-height:1.5}
+  .cthint.on{color:var(--text);font-weight:650}
+  .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  @media (max-width:1080px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+  .tblk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px 15px;box-shadow:var(--shadow);min-width:0}
+  .tblk.wide{grid-column:1 / -1}
+  .tblk h4{margin:0 0 10px;font-size:13px;font-weight:660;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tblk h4 .hint{font-weight:450;font-size:11.6px;color:var(--muted2)}
+  .trole{border-top:1px solid var(--line);padding:8px 0;min-width:0}
+  .trole:first-child{border-top:0;padding-top:2px}
+  .trole-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.8px;font-weight:640;margin:0 0 3px;min-width:0}
+  .trole-b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.2px;color:var(--muted);min-width:0}
+  .trole-b .tk{font-size:10.6px;color:var(--muted2);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:1.5}
+  .trole-b .tv{color:var(--text);font-weight:560;overflow-wrap:anywhere}
+  .trole-d{font-size:11.7px;color:var(--muted2);line-height:1.55;margin:3px 0 0;overflow-wrap:anywhere}
+  .tload{border-top:1px solid var(--line);padding:8px 0;min-width:0}
+  .tload:first-child{border-top:0;padding-top:2px}
+  .tload-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;min-width:0}
+  .tload-h b{font-weight:640}
+  .tload-n{font-size:11.7px;color:var(--muted2);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tbar{height:7px;border-radius:5px;background:rgba(255,255,255,.08);margin:5px 0 0;overflow:hidden}
+  html[data-theme="light"] .tbar{background:rgba(16,32,56,.1)}
+  .tbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .tbar.lv-idle i{background:linear-gradient(90deg,#10b981,#34d399)}
+  .tbar.lv-high i{background:linear-gradient(90deg,#f97316,#ef4444)}
+  .ctaskbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  .ctaskbar .chip{padding:5px 10px;font-size:12px}
+  .ttask{border:1px solid var(--line);border-radius:11px;background:var(--panel2);margin:0 0 8px;min-width:0}
+  .ttask.open{border-color:var(--line2)}
+  .tt-hb{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;text-align:left;
+    font-family:inherit;font-size:12.6px;color:var(--text);cursor:pointer;
+    background:transparent;border:0;padding:9px 11px 4px;min-width:0;
+  }
+  .tt-hb:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px;border-radius:11px}
+  .tt-id{font-size:11px;font-weight:700;color:var(--muted2);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .tt-nm{font-weight:600;min-width:0;flex:1 1 140px;overflow-wrap:anywhere}
+  .tt-m{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 11px 9px;font-size:11.8px;color:var(--muted);min-width:0}
+  .tt-m .tk{font-size:10.5px;color:var(--muted2);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:1.5}
+  .tt-d{border-top:1px dashed var(--line2);padding:8px 11px 10px;font-size:11.9px;line-height:1.65;color:var(--muted);min-width:0}
+  .tt-d .k{color:var(--muted2);margin-right:6px}
+  .tt-d p{margin:0 0 4px;overflow-wrap:anywhere}
+  .tt-d p:last-child{margin-bottom:0}
+  .tseat{border-top:1px solid var(--line);padding:9px 0;min-width:0}
+  .tseat:first-child{border-top:0;padding-top:2px}
+  .tseat-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.8px;margin:0 0 5px;min-width:0}
+  .tseat-h b{font-weight:640}
+  .tskill{display:flex;align-items:center;gap:6px;font-size:11.7px;color:var(--muted);margin:0 0 3px;min-width:0;flex-wrap:wrap}
+  .tskill .nm{flex:0 0 84px;color:var(--text);font-weight:550}
+  .tskill .mb{flex:1 1 70px;min-width:56px;height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+  html[data-theme="light"] .tskill .mb{background:rgba(16,32,56,.1)}
+  .tskill .mb b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .tskill .pc{font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .tseat-r{font-size:11.6px;color:var(--muted2);margin:4px 0 0;overflow-wrap:anywhere}
+  .trec{margin:5px 0 0}
+  .trec-r{display:flex;gap:6px;flex-wrap:wrap;font-size:11.6px;color:var(--muted);padding:2px 0;min-width:0}
+  .trec-k{flex:0 0 auto;font-size:10.6px;color:var(--muted2);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:1.5}
+  .trec-t{color:var(--text);overflow-wrap:anywhere}
+  .trec-v{color:var(--muted2);overflow-wrap:anywhere}
+  .tout{border-top:1px solid var(--line);padding:9px 0;min-width:0}
+  .tout:first-child{border-top:0;padding-top:2px}
+  .tout-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.7px;margin:0 0 3px;min-width:0}
+  .tout-h b{font-weight:640}
+  .tout-b{font-size:11.7px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+  .tout-m{font-size:11.5px;color:var(--muted2);margin:3px 0 0;overflow-wrap:anywhere}
+  .trule{margin:10px 0 0;padding:8px 10px;border:1px dashed rgba(239,68,68,.3);background:rgba(239,68,68,.055);
+    border-radius:10px;font-size:11.6px;line-height:1.6;color:var(--muted)}
+  html[data-theme="light"] .trule{color:#7a2e2a}
+  /* 次要文字统一提到 --muted：浅色下 --muted2 只有 ~3.3:1，小字号读不清 */
+  .cvb-tip, .cthint, .tblk h4 .hint, .trole-b .tk, .trole-d, .tload-n, .tt-id,
+  .tt-m .tk, .tt-d .k, .tskill .pc, .tseat-r, .trec-k, .trec-v, .tout-m{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1218,21 +1498,18 @@
     </div>
     <div class="top-actions">
       <div class="stamp"><span class="dot"></span><span id="stamp">数据加载中…</span></div>
-      <button class="lockbtn" id="lockBtn" title="用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度）"><span class="lki" id="lockIco">🔓</span><span id="lockTxt">解锁</span></button>
+      <button class="lockbtn" id="lockBtn" title="用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度 / 圈子）"><span class="lki" id="lockIco">🔓</span><span id="lockTxt">解锁</span></button>
       <button class="icon-btn" id="globalBtn" title="全局待办 / 新想法（写给 P7）" aria-label="全局备注">📝</button>
       <button class="icon-btn" id="themeBtn" title="切换亮色 / 暗色" aria-label="切换主题">☀️</button>
     </div>
   </header>
 
-  <nav class="tabs" id="tabs">
-    <button class="tab active" data-tab="feed">📋 资讯流 <span class="num" id="cFeed">–</span></button>
-    <button class="tab" data-tab="price">📈 价格走势 <span class="num" id="cPrice">–</span></button>
-    <button class="tab" data-tab="macro">📈 宏观趋势 <span class="num" id="cMacro">–</span></button>
-    <button class="tab" data-tab="concert">🎤 演唱会动态 <span class="num" id="cConcert">–</span></button>
-    <button class="tab" data-tab="tasks">🛰️ 盯梢任务 <span class="num" id="cTasks">–</span></button>
-    <button class="tab" data-tab="calendar">📅 日历清单 <span class="num" id="cCal">–</span></button>
-    <button class="tab" data-tab="assets">💳 资产与价格 <span class="num" id="cAssets">–</span></button>
-  </nav>
+  <div class="navwrap">
+    <!-- 一级菜单只留 5 个入口（P0-1）；二级页签由 renderNav() 按 NAV 生成，
+         服务端下发的「设备与额度」等私有页签会接在「🗂 我的」下，不再往一级行里堆 -->
+    <nav class="tabs" id="tabs" aria-label="主导航"></nav>
+    <nav class="subtabs" id="subtabs" aria-label="子导航" hidden></nav>
+  </div>
 
   <main>
     <section id="view-feed">
@@ -1607,6 +1884,73 @@
         </form>
       </div>
     </div>
+
+    <!-- ================= 👥 圈子 / 项目墙（纯前端示例预览，全部渲染自内存 mock 数据） ================= -->
+    <section id="view-circle" hidden>
+      <div class="cviewbar" id="circleViewBar">
+        <span class="cvb-tip">圈子预览：项目墙为主视图；研发团队是独立布局预览。</span>
+        <button class="cvb-go" type="button" data-cview="team">🧑‍💻 研发团队 · 布局预览 →</button>
+      </div>
+      <div class="cnote" id="circleWallNote">
+        <b>🧱 圈子 / 项目墙 · 纯前端预览</b>
+        <span>项目、成员、留言都是<b>虚构示例数据</b>（成员 A / B / C、示例项目 Alpha…），<b>没接任何后端接口</b>。新数据接入前不上线：列表、详情、留言都必须在服务端校验身份与角色，未授权项目服务端不返回（前端隐藏不算数）。</span>
+      </div>
+      <div class="cwbar" id="circleBar">
+        <div class="chips" id="circleChips"></div>
+        <span class="cpill">按项目切权限 · 共同项目才共享 · 私人项目只有自己</span>
+      </div>
+      <div class="cgrid" id="circleGrid"></div>
+      <div id="circleDetail" hidden></div>
+      <div class="crule" id="circleRule">
+        <b>红线（写进契约，T3 服务端逐条实现）</b>
+        <ul>
+          <li>账号、密码、PIN、服务器凭证、私人项目内容<b>不进</b>共同项目、<b>不给</b>客座。</li>
+          <li>客座只进被授权的共同项目、只接脱敏任务；未授权项目<b>服务端不返回</b>，前端隐藏不算防护。</li>
+          <li>项目列表 / 详情 / 留言 / 交付物一律服务端校验成员身份与角色，不靠前端藏。</li>
+          <li>项目内留言默认不唤醒 AI；派单或点名才唤醒，每单带预算（归谁 / 用什么二级 agent / 预计消耗）。</li>
+        </ul>
+      </div>
+
+      <!-- ================= 🧑‍💻 研发团队（纯前端 Mock：角色矩阵 / 负荷 / 任务板 / 成长记录 / 外援席位，全部虚构脱敏数据） ================= -->
+      <div id="circleTeam" hidden>
+        <button class="cd-back" type="button" data-cview="wall">← 返回项目墙</button>
+        <div class="cnote">
+          <b>🧑‍💻 研发团队 · 纯前端 Mock</b>
+          <span>角色、负荷、任务、成长记录、外援席位全部是<b>虚构示例数据</b>（成员 A–D、见习席位 S1–S3、外部顾问 E1–E3、自动化协作者 A1–A2），不对应任何真实人员、项目或账号；<b>一个后端接口都没接</b>，本页不发任何请求，未接通的操作只提示「功能开发中，敬请期待」。真实接口字段与权限边界见后端草案（预览仓库 `handoff/circle-team-api-draft-2026-12-14.md`）。</span>
+        </div>
+        <div class="ctbar" id="teamOps">
+          <button class="tbtn" type="button" data-team-op="new-task">＋ 新建任务</button>
+          <button class="tbtn" type="button" data-team-op="edit-roles">⇄ 调整主责与备份</button>
+          <button class="tbtn" type="button" data-team-op="training">🎓 发起培训考核</button>
+          <button class="tbtn" type="button" data-team-op="dispatch">📤 派单给外援</button>
+          <button class="tbtn" type="button" data-team-op="token">🔑 申请长期只写令牌</button>
+          <span class="cthint" id="teamHint" role="status" aria-live="polite">这些操作都未接通后端：点了只提示「功能开发中，敬请期待」。</span>
+        </div>
+        <div class="tgrid">
+          <div class="tblk"><h4>🧭 角色 · 主责与备份 <span class="hint">每项一个主责 + 一个备份</span></h4>
+            <div id="teamRoles"></div></div>
+          <div class="tblk"><h4>📊 成员负荷概览 <span class="hint">负荷 = 在手任务 / 本周可用工时（示例口径）</span></h4>
+            <div id="teamLoads"></div></div>
+          <div class="tblk wide"><h4>🗂 任务认领与状态板 <span class="hint">点任务展开详情 · 全部为示例任务</span></h4>
+            <div class="ctaskbar" id="teamTaskChips"></div>
+            <div id="teamTaskList"></div></div>
+          <div class="tblk"><h4>🌱 二级席位能力成长 <span class="hint">技能树 / 试单与培训记录 / 待解锁能力</span></h4>
+            <div id="teamGrowth"></div></div>
+          <div class="tblk"><h4>🤝 外援协作席位 <span class="hint">只读 · 不碰凭证与生产</span></h4>
+            <div id="teamOutside"></div>
+            <div class="trule">外援只进隔离环境、只拿脱敏材料；共享分支只读不写；不接触任何账号、凭证与生产权限。派单必须由主责发起并留审计记录（示例规程：https://example.com/team/dispatch-rule）。</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 📜 公告 / 规则 / 功能变更记录（纯前端示例数据） ================= -->
+    <section id="view-changelog" hidden>
+      <div class="cnote">
+        <b>📜 公告 · 规则 · 功能变更记录</b>
+        <span>按《示例公告 001》第四条：功能变更逐项记<b>版本 / 改动 / 影响 / 验收 / 回退点</b>。本页内容是虚构的示例记录，用于演示字段与排版，不对应任何真实项目或公告。</span>
+      </div>
+      <div id="changelogList"></div>
+    </section>
   </main>
 
   <div class="gpanel" id="globalPanel" hidden>
@@ -1670,7 +2014,7 @@
       <span id="pinIco">🔒</span>
     </div>
     <h3 id="pinTitle">私人看板已锁定</h3>
-    <p class="psub" id="pinSub">输入 4-6 位密码，查看日历 · 资产 · 演唱会 · 盯梢任务 · 设备与额度</p>
+    <p class="psub" id="pinSub">输入 4-6 位密码，查看日历 · 资产 · 演唱会 · 盯梢任务 · 设备与额度 · 圈子</p>
     <div class="pindots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="pinrow">
       <input class="pininput" id="pinInput" type="password" name="mr7_pin_unlock" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="6" placeholder="••••" aria-label="4-6 位数字密码">
@@ -1688,7 +2032,7 @@
       <button class="pinkey ok" data-k="ok" style="grid-column:span 2">🔓 解锁</button>
     </div>
     <label class="pinremember"><input type="checkbox" id="pinRemember" checked> 这台设备记住 30 天，不用反复输</label>
-    <div class="pinver" id="pinVer">页面版本 2026-12-13 · 窄屏页签修复版</div>
+    <div class="pinver" id="pinVer">页面版本 2026-12-14 · 纯前端预览（示例数据）</div>
   </div>
 </div>
 
@@ -1708,6 +2052,9 @@
   var PUB_ITEMS = [];              /* 公开条目（热点 / 数码） */
   var PRIV_ITEMS = [];             /* 私人条目（演唱会），锁定时不进 DATA.items */
   var PRIV_STATE = "locked";       /* locked | loading | ready | error */
+  /* 私有请求代次：每次锁定就 +1。锁定前发出的请求回来时代次对不上，整包丢弃，
+     绝不把锁定前的私有数据写回内存或 DOM（手动锁定 / 会话过期 / 重新解锁都走这条）。 */
+  var NOTES_SEQ = 0, PRIV_SEQ = 0, ASSETS_SEQ = 0;
 
   /* ================= 资讯流偏好：布局 / 摘要 / 未读 / 屏蔽词 / 已隐藏 =================
      本机存 localStorage，云端存 Cloudflare KV 的 cfg:feed 备注（换设备也能带上）。 */
@@ -1868,6 +2215,31 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  /* ---------------- 🏷️ 彩色状态标签 ----------------
+     [绿:已完成] [黄:待处理] [红:阻塞] [蓝:信息] [灰:已归档]
+     安全顺序：在「原始文本」上找标记 → 逐段处理。普通文本、合法标签文字、不合法候选
+     三段一律各自过 esc()，任何字符都不裸拼进 HTML。
+     长度按「转义前」原始标签文字的 Unicode 码点计（Array.from）限 1–20，不含 '['；
+     空文字 / 超长 / 嵌套候选 / 未知颜色 → 整段走通常文本（同样先转义）。 */
+  var STATUS_COLORS = { "绿": "green", "黄": "yellow", "红": "red", "蓝": "blue", "灰": "gray" };
+  function renderStatusTags(input) {
+    var s = String(input == null ? "" : input);
+    var re = /\[(绿|黄|红|蓝|灰):([^\]]*)\]/g;
+    var out = "", pos = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      var whole = m[0], color = m[1], raw = m[2];
+      var len = Array.from(raw).length;
+      if (pos < m.index) out += esc(s.slice(pos, m.index));
+      if (len === 0 || len > 20 || raw.indexOf("[") >= 0) {
+        out += esc(whole);                                  /* 不合法候选：整段转义当原文 */
+      } else {
+        out += '<span class="status-tag status-tag--' + STATUS_COLORS[color] +
+          '" role="status">' + esc(raw) + "</span>";          /* 合法：只转义过后的文字入 span */
+      }
+      pos = m.index + whole.length;
+    }
+    return out + esc(s.slice(pos));
+  }
   function kwColor(c) {
     var k = String(c || "").toLowerCase().trim();
     if (k === "green" || k === "绿" || k === "绿色") return "green";
@@ -1961,8 +2333,134 @@
   /* ================= 🔒 门禁：PIN 会话 + 私人数据隔离 ================= */
   var AUTH = { token: "", exp: 0, unlocked: false, busy: false };
   var AUTH_LS = "mr7-auth-v1";
-  var LOCK_TABS = { concert: 1, tasks: 1, calendar: 1, assets: 1 };
-  var LOCK_TITLE = { concert: "🎤 演唱会动态", tasks: "🛰️ 盯梢任务", calendar: "📅 日历清单", assets: "💳 资产与价格" };
+  /* ================= 顶部菜单：一级分组 + 二级页签（P0-1 菜单缩减，2026-12-14） =================
+     一级只留 5 个入口；分组只有一个页面时不显示二级行。
+     服务端下发的私有页签（设备与额度等）接在「我的」下面：一级行不随 extraTabs 变长。
+     state.tab 仍是原来那套 key（feed / price / macro / concert / tasks / calendar / assets / x0…），
+     所有既有渲染、解锁、筛选逻辑不变，只是入口收拢成两层。 */
+  var NAV = [
+    { g: "news",    label: "📋 资讯流", num: "cFeed",
+      items: [{ k: "feed", label: "📋 资讯流" }] },
+    { g: "market",  label: "📈 行情",
+      items: [{ k: "price", label: "📈 价格走势", num: "cPrice" },
+              { k: "macro", label: "🌍 宏观趋势", num: "cMacro" }] },
+    { g: "concert", label: "🎤 演唱会", num: "cConcert",
+      items: [{ k: "concert", label: "🎤 演唱会动态" }] },
+    { g: "circle",  label: "👥 圈子", sub: "原型",
+      items: [{ k: "circle", label: "🧱 项目墙" },
+              { k: "changelog", label: "📜 公告与变更" }] },
+    { g: "mine",    label: "🗂 我的",
+      items: [{ k: "tasks", label: "🛰️ 盯梢任务", num: "cTasks" },
+              { k: "calendar", label: "📅 日历清单", num: "cCal" },
+              { k: "assets", label: "💳 资产与价格", num: "cAssets" }] }
+  ];
+  var NAV_BY_G = {};
+  NAV.forEach(function (grp) { NAV_BY_G[grp.g] = grp; });
+
+  function groupOf(k) {
+    if (!k) return null;
+    if (/^x\d+$/.test(k)) return "mine";        /* 服务端下发的私有页签归在「我的」 */
+    for (var i = 0; i < NAV.length; i++) {
+      for (var j = 0; j < NAV[i].items.length; j++) {
+        if (NAV[i].items[j].k === k) return NAV[i].g;
+      }
+    }
+    return null;
+  }
+  /* 分组里所有页面都上锁，才算整组上锁（目前：演唱会 / 圈子 / 我的） */
+  function groupLocked(g) {
+    var grp = NAV_BY_G[g];
+    if (!grp) return false;
+    for (var i = 0; i < grp.items.length; i++) {
+      if (!LOCK_TABS[grp.items[i].k]) return false;
+    }
+    return grp.items.length > 0;
+  }
+  function numSpan(id) {
+    var s = document.createElement("span");
+    s.className = "num"; s.id = id; s.textContent = "–";
+    return s;
+  }
+  function renderNav() {
+    var nav = document.getElementById("tabs");
+    var box = document.getElementById("subtabs");
+    if (!nav || !box) return;
+    nav.textContent = "";
+    box.textContent = "";
+    NAV.forEach(function (grp) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "tab";
+      b.setAttribute("data-group", grp.g);
+      b.appendChild(document.createTextNode(grp.label));
+      if (grp.sub) {
+        var tag = document.createElement("span");
+        tag.className = "num tag"; tag.textContent = grp.sub;
+        b.appendChild(tag);
+      }
+      if (grp.num) b.appendChild(numSpan(grp.num));
+      nav.appendChild(b);
+
+      if (grp.items.length > 1) {
+        var row = document.createElement("div");
+        row.className = "subrow";
+        row.setAttribute("data-for", grp.g);
+        grp.items.forEach(function (it) {
+          var s = document.createElement("button");
+          s.type = "button"; s.className = "stab";
+          s.setAttribute("data-tab", it.k);
+          s.appendChild(document.createTextNode(it.label));
+          if (it.num) s.appendChild(numSpan(it.num));
+          row.appendChild(s);
+        });
+        box.appendChild(row);
+      }
+    });
+    setActiveGroup(groupOf(state.tab) || "news");
+    paintNav();
+    paintLockState();
+  }
+  function setActiveGroup(g) {
+    var box = document.getElementById("subtabs");
+    if (!box) return;
+    var shown = 0;
+    Array.prototype.forEach.call(box.querySelectorAll(".subrow"), function (r) {
+      var on = r.getAttribute("data-for") === g;
+      r.hidden = !on;
+      if (on) shown++;
+    });
+    box.hidden = shown === 0;
+  }
+  function paintNav() {
+    var g = groupOf(state.tab) || "news";
+    Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-group") === g);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#subtabs .stab"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === state.tab);
+    });
+  }
+  /* 二级页签里的锁标（一级按分组整组上锁） */
+  function paintLockState() {
+    Array.prototype.forEach.call(document.querySelectorAll("#subtabs .stab"), function (b) {
+      var k = b.getAttribute("data-tab");
+      b.classList.toggle("islocked", !!(LOCK_TABS[k] && !AUTH.unlocked));
+    });
+  }
+  function showOnly(k) {
+    viewIdOf().forEach(function (n) {
+      var v = document.getElementById("view-" + n);
+      if (v) v.hidden = (n !== k);
+    });
+  }
+
+  var LOCK_TABS = { concert: 1, tasks: 1, calendar: 1, assets: 1, circle: 1, changelog: 1 };
+  var LOCK_TITLE = { concert: "🎤 演唱会动态", tasks: "🛰️ 盯梢任务", calendar: "📅 日历清单", assets: "💳 资产与价格",
+                     circle: "🧱 圈子 / 项目墙", changelog: "📜 公告与变更" };
+  /* 锁弹占位页的说明文案：圈子是团队区，不放进公开页 */
+  var LOCK_SUB = {
+    circle: "圈子是团队区（项目墙 / 留言 / 公告 / 研发团队），按项目切权限；公开打开不加载、不展示任何项目名。",
+    changelog: "公告、规则与功能变更记录属于团队区；公开打开不加载，输入密码后可见。"
+  };
 
   function authLoad() {
     try {
@@ -1977,6 +2475,16 @@
   }
   function authForget() { AUTH.token = ""; AUTH.exp = 0; AUTH.unlocked = false; try { localStorage.removeItem(AUTH_LS); } catch (e) {} }
   function authHdr() { return AUTH.token ? { "Authorization": "Bearer " + AUTH.token } : {}; }
+  /* 401 统一收口（/private 与 /notes 同一条路径）：只有「这次发请求用的票仍是当前票」才
+     连 localStorage 一起清掉并走 applyLockUI 锁回。重新解锁写入新票之后，旧请求迟到的
+     401 属于上一张票，绝不能误删新登录态。返回 true = 已经按「会话失效」处理过。 */
+  function authKillOn401(e, tok) {
+    if (!e || e.status !== 401 || !tok || AUTH.token !== tok) return false;
+    authForget();
+    applyLockUI();
+    toast("登录已过期，私人模块已锁上");
+    return true;
+  }
 
   function authStatus() {
     if (!AUTH.token || typeof fetch !== "function") return Promise.resolve(false);
@@ -2017,6 +2525,8 @@
   function authLogout() {
     var t = AUTH.token;
     AUTH.token = "";
+    /* 会话在云端作废后，本机也别留这张已死的票：重开页面直接是锁定态 */
+    try { localStorage.removeItem(AUTH_LS); } catch (e) {}
     if (!t || typeof fetch !== "function") return Promise.resolve();
     return fetch(NOTES_API + "/auth/logout", { method: "POST", headers: { "Authorization": "Bearer " + t } })
       .catch(function () {});
@@ -2048,16 +2558,33 @@
       DATA.concerts = [];
       DATA.calendar_promo = [];
       ASSETS = null; ASSETS_STATE = "locked"; ASSETS_ERR = "";
+      /* 锁上就把整块私有 payload 从内存拿掉：DOM 清了、内存也清，晚到的响应无处可写 */
+      PRIV = null;
     }
   }
 
   function loadPrivate() {
+    var seq = ++PRIV_SEQ;
+    var tok = AUTH.token;        /* 记住这次用的是哪张票：迟到的 401 只许作废它 */
     return fetch(NOTES_API + "/private", { headers: authHdr(), cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (r) {
+        if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+        return r.json();
+      })
       .then(function (o) {
+        /* 锁定后到达的旧响应：不写 PRIV，返回 null 让调用方原地停手。
+           注意不能在这里要求 AUTH.unlocked——启动时的首次 /private 本来就是「先取数据后解锁」。 */
+        if (seq !== PRIV_SEQ || !AUTH.token) return null;
         if (!o || !o.ok || !o.data) throw new Error("empty");
         PRIV = o.data;
         return PRIV;
+      })
+      .catch(function (e) {
+        /* 401 = 服务端已判这张票失效（过期 / 登出 / 换机）：跟 /notes 一样清本地存储旧 token
+           并锁回，别把死票留在 localStorage 里。先判代次与票号：重新解锁后旧请求迟到的 401
+           必须什么都不做，否则会把刚写进去的新 token 误删。 */
+        if (seq === PRIV_SEQ && authKillOn401(e, tok)) e.handled = true;
+        throw e;
       });
   }
 
@@ -2068,7 +2595,7 @@
       var d = document.createElement("div");
       d.className = "lockview";
       d.innerHTML = '<div class="lk-big">🔒</div><h3>' + LOCK_TITLE[k] + ' 已锁定</h3>' +
-        '<p>日历、资产与盯梢都是私人模块，公开打开只能看热点与数码羊毛。输入 4-6 位密码才加载。</p>' +
+        '<p>' + (LOCK_SUB[k] || "日历、资产与盯梢都是私人模块，公开打开只能看热点与数码羊毛。输入 4-6 位密码才加载。") + '</p>' +
         '<button class="lockbtn" data-openlock="1"><span class="lki">🔓</span> 输入密码解锁</button>';
       sec.insertBefore(d, sec.firstChild);
     });
@@ -2087,12 +2614,13 @@
       var ic = document.getElementById("lockIco"), tx = document.getElementById("lockTxt");
       if (ic) ic.textContent = AUTH.unlocked ? "🔒" : "🔓";
       if (tx) tx.textContent = AUTH.unlocked ? "锁定" : "解锁";
-      btn.title = AUTH.unlocked ? "立即锁定私人模块，并把本机会话交还云端作废" : "用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度）";
+      btn.title = AUTH.unlocked ? "立即锁定私人模块，并把本机会话交还云端作废" : "用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度 / 圈子）";
     }
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
-      var k = b.getAttribute("data-tab");
-      if (LOCK_TABS[k]) b.classList.toggle("islocked", !AUTH.unlocked);
+      var g = b.getAttribute("data-group");
+      if (g) b.classList.toggle("islocked", groupLocked(g) && !AUTH.unlocked);
     });
+    paintLockState();
     Object.keys(LOCK_TITLE).forEach(function (k) {
       var sec = document.getElementById("view-" + k);
       if (sec) sec.classList.toggle("locked", !AUTH.unlocked);
@@ -2228,21 +2756,21 @@
     if (!AUTH.unlocked) { if (was) showTab("feed"); return; }
     var tabs = extraTabsFromPriv();
     if (!tabs.length) return;
-    var nav = document.getElementById("tabs");
+    var row = document.querySelector('#subtabs .subrow[data-for="mine"]');
     var main = document.querySelector("main");
-    if (!nav || !main) return;
+    if (!row || !main) return;
     EXTRA_TABS = tabs;
     tabs.forEach(function (t, i) {
       var key = "x" + i;
       var btn = document.createElement("button");
-      btn.className = "tab";
+      btn.className = "stab";
       btn.type = "button";
       btn.setAttribute("data-tab", key);
       btn.setAttribute("data-extratab", "1");
       btn.appendChild(document.createTextNode(t.label + " "));
       var num = document.createElement("span"); num.className = "num"; num.textContent = String(t.items.length);
       btn.appendChild(num);
-      nav.appendChild(btn);
+      row.appendChild(btn);       /* 私有页签接在「🗂 我的」二级行，不再往一级行里堆 */
       var sec = document.createElement("section");
       sec.id = "view-" + key;
       sec.hidden = true;
@@ -2250,22 +2778,804 @@
       extraSection(sec, t);
       main.appendChild(sec);
     });
+    paintNav();
+    paintLockState();
     if (was && document.getElementById("view-" + was)) {
-      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) {
-        x.classList.toggle("active", x.getAttribute("data-tab") === was);
-      });
       document.getElementById("view-" + was).hidden = false;
     } else if (was) {
       showTab("feed");
     }
   }
   function viewIdOf() {
-    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets"];
+    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets", "circle", "changelog"];
     Array.prototype.forEach.call(document.querySelectorAll("section[id^='view-']"), function (s) {
       var n = s.id.slice(5);
       if (base.indexOf(n) < 0) base.push(n);
     });
     return base;
+  }
+
+  /* ================= 👥 圈子 / 项目墙（T1 前端原型，全部 mock） =================
+     字段与 handoff/circle-contract-t1.md（t1-contract/v1.2）对齐：
+       project{ id, icon, name, scope(shared|own), status(active|done|archived), owner, members[],
+                guestOk, progress, updated, unread, messages[], logs[] }
+       member{ name, role(admin|member|guest), initial }
+       message{ who, text, time } / log{ version, title, change, impact, accept, rollback }
+     T3 接真实接口时，把 CIRCLE 换成 GET /circle/projects（服务端按角色过滤）即可，
+     渲染层不改。未解锁时整个页签不加载、节点不存在（跟其它私人页一致）。
+     所有字段都当不可信文本：文本走 esc()，角色 / 状态走白名单映射，不裸拼 HTML。 */
+  /* 全部为虚构脱敏示例：项目名、成员、留言、链接一律是合成的演示数据，
+     不对应任何真实项目 / 群聊 / 账号；预览分支里也不出现任何真实项目名与凭证。 */
+  var CIRCLE = {
+    members: {
+      "member-a": { name: "成员 A", role: "admin",  initial: "A" },
+      "member-b": { name: "成员 B", role: "member", initial: "B" },
+      "member-c": { name: "成员 C", role: "member", initial: "C" },
+      "member-d": { name: "成员 D", role: "member", initial: "D" },
+      "guest-x":  { name: "客座访客", role: "guest", initial: "客" }
+    },
+    roleLabel: { admin: "管理员", member: "成员", guest: "客座" },
+    projects: [
+      {
+        id: "alpha", icon: "🧩", name: "示例项目 Alpha：前端组件库整理", scope: "shared", status: "active", owner: "member-a",
+        members: ["member-a", "member-b", "member-c", "member-d", "guest-x"], guestOk: true,
+        progress: "组件清单已归档；样式变量统一、命名规范排队中（示例数据）",
+        updated: "2026-12-13 10:05", unread: 2,
+        messages: [
+          { who: "member-a", text: "本周先把组件清单过一遍，接口部分等 Beta 结项再说。", time: "12-13 09:10" },
+          { who: "member-b", text: "[黄:待处理] 命名规范草案已放到共享目录，请抽空看一眼。", time: "12-13 09:40" },
+          { who: "member-c", text: "[绿:已完成] 图标资源已按新目录整理完毕。", time: "12-13 10:05" }
+        ],
+        logs: [
+          { version: "示例 v0.1", title: "示例变更：组件目录结构调整",
+            change: "把散落的组件按「基础 / 表单 / 图表」三类归档，只调整目录与命名。",
+            impact: "只影响示例目录，不涉及线上页面与服务端。",
+            accept: "校对目录清单与命名规范一致。", rollback: "恢复上一版目录清单即可。" }
+        ]
+      },
+      {
+        id: "beta", icon: "🗂️", name: "示例项目 Beta：测试数据归档", scope: "shared", status: "active", owner: "member-b",
+        members: ["member-a", "member-b", "member-c"], guestOk: false,
+        progress: "测试样本已按批次打包；归档说明与索引表排队（示例数据）",
+        updated: "2026-12-13 09:35", unread: 0,
+        messages: [
+          { who: "member-b", text: "第一批样本包已上传到共享目录，命名按批次号。", time: "12-13 09:20" },
+          { who: "member-c", text: "索引表我下午补，字段先按旧的来。", time: "12-13 09:30" },
+          { who: "member-a", text: "好，归档说明里加上「样本来源」一列。", time: "12-13 09:35" }
+        ],
+        logs: []
+      },
+      {
+        id: "gamma", icon: "📚", name: "示例项目 Gamma：文档校对", scope: "shared", status: "active", owner: "member-c",
+        members: ["member-c", "member-d", "guest-x"], guestOk: true,
+        progress: "客座参与校对：错别字与术语一致性两轮（示例数据）",
+        updated: "2026-12-12 18:40", unread: 0,
+        messages: [
+          { who: "member-c", text: "第一轮校对清单已发，术语统一按附录 A。", time: "12-12 17:50" },
+          { who: "guest-x", text: "客座只改文档文字，不碰目录结构和配置。", time: "12-12 18:40" }
+        ],
+        logs: []
+      },
+      {
+        id: "delta", icon: "🗓️", name: "示例项目 Delta：发布日历维护", scope: "shared", status: "active", owner: "member-b",
+        members: ["member-a", "member-b"], guestOk: false,
+        progress: "示例发布日历按周更新；里程碑与提醒规则待定（示例数据）",
+        updated: "2026-12-12 16:10", unread: 1,
+        messages: [
+          { who: "member-b", text: "日历先按周更，提醒规则等你确认后再加。", time: "12-12 16:10" }
+        ],
+        logs: []
+      },
+      {
+        id: "private-own", icon: "🔒", name: "示例私人项目：仅自己可见", scope: "own", status: "active", owner: "member-a",
+        members: ["member-a"], guestOk: false,
+        progress: "示例：私人项目不出现在别人的项目墙里，接口也不返回（示例数据）",
+        updated: "2026-12-12 15:20", unread: 0,
+        messages: [
+          { who: "member-a", text: "仅本人可见；共同项目里不放任何账号 / 密码 / PIN / 服务器凭证。", time: "12-12 15:20" }
+        ],
+        logs: []
+      },
+      {
+        id: "review-1", icon: "📝", name: "示例项目 Epsilon：验收记录整理", scope: "shared", status: "done", owner: "member-c",
+        members: ["member-a", "member-c"], guestOk: false,
+        progress: "验收记录已归档：用例、结论、遗留项三张表（示例数据）",
+        updated: "2026-12-12 11:30", unread: 0,
+        messages: [
+          { who: "member-c", text: "验收记录三张表已归档，遗留项单独一页。", time: "12-12 11:10" },
+          { who: "member-a", text: "[绿:已完成] 归档位置确认，后续只追加不修改。", time: "12-12 11:30" }
+        ],
+        logs: []
+      },
+      {
+        id: "archived-1", icon: "🗄️", name: "示例项目 Zeta：旧版目录（已归档）", scope: "shared", status: "archived", owner: "member-b",
+        members: ["member-a", "member-b", "member-c"], guestOk: false,
+        progress: "改版前的旧目录清单，只读留档，不再出现在「进行中」（示例数据）",
+        updated: "2026-12-10 12:00", unread: 0,
+        messages: [
+          { who: "member-b", text: "旧目录收进归档；状态值用契约里的 archived，不混进进行中。", time: "12-10 12:00" }
+        ],
+        logs: []
+      }
+    ]
+  };
+  /* 初始快照：锁定 / 重新解锁时用来把前端演示改过的 mock 状态恢复干净 */
+  var CIRCLE_SEED = JSON.parse(JSON.stringify(CIRCLE));
+  var CFILTER = [["all", "全部"], ["shared", "共同项目"], ["own", "我的项目"], ["active", "进行中"], ["done", "已完成"]];
+  var circleFilter = "all", circleOpenId = null;
+
+  function cMember(id) {
+    return CIRCLE.members[id] || { name: String(id || "?"), role: "member", initial: "?" };
+  }
+  function cRoleLabel(r) { return CIRCLE.roleLabel[r] || "成员"; }
+  /* 角色 / 状态只做白名单映射：任何字段值都不会直接拼进 class 属性 */
+  function cRoleClass(r) { return r === "admin" ? "admin" : (r === "guest" ? "guest" : "member"); }
+  function cStatusLabel(s) {
+    return s === "done" ? "已完成" : (s === "archived" ? "已归档" :
+      (s === "review" ? "待验收" : (s === "active" ? "进行中" : (s === "todo" ? "待办" : "未开始"))));
+  }
+  function cStatusClass(s) {
+    return s === "done" ? "done" : (s === "active" ? "run" : (s === "archived" ? "arch" :
+      (s === "review" ? "review" : (s === "todo" ? "todo" : ""))));
+  }
+  /* 状态流转白名单（纯前端演示）：只有这四个值可以被写回内存 mock */
+  var CFLOW = [["todo", "待办"], ["active", "进行中"], ["review", "待验收"], ["done", "已完成"]];
+  function cFlowLabel(s) {
+    for (var i = 0; i < CFLOW.length; i++) if (CFLOW[i][0] === s) return CFLOW[i][1];
+    return cStatusLabel(s);
+  }
+  function cFlowAllow(s) {
+    for (var i = 0; i < CFLOW.length; i++) if (CFLOW[i][0] === s) return true;
+    return false;
+  }
+  function circleFind(id) {
+    var got = null;
+    CIRCLE.projects.forEach(function (x) { if (x.id === id) got = x; });
+    return got;
+  }
+  /* 「现在」的展示时间：只用于前端演示的合成记录，不涉及任何真实时间线 */
+  function cNowLabel() {
+    var d = new Date();
+    var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    return p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  }
+  /* 链接白名单：只接受 http / https 的绝对地址，其它协议（javascript: / data: / vbscript: …）
+     一律不生成 <a>，绝不写进 href。返回值："" = 没填；null = 不合法；其它 = 已清洗的地址。 */
+  function cSafeLink(raw) {
+    var u = String(raw == null ? "" : raw).trim();
+    if (!u) return "";
+    if (u.length > 300) return null;
+    if (!/^https?:\/\//i.test(u)) return null;          /* 先卡协议，再谈格式 */
+    if (/[\s<>"'`\\]/.test(u)) return null;            /* 不许夹空白与尖括号 / 引号 */
+    try {
+      var o = new URL(u);
+      if (o.protocol !== "http:" && o.protocol !== "https:") return null;
+      if (!o.hostname) return null;
+      return o.href;
+    } catch (e) { return null; }
+  }
+  function cAvatar(id) {
+    var m = cMember(id);
+    return '<span class="cc-av ' + cRoleClass(m.role) + '" title="' +
+      esc(m.name) + " · " + esc(cRoleLabel(m.role)) + '">' + esc(m.initial) + "</span>";
+  }
+  function cl(k, v) {
+    if (!v) return "";
+    return '<div class="clog-row"><span class="k">' + k + "</span><span>" + renderStatusTags(v) + "</span></div>";
+  }
+  function circleCount(k) {
+    var n = 0;
+    CIRCLE.projects.forEach(function (p) {
+      if (k === "shared" && p.scope !== "shared") return;
+      if (k === "own" && p.scope !== "own") return;
+      if (k === "active" && p.status !== "active") return;
+      if (k === "done" && p.status !== "done") return;
+      n++;
+    });
+    return n;
+  }
+  function circleVisible() {
+    return CIRCLE.projects.filter(function (p) {
+      if (circleFilter === "shared") return p.scope === "shared";
+      if (circleFilter === "own") return p.scope === "own";
+      if (circleFilter === "active") return p.status === "active";
+      if (circleFilter === "done") return p.status === "done";
+      return true;
+    });
+  }
+  function circleCard(p) {
+    var extra = p.members.length - 3;
+    return '<button class="ccard" type="button" data-cp="' + esc(p.id) + '">' +
+      '<span class="cc-top"><span class="cc-ico">' + esc(p.icon) + "</span>" +
+        '<span class="cc-nm">' + esc(p.name) + "</span>" +
+        '<span class="cc-st ' + cStatusClass(p.status) + '">' +
+          esc(cStatusLabel(p.status)) + "</span></span>" +
+      '<span class="cc-p">' + renderStatusTags(p.progress || "") + "</span>" +
+      '<span class="cc-tags"><span class="cc-tag">' + (p.scope === "shared" ? "共同项目" : "我的项目") + "</span>" +
+        (p.guestOk ? '<span class="cc-tag guest">👁 客座可进（只给脱敏任务）</span>'
+                   : '<span class="cc-tag lock">🔒 客座不可进</span>') + "</span>" +
+      '<span class="cc-avs">' + p.members.slice(0, 3).map(cAvatar).join("") +
+        (extra > 0 ? '<span class="cc-more">+' + extra + "</span>" : "") + "</span>" +
+      '<span class="cc-foot"><span>最近活动 <span class="hi">' + esc(p.updated) + "</span></span>" +
+        ((p.messages || []).length ? "<span>" + p.messages.length + " 条留言</span>" : "") +
+        (p.unread ? '<span class="hi">' + esc(p.unread) + " 条新</span>" : "") + "</span>" +
+      "</button>";
+  }
+  /* 筛选条：条数每次都从当前内存 mock 现算（状态流转后要跟着变） */
+  function paintCircleChips() {
+    var chips = document.getElementById("circleChips");
+    if (!chips) return;
+    chips.innerHTML = CFILTER.map(function (f) {
+      return '<button class="chip' + (circleFilter === f[0] ? " on" : "") + '" data-cf="' + f[0] + '">' +
+        f[1] + ' <span class="c">' + circleCount(f[0]) + "</span></button>";
+    }).join("");
+  }
+  function renderCircle() {
+    var grid = document.getElementById("circleGrid");
+    var det = document.getElementById("circleDetail");
+    var bar = document.getElementById("circleBar");
+    var rule = document.getElementById("circleRule");
+    if (!grid) return;
+    circleOpenId = null;
+    if (det) { det.hidden = true; det.textContent = ""; }
+    if (bar) bar.hidden = false;
+    if (rule) rule.hidden = false;
+    grid.hidden = false;
+    paintCircleChips();
+    var list = circleVisible();
+    grid.innerHTML = list.length ? list.map(circleCard).join("") : '<div class="xempty">这个筛选下没有项目</div>';
+    /* 回到项目墙（从其它页签进来也停在这里），研发团队视图收起来 */
+    teamOpen = false;
+    var team = document.getElementById("circleTeam");
+    if (team) team.hidden = true;
+    var nb = document.getElementById("circleWallNote");
+    if (nb) nb.hidden = false;
+    var vb = document.getElementById("circleViewBar");
+    if (vb) vb.hidden = false;
+  }
+  function renderCircleDetail(id) {
+    var p = null;
+    CIRCLE.projects.forEach(function (x) { if (x.id === id) p = x; });
+    var grid = document.getElementById("circleGrid");
+    var det = document.getElementById("circleDetail");
+    var bar = document.getElementById("circleBar");
+    var rule = document.getElementById("circleRule");
+    if (!p || !det) return;
+    circleOpenId = id;
+    if (grid) grid.hidden = true;
+    if (bar) bar.hidden = true;
+    if (rule) rule.hidden = true;
+    var vb = document.getElementById("circleViewBar");
+    if (vb) vb.hidden = true;          /* 详情里不摆“研发团队”入口，返回项目墙再出现 */
+    det.hidden = false;
+    var mem = p.members.map(function (mid) {
+      var m = cMember(mid);
+      return '<span class="cd-atm">' + cAvatar(mid) + esc(m.name) +
+        '<span class="cd-role ' + cRoleClass(m.role) + '">' + esc(cRoleLabel(m.role)) + "</span></span>";
+    }).join("");
+    var msgs = (p.messages || []).map(function (m) {
+      var who = cMember(m.who);
+      var link = cSafeLink(m.link);            /* 只有白名单协议才会进 href；不合法就不出链接 */
+      return '<div class="cmsg' + (m.mine ? " cmsg-new" : "") + '">' + cAvatar(m.who) +
+        '<div class="cmsg-b"><div class="cmsg-h">' + esc(who.name) +
+        '<span class="cd-role ' + cRoleClass(who.role) + '">' + esc(cRoleLabel(who.role)) + '</span>' +
+        '<span class="cmsg-t">' + esc(m.time) + '</span></div>' +
+        '<p class="cmsg-x">' + renderStatusTags(m.text) + '</p>' +
+        (typeof link === "string" && link ?
+          '<a class="cmsg-a" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer nofollow">' +
+          esc(link) + "</a>" : "") +
+        "</div></div>";
+    }).join("") || '<div class="cempty">还没有留言。派单 / 验收 / 改需求都记在这里，跟项目走。</div>';
+    var logs = (p.logs || []).map(function (l) {
+      return '<div class="clog"><div class="clog-h"><span class="clog-v">' + esc(l.version) + "</span>" +
+        '<span class="clog-k">' + renderStatusTags(l.title || l.change) + "</span></div>" +
+        cl("改动", l.change) + cl("影响", l.impact) + cl("验收", l.accept) + cl("回退", l.rollback) + "</div>";
+    }).join("") || '<div class="cempty">本项目还没有规则 / 功能变更记录；公告与规则统一在「📜 公告与变更」维护。</div>';
+    var flow = CFLOW.map(function (f) {
+      var on = p.status === f[0];
+      return '<button class="cflow-b" type="button" data-cst="' + f[0] + '" aria-pressed="' +
+        (on ? "true" : "false") + '">' + (on ? "● " : "") + f[1] + "</button>";
+    }).join("");
+    det.innerHTML =
+      '<button class="cd-back" type="button" data-cback="1">← 返回项目墙</button>' +
+      '<div class="cd-head"><span class="cc-ico">' + esc(p.icon) + "</span><h3>" + esc(p.name) + "</h3>" +
+        '<span class="cc-st ' + cStatusClass(p.status) + '">' + esc(cStatusLabel(p.status)) + "</span></div>" +
+      '<div class="cd-meta"><span>' + (p.scope === "shared" ? "共同项目" : "我的项目") + "</span><span>·</span>" +
+        "<span>负责人 " + esc(cMember(p.owner).name) + "</span><span>·</span>" +
+        "<span>最近活动 " + esc(p.updated) + "</span><span>·</span>" +
+        "<span>" + (p.guestOk ? "客座可进（只给脱敏任务）" : "客座不可进 · 服务端不返回") + "</span></div>" +
+      '<div class="cd-flow"><span class="k">状态流转</span><div class="cflow" id="cFlow">' + flow + "</div>" +
+        '<span class="hint">纯前端演示：只改本页内存，不发任何请求；锁定或刷新后回到示例初始值。</span></div>' +
+      '<div class="cd-at">' + mem + "</div>" +
+      '<div class="cd-grid">' +
+        '<div class="cpanel"><h4>💬 项目内留言 <span class="hint">默认不唤醒 AI；派单或点名才唤醒</span></h4>' + msgs +
+          '<form class="cform" id="cMsgForm" novalidate>' +
+            '<textarea id="cMsgText" rows="3" maxlength="400" aria-label="留言正文" placeholder="写一条示例留言（纯前端演示，不会发出任何请求）"></textarea>' +
+            '<input id="cMsgLink" type="text" inputmode="url" maxlength="300" spellcheck="false" autocomplete="off" aria-label="引用链接（可选）" placeholder="可选：引用链接（只接受 http(s):// 开头）">' +
+            '<div class="cform-b"><span class="cform-hint" id="cMsgHint">只追加在本页内存；锁定即清空。</span>' +
+              '<button class="cbtn" type="submit" id="cMsgSend">添加留言</button></div>' +
+          "</form>" +
+          "</div>" +
+        '<div class="cpanel"><h4>📜 规则 / 功能变更 <span class="hint">版本 · 改动 · 影响 · 验收 · 回退</span></h4>' + logs + "</div>" +
+      "</div>";
+  }
+  /* 锁上时把圈子的 DOM 清空（跟 chatClear 一个道理：数据不在页面里过夜）
+     并把前端演示改过的 mock 状态恢复成初始快照：新增的留言、流转过的状态、
+     合成出来的变更记录一律不留，重新解锁后是干净的一份。 */
+  function circleReset() {
+    CIRCLE.projects = JSON.parse(JSON.stringify(CIRCLE_SEED.projects));
+    CIRCLE.members = JSON.parse(JSON.stringify(CIRCLE_SEED.members));
+    CIRCLE.roleLabel = JSON.parse(JSON.stringify(CIRCLE_SEED.roleLabel));
+    circleFilter = "all";
+    circleOpenId = null;
+    teamReset();              /* 研发团队的筛选 / 展开项也回到初始 */
+  }
+  function circleClear() {
+    var grid = document.getElementById("circleGrid");
+    var det = document.getElementById("circleDetail");
+    var chips = document.getElementById("circleChips");
+    var bar = document.getElementById("circleBar");
+    var rule = document.getElementById("circleRule");
+    var log = document.getElementById("changelogList");
+    if (grid) { grid.textContent = ""; grid.hidden = false; }
+    if (det) { det.textContent = ""; det.hidden = true; }
+    if (chips) chips.textContent = "";
+    if (bar) bar.hidden = false;
+    if (rule) rule.hidden = false;
+    if (log) log.textContent = "";
+    /* 研发团队：DOM 清空 + 状态回初始，锁上后页面里不留任何成员名 / 任务名 */
+    var tIds = ["teamRoles", "teamLoads", "teamTaskChips", "teamTaskList", "teamGrowth", "teamOutside"];
+    tIds.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = "";
+    });
+    var tHint = document.getElementById("teamHint");
+    if (tHint) {
+      tHint.textContent = "这些操作都未接通后端：点了只提示「功能开发中，敬请期待」。";
+      tHint.className = "cthint";
+    }
+    var tView = document.getElementById("circleTeam");
+    if (tView) tView.hidden = true;
+    var wNote = document.getElementById("circleWallNote");
+    if (wNote) wNote.hidden = false;
+    var vBar = document.getElementById("circleViewBar");
+    if (vBar) vBar.hidden = false;
+    circleReset();
+  }
+  /* 状态流转：只改内存里的 mock，再重绘详情 / 项目卡 / 筛选计数，并写一条前端合成的变更记录。
+     全程不发 fetch / XHR，不碰任何存储。 */
+  function circleSetStatus(id, st) {
+    var p = circleFind(id);
+    if (!p || !cFlowAllow(st) || p.status === st) return false;
+    var from = p.status;
+    p.status = st;
+    p.updated = "刚刚 · 前端演示";
+    p.logs = p.logs || [];
+    p.logs.unshift({
+      version: "前端演示",
+      title: "状态流转：" + cFlowLabel(from) + " → " + cFlowLabel(st),
+      change: "纯前端演示，只改本页内存里的 mock 状态，未发出任何请求、未写入任何存储。",
+      impact: "只影响本页显示（项目卡徽章 / 筛选计数 / 详情状态）；锁定或刷新后回到示例初始值。",
+      accept: "切换后四处同步：详情状态、项目卡状态标签、筛选计数、本条合成记录。",
+      rollback: "锁定或刷新页面即恢复初始示例数据。"
+    });
+    paintCircleChips();          /* 筛选条虽然此刻隐藏，条数也要跟着变，返回时直接是对的 */
+    renderCircleDetail(id);
+    return true;
+  }
+  /* 新增留言：只追加到内存 mock；正文 / 作者 / 链接全部当不可信文本，走 esc() / textContent，
+     链接只允许 http(s)，危险协议直接不生成 <a>。 */
+  function circleAddMessage(id, text, rawLink) {
+    var p = circleFind(id);
+    if (!p) return { ok: false, reason: "noproj" };
+    var body = String(text == null ? "" : text).replace(/\r\n?/g, "\n").trim();
+    if (!body) return { ok: false, reason: "empty" };
+    if (body.length > 400) body = body.slice(0, 400);
+    var link = cSafeLink(rawLink);
+    var badLink = (link === null);
+    p.messages = p.messages || [];
+    p.messages.push({
+      who: "member-a",
+      text: body,
+      time: cNowLabel() + " · 演示",
+      link: typeof link === "string" ? link : "",
+      mine: true
+    });
+    p.updated = "刚刚 · 前端演示";
+    paintCircleChips();
+    renderCircleDetail(id);
+    return { ok: true, badLink: badLink };
+  }
+  function wireCircle() {
+    var chips = document.getElementById("circleChips");
+    if (chips) chips.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cf]"); if (!b) return;
+      circleFilter = b.getAttribute("data-cf");
+      renderCircle();
+    });
+    var grid = document.getElementById("circleGrid");
+    if (grid) grid.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cp]"); if (!b) return;
+      renderCircleDetail(b.getAttribute("data-cp"));
+    });
+    var det = document.getElementById("circleDetail");
+    if (det) {
+      det.addEventListener("click", function (e) {
+        var st = e.target.closest("[data-cst]");
+        if (st) {
+          var id = circleOpenId;
+          var want = st.getAttribute("data-cst");
+          circleSetStatus(id, want);
+          return;
+        }
+        if (e.target.closest("[data-cback]")) {
+          renderCircle();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+      det.addEventListener("submit", function (e) {
+        var form = e.target.closest && e.target.closest("#cMsgForm");
+        if (!form) return;
+        e.preventDefault();                 /* 纯前端：绝不提交表单，也不发请求 */
+        var ta = document.getElementById("cMsgText");
+        var li = document.getElementById("cMsgLink");
+        var res = circleAddMessage(circleOpenId, ta ? ta.value : "", li ? li.value : "");
+        var h2 = document.getElementById("cMsgHint");
+        if (!res.ok) {
+          if (h2) { h2.textContent = "留言正文不能为空。"; h2.className = "cform-hint bad"; }
+          return;
+        }
+        if (h2) {
+          if (res.badLink) {
+            h2.textContent = "留言已添加；链接被忽略（只允许 http:// 或 https://）。";
+            h2.className = "cform-hint bad";
+          } else {
+            h2.textContent = "留言已添加到本页（未发出任何请求）。";
+            h2.className = "cform-hint ok";
+          }
+        }
+      });
+    }
+  }
+
+  /* ================= 🧑‍💻 研发团队（纯前端 Mock，全部虚构脱敏数据） =================
+     目的：给「长期培养二级席位 / 合理分配负荷 / 引入外围协作」这版布局做预览。
+     约束（跟项目墙同一套口径）：
+       - 一个后端接口都没接：未接通的按钮只弹「功能开发中，敬请期待」，全程不发 fetch / XHR；
+       - 人员 / 任务 / 席位全部虚构脱敏（成员 A–D、见习席位 S1–S3、外部顾问 E1–E3、
+         自动化协作者 A1–A2），不出现任何真实代号、真实项目名或凭证；
+       - 动态文本一律走 esc() / textContent；百分比只做 0–100 数值收敛，不裸拼任何字段；
+       - 锁定（circleClear）即清空 DOM，并把 mock 恢复成初始快照。
+     T3 接真实接口时，把 TEAM 换成 GET /circle/team 的响应即可（字段与权限边界草案见
+     handoff/circle-team-api-draft-2026-12-14.md），渲染层不用改。 */
+  var TEAM = {
+    roles: [
+      { key: "product", name: "产品负责人", owner: "成员 A", backup: "成员 D", state: "已认领", stateCls: "green",
+        duty: "定目标 / 范围 / 优先级；生产发布与权限变更最后拍板" },
+      { key: "pm", name: "项目协调 / 验收", owner: "成员 B", backup: "成员 C", state: "已认领", stateCls: "green",
+        duty: "拆任务、盯依赖与交接、汇总结论；不替代产品决策" },
+      { key: "arch", name: "架构 / 技术负责人", owner: "成员 C", backup: "成员 D", state: "待确认", stateCls: "yellow",
+        duty: "接口、分支与集成顺序；跨模块改动复核" },
+      { key: "fe", name: "前端实现", owner: "见习席位 S1", backup: "成员 B", state: "已认领", stateCls: "green",
+        duty: "只做脱敏小块补丁，由主责集成后再进预览分支" },
+      { key: "be", name: "服务端 / Worker 实现", owner: "成员 D", backup: "成员 C", state: "已认领", stateCls: "green",
+        duty: "接口草案与本地 stub；不碰生产配置与凭证" },
+      { key: "ui", name: "UI / 体验", owner: "见习席位 S2", backup: "成员 A", state: "已认领", stateCls: "green",
+        duty: "排版、深浅色对比、390×844 窄屏可读性" },
+      { key: "qa", name: "测试 / 安全", owner: "见习席位 S3", backup: "成员 B", state: "待确认", stateCls: "yellow",
+        duty: "反例用例、XSS / 越权回归；不复核自己写的东西" },
+      { key: "bench", name: "场外补位", owner: "外部顾问 E1", backup: "自动化协作者 A1", state: "只读", stateCls: "gray",
+        duty: "仅脱敏复现 / 测试设计 / UI 评估；不碰凭证与生产" }
+    ],
+    loads: [
+      { name: "成员 A", pct: 35, level: "正常", levelCls: "blue", tasks: 2 },
+      { name: "成员 B", pct: 78, level: "高负荷", levelCls: "yellow", tasks: 5 },
+      { name: "成员 C", pct: 62, level: "正常", levelCls: "blue", tasks: 4 },
+      { name: "成员 D", pct: 48, level: "正常", levelCls: "blue", tasks: 3 },
+      { name: "见习席位 S1", pct: 22, level: "空闲", levelCls: "green", tasks: 1 },
+      { name: "见习席位 S2", pct: 30, level: "空闲", levelCls: "green", tasks: 1 },
+      { name: "见习席位 S3", pct: 85, level: "高负荷", levelCls: "yellow", tasks: 4 },
+      { name: "外部顾问 E1", pct: 15, level: "空闲", levelCls: "green", tasks: 1 }
+    ],
+    tasks: [
+      { id: "T-101", name: "项目卡筛选回归补测", owner: "见习席位 S3", backup: "成员 B", status: "review", hours: "4h",
+        note: "只补反例用例，不改产品代码；补完由主责集成。",
+        dep: "示例项目 Alpha 的组件清单（虚构）", material: "脱敏筛选清单 1 份、截图 2 张",
+        accept: "反例全部由红转绿，且没有新增请求" },
+      { id: "T-102", name: "示例接口 stub 字段核对", owner: "成员 C", backup: "成员 D", status: "active", hours: "6h",
+        note: "按接口草案逐字段核对本地 stub，不连任何真实服务。",
+        dep: "接口草案 v0.1（虚构）", material: "字段表 1 份（全部示例值）",
+        accept: "字段名 / 类型 / 必填三项与草案一致" },
+      { id: "T-103", name: "窄屏排版校准（390×844）", owner: "见习席位 S2", backup: "成员 A", status: "active", hours: "3h",
+        note: "只调样式与间距，不改交互。",
+        dep: "桌面版排版定稿", material: "手机端截图 3 张",
+        accept: "没有横向溢出，深浅色都可读" },
+      { id: "T-104", name: "脱敏样例数据整理", owner: "待认领", backup: "成员 B", status: "open", hours: "2h",
+        note: "把样例里的真实字段全部替换成虚构值。",
+        dep: "无", material: "样例包 1 份（虚构）",
+        accept: "抽查 20 条，0 条真实信息" },
+      { id: "T-105", name: "越权用例清单", owner: "成员 B", backup: "见习席位 S3", status: "active", hours: "5h",
+        note: "只写用例，不执行任何真实越权测试。",
+        dep: "角色矩阵定稿", material: "角色矩阵表（虚构）",
+        accept: "覆盖 3 类角色 × 4 类操作，空项写清原因" },
+      { id: "T-106", name: "外援复现包（UI 评估）", owner: "外部顾问 E2", backup: "自动化协作者 A1", status: "active", hours: "2h",
+        note: "外援只拿脱敏材料，在隔离环境里复现。",
+        dep: "脱敏样例数据整理（T-104）", material: "隔离环境地址（示例）、脱敏截图",
+        accept: "结论回传，不改共享分支" },
+      { id: "T-107", name: "变更记录模板核对", owner: "成员 D", backup: "成员 C", status: "done", hours: "2h",
+        note: "核对版本 / 改动 / 影响 / 验收 / 回退五栏是否齐全。",
+        dep: "无", material: "模板 1 份",
+        accept: "五栏齐全，示例条目都能对上" },
+      { id: "T-108", name: "培训试单：反例测试讲解", owner: "见习席位 S3", backup: "成员 B", status: "review", hours: "3h",
+        note: "试单成果要做一次讲解，由非实现者复核。",
+        dep: "越权用例清单（T-105）", material: "讲解提纲 1 份",
+        accept: "讲解与复核结论都留档" }
+    ],
+    growth: [
+      { id: "s1", name: "见习席位 S1", phase: "见习 · 第 1 轮", phaseCls: "blue", round: "前端小块补丁 / 样式整理",
+        trial: 2, train: 3, unlock: "独立提交补丁（需主责复核）· 共享分支写权限（未解锁）",
+        skills: [["组件拆分", 60], ["样式变量整理", 45], ["回归脚本阅读", 30]],
+        records: [["试单", "示例任务 T-104 脱敏样例整理", "复核 成员 B · 结论 通过（1 处备注）"],
+                  ["培训", "虚构组件目录规范 · 第 1/4 节", "自测 8/8"],
+                  ["试单", "示例任务 T-103 窄屏排版校准", "复核 成员 A · 结论 通过"]] },
+      { id: "s2", name: "见习席位 S2", phase: "见习 · 第 2 轮", phaseCls: "blue", round: "UI / 体验 · 排版与对比度",
+        trial: 3, train: 4, unlock: "独立 UI 评审 · 草案定稿（未解锁）",
+        skills: [["排版与间距", 70], ["深浅色对比度", 55], ["窄屏适配", 50]],
+        records: [["试单", "示例任务 T-103 手机端排版校准", "复核 成员 A · 结论 通过（2 处备注）"],
+                  ["培训", "对比度检查清单 · 第 2/3 节", "自测 10/10"],
+                  ["试单", "示例 UI 评估：外援复现包", "复核 外部顾问 E2 · 结论 待补图"]] },
+      { id: "s3", name: "见习席位 S3", phase: "转正评估中", phaseCls: "yellow", round: "测试 / 安全 · 反例与复核",
+        trial: 4, train: 5, unlock: "生产只读巡场（需人工批准）· 独立验收签字（未解锁）",
+        skills: [["反例用例设计", 80], ["XSS 拦截验证", 65], ["越权复核", 60]],
+        records: [["试单", "示例任务 T-101 项目卡筛选回归补测", "复核 成员 B · 结论 通过"],
+                  ["培训", "脱敏红线与白名单 · 第 4/4 节", "自测 12/12"],
+                  ["试单", "示例任务 T-105 越权用例清单", "复核 成员 C · 结论 通过（1 处备注）"],
+                  ["培训", "交接说明写作 · 第 1/2 节", "提纲已交，待复核"]] }
+    ],
+    outside: [
+      { id: "e1", name: "外部顾问 E1", kind: "外部顾问", kindCls: "blue", access: "只读",
+        boundary: "仅限脱敏复现 / 测试设计 / UI 评估；不碰凭证与生产",
+        claim: "示例任务 T-108 脱敏复现（演示）", write: "无 · 共享分支不可见 · 凭证不可见" },
+      { id: "e2", name: "外部顾问 E2", kind: "外部顾问", kindCls: "blue", access: "只读",
+        boundary: "仅限 UI 评估与测试设计；只拿脱敏截图与样例",
+        claim: "示例任务 T-106 UI 评估（演示）", write: "无 · 共享分支不可见 · 凭证不可见" },
+      { id: "e3", name: "外部顾问 E3", kind: "外部顾问", kindCls: "blue", access: "只读",
+        boundary: "仅限脱敏复现；待接入，尚未派单",
+        claim: "未认领（待接入）", write: "无 · 共享分支不可见 · 凭证不可见" },
+      { id: "a1", name: "自动化协作者 A1", kind: "自动化协作者", kindCls: "gray", access: "只读",
+        boundary: "只在隔离环境跑脱敏稿的回归与截图，不写共享分支",
+        claim: "示例任务 T-106 回归执行（隔离环境）", write: "无 · 只读临时目录" },
+      { id: "a2", name: "自动化协作者 A2", kind: "自动化协作者", kindCls: "gray", access: "只读",
+        boundary: "只做脱敏文档的校对与格式检查；待接入",
+        claim: "未认领（待接入）", write: "无 · 只读临时目录" }
+    ]
+  };
+  var TEAM_SEED = JSON.parse(JSON.stringify(TEAM));
+  var TFILTER = [["all", "全部"], ["open", "待认领"], ["active", "进行中"], ["review", "待验收"], ["done", "已完成"]];
+  var teamOpen = false, teamFilter = "all", teamOpenId = null;
+  /* 任务状态只做白名单映射：任何字段值都不会直接拼进 class */
+  var TSTATE = {
+    open:   { label: "待认领", cls: "gray" },
+    active: { label: "进行中", cls: "blue" },
+    review: { label: "待验收", cls: "yellow" },
+    done:   { label: "已完成", cls: "green" }
+  };
+  function tSt(k) { return TSTATE[k] || TSTATE.open; }
+  function tCls(c) { return (c === "green" || c === "yellow" || c === "red" || c === "blue") ? c : "gray"; }
+  function tTag(text, c) {
+    return '<span class="status-tag status-tag--' + tCls(c) + '">' + esc(text) + "</span>";
+  }
+  /* 百分比 / 计数只取有限数值并收敛到 0–100（或 0–999），再拼进 style 宽度 */
+  function tPct(v) {
+    var n = Number(v);
+    if (!isFinite(n)) n = 0;
+    return Math.max(0, Math.min(100, Math.round(n)));
+  }
+  function tNum(v) {
+    var n = Number(v);
+    if (!isFinite(n)) n = 0;
+    return Math.max(0, Math.min(999, Math.round(n)));
+  }
+  function teamCount(k) {
+    var n = 0;
+    TEAM.tasks.forEach(function (t) { if (k === "all" || t.status === k) n++; });
+    return n;
+  }
+  function teamLoadBarCls(c) {
+    return c === "yellow" ? "high" : (c === "green" ? "idle" : "mid");
+  }
+  function paintTeamChips() {
+    var box = document.getElementById("teamTaskChips");
+    if (!box) return;
+    box.innerHTML = TFILTER.map(function (f) {
+      var on = (teamFilter === f[0]);
+      return '<button class="chip' + (on ? " on" : "") + '" type="button" data-tf="' + f[0] +
+        '" aria-pressed="' + (on ? "true" : "false") + '">' + f[1] +
+        ' <span class="c">' + teamCount(f[0]) + "</span></button>";
+    }).join("");
+  }
+  function teamTaskCard(t) {
+    var st = tSt(t.status);
+    var open = (teamOpenId === t.id);
+    return '<div class="ttask' + (open ? " open" : "") + '" data-ttask="' + esc(t.id) + '">' +
+      '<button class="tt-hb" type="button" data-tt-b="' + esc(t.id) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+        '<span class="tt-id">' + esc(t.id) + "</span>" +
+        '<span class="tt-nm">' + esc(t.name) + "</span>" +
+        tTag(st.label, st.cls) +
+      "</button>" +
+      '<div class="tt-m"><span class="tk">认领</span>' + esc(t.owner) +
+        '<span class="tk">备份</span>' + esc(t.backup) +
+        '<span class="tk">预计</span>' + esc(t.hours) + "</div>" +
+      (open ? '<div class="tt-d">' +
+        '<p><span class="k">说明</span>' + esc(t.note) + "</p>" +
+        '<p><span class="k">依赖</span>' + esc(t.dep) + "</p>" +
+        '<p><span class="k">脱敏材料</span>' + esc(t.material) + "</p>" +
+        '<p><span class="k">验收口径</span>' + esc(t.accept) + "</p>" +
+        "</div>" : "") +
+      "</div>";
+  }
+  function renderTeamTasks() {
+    var box = document.getElementById("teamTaskList");
+    if (!box) return;
+    var list = TEAM.tasks.filter(function (t) { return teamFilter === "all" || t.status === teamFilter; });
+    box.innerHTML = list.length ? list.map(teamTaskCard).join("") : '<div class="cempty">这个筛选下没有示例任务</div>';
+  }
+  function renderTeam() {
+    var roles = document.getElementById("teamRoles");
+    var loads = document.getElementById("teamLoads");
+    var growth = document.getElementById("teamGrowth");
+    var outside = document.getElementById("teamOutside");
+    if (!roles || !loads || !growth || !outside) return;
+    roles.innerHTML = TEAM.roles.map(function (r) {
+      return '<div class="trole" data-trole="' + esc(r.key) + '">' +
+        '<div class="trole-h"><span>' + esc(r.name) + "</span>" + tTag(r.state, r.stateCls) + "</div>" +
+        '<div class="trole-b"><span class="tk">主责</span><span class="tv">' + esc(r.owner) + "</span>" +
+          '<span class="tk">备份</span><span class="tv">' + esc(r.backup) + "</span></div>" +
+        '<div class="trole-d">' + esc(r.duty) + "</div></div>";
+    }).join("");
+    loads.innerHTML = TEAM.loads.map(function (l) {
+      var p = tPct(l.pct);
+      return '<div class="tload" data-tload="' + esc(l.name) + '">' +
+        '<div class="tload-h"><b>' + esc(l.name) + "</b>" + tTag(l.level, l.levelCls) +
+          '<span class="tload-n">' + p + "% · 在手 " + tNum(l.tasks) + " 项</span></div>" +
+        '<div class="tbar lv-' + teamLoadBarCls(l.levelCls) + '" role="img" aria-label="' + esc(l.name) +
+          " 负荷 " + p + '%"><i style="width:' + p + '%"></i></div></div>';
+    }).join("");
+    growth.innerHTML = TEAM.growth.map(function (g) {
+      var skills = (g.skills || []).map(function (s) {
+        var p = tPct(s[1]);
+        return '<div class="tskill"><span class="nm">' + esc(s[0]) + "</span>" +
+          '<span class="mb"><b style="width:' + p + '%"></b></span>' +
+          '<span class="pc">' + p + "%</span></div>";
+      }).join("");
+      var recs = (g.records || []).map(function (r) {
+        return '<div class="trec-r"><span class="trec-k">' + esc(r[0]) + "</span>" +
+          '<span class="trec-t">' + esc(r[1]) + "</span>" +
+          '<span class="trec-v">' + esc(r[2]) + "</span></div>";
+      }).join("");
+      return '<div class="tseat" data-tseat="' + esc(g.id) + '">' +
+        '<div class="tseat-h"><b>' + esc(g.name) + "</b>" + tTag(g.phase, g.phaseCls) +
+          '<span class="hint">' + esc(g.round) + "</span></div>" +
+        skills +
+        '<div class="tseat-r">试单 ' + tNum(g.trial) + " 项 · 培训 " + tNum(g.train) +
+          " 项 · 待解锁：" + esc(g.unlock) + "</div>" +
+        '<div class="trec">' + recs + "</div></div>";
+    }).join("");
+    outside.innerHTML = TEAM.outside.map(function (o) {
+      return '<div class="tout" data-tout="' + esc(o.id) + '">' +
+        '<div class="tout-h"><b>' + esc(o.name) + "</b>" + tTag(o.kind, o.kindCls) + tTag(o.access, "gray") + "</div>" +
+        '<div class="tout-b">边界：' + esc(o.boundary) + "</div>" +
+        '<div class="tout-m">当前认领：' + esc(o.claim) + " · 写权限：" + esc(o.write) + "</div></div>";
+    }).join("");
+    paintTeamChips();
+    renderTeamTasks();
+  }
+  /* 未接通的操作：统一提示「功能开发中，敬请期待」。只改本页文字 + 弹一个 2.6 秒的 toast，
+     不发 fetch / XHR、不写存储、不改任何 mock 状态。 */
+  var TEAM_OPS = {
+    "new-task": "新建任务",
+    "edit-roles": "调整主责与备份",
+    "training": "发起培训考核",
+    "dispatch": "派单给外援",
+    "token": "申请长期只写令牌"
+  };
+  function teamPlaceholder(op) {
+    var label = TEAM_OPS[op] || "该操作";
+    var msg = "功能开发中，敬请期待";
+    var hint = document.getElementById("teamHint");
+    if (hint) {
+      hint.textContent = "「" + label + "」" + msg + "（预览版只展示布局，未接后端，也没有发出任何请求）。";
+      hint.className = "cthint on";
+    }
+    toast(msg);
+    return msg;
+  }
+  /* 视图切换：项目墙（默认）/ 研发团队。两者互斥显示，项目墙的既有逻辑一行不改。 */
+  function circleShowTeam(on) {
+    teamOpen = !!on;
+    var t = document.getElementById("circleTeam");
+    var vb = document.getElementById("circleViewBar");
+    if (!teamOpen) {
+      if (t) t.hidden = true;
+      if (vb) vb.hidden = false;
+      renderCircle();                 /* 回项目墙：沿用原来的重绘（筛选 / 卡片 / 计数） */
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    ["circleWallNote", "circleBar", "circleGrid", "circleRule"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+    var det = document.getElementById("circleDetail");
+    if (det) { det.hidden = true; det.textContent = ""; }
+    if (vb) vb.hidden = true;
+    if (t) t.hidden = false;
+    renderTeam();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  /* 研发团队的筛选 / 展开项回到初始（锁定与重新解锁用） */
+  function teamReset() {
+    TEAM = JSON.parse(JSON.stringify(TEAM_SEED));
+    teamFilter = "all";
+    teamOpenId = null;
+    teamOpen = false;
+  }
+  function wireTeam() {
+    var v = document.getElementById("view-circle");
+    if (v) v.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cview]"); if (!b) return;
+      circleShowTeam(b.getAttribute("data-cview") === "team");
+    });
+    var ops = document.getElementById("teamOps");
+    if (ops) ops.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-team-op]"); if (!b) return;
+      teamPlaceholder(b.getAttribute("data-team-op"));
+    });
+    var chips = document.getElementById("teamTaskChips");
+    if (chips) chips.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-tf]"); if (!b) return;
+      teamFilter = b.getAttribute("data-tf");
+      teamOpenId = null;
+      paintTeamChips();
+      renderTeamTasks();
+    });
+    var list = document.getElementById("teamTaskList");
+    if (list) list.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-tt-b]"); if (!b) return;
+      var id = b.getAttribute("data-tt-b");
+      teamOpenId = (teamOpenId === id) ? null : id;
+      renderTeamTasks();
+    });
+  }
+
+  /* ================= 📜 公告 / 规则 / 功能变更记录（纯前端示例数据） =================
+     全部为虚构脱敏示例：版本号、作者、条目内容都是合成的演示文字，
+     不对应任何真实项目、真实公告或真实人员。 */
+  var CHANGELOG = [
+    { icon: "📣", title: "示例公告｜预览版说明", version: "示例公告 001", by: "成员 A", when: "2026-12-13 10:00",
+      summary: "角色与边界 / 任务队列 / 回复与轮询 / 记录与发布。本页所有内容均为虚构示例，用于演示公告与变更记录的排版与字段。" },
+    { icon: "📐", title: "示例规则 v1.0 · 可见范围与脱敏红线", version: "示例规则 v1.0", by: "成员 A / 成员 B", when: "2026-12-12",
+      summary: "三档角色：管理员（可管理成员）/ 成员（可看可留言可接单）/ 客座（只进被授权的共同项目、只接脱敏任务）。私人项目互不可见，共同项目才共享；未授权项目服务端不返回。" },
+    { icon: "🧭", title: "示例变更 · 顶部导航整理", version: "示例 v2026.12-a", by: "成员 B", when: "2026-12-13 · 本地完成，未上线",
+      change: "一级入口整理为 5 个：资讯流 / 行情 / 演唱会 / 圈子 / 我的；二级页签收进所属分组。示例数据与渲染逻辑不变。",
+      impact: "只动导航 DOM 与样式；公开 / 私人分层与密码门禁的规则不变；窄屏二级行横向滑动。",
+      accept: "桌面与窄屏排版、控制台无报错、既有筛选与解锁流程正常。",
+      rollback: "恢复上一版导航与切页函数即可；无服务端改动、无数据迁移。" },
+    { icon: "🧱", title: "示例变更 · 项目墙预览（纯前端）", version: "示例 v2026.12-b", by: "成员 B", when: "2026-12-13 · 本地预览，未上线",
+      change: "新增「圈子」示例视图：项目卡、分类筛选、项目内留言时间线、状态流转、规则 / 变更区。全部为内存 mock，未接任何接口。",
+      impact: "仅本地预览；不发起任何后端请求，不写任何存储；未解锁不渲染。",
+      accept: "筛选、详情、公告切换、状态流转与新增留言均可交互，且无新增请求、无脚本执行。",
+      rollback: "删掉两个示例 section 与 CIRCLE / CHANGELOG 常量即可回到上一版，不涉服务端与数据。" }
+  ];
+  function renderChangelog() {
+    var box = document.getElementById("changelogList");
+    if (!box) return;
+    box.innerHTML = CHANGELOG.map(function (c) {
+      return '<div class="cpanel" style="margin-bottom:14px"><h4>' + esc(c.icon) + " " + renderStatusTags(c.title) +
+        ' <span class="clog-v">' + esc(c.version) + '</span><span class="hint">' + esc(c.when) + " · " + esc(c.by) + "</span></h4>" +
+        (c.summary ? '<div class="clog-row" style="margin-bottom:6px"><span>' + renderStatusTags(c.summary) + "</span></div>" : "") +
+        cl("改动", c.change) + cl("影响", c.impact) + cl("验收", c.accept) + cl("回退", c.rollback) + "</div>";
+    }).join("");
   }
 
   function renderAll() {
@@ -2287,13 +3597,17 @@
   function applyLockUI() {
     AUTH.unlocked = false;
     PRIV_STATE = "locked";
+    NOTES_SEQ++; PRIV_SEQ++; ASSETS_SEQ++;     /* 作废所有在途私有请求（含手动锁定） */
     /* 锁上时把只属于私人模块的筛选条件一起拿掉，免得出锁前选过「演唱会」导致空列表 */
     state.cats = state.cats.filter(function (k) { return k !== "concert"; });
     state.srcs = state.srcs.filter(function (k) { return k !== "concert"; });
     setPrivateData(false);
+    PRIV = null;               /* 双保险：锁定时内存不留任何私有 payload（含之前晚到响应写回的） */
     NOTES = {}; NOTES_STATE = "locked"; NOTES_ERR = "";
+    clearGlobalNote();        /* 全局便笺输入框跟着清空，晚到的 /notes 也不许填回来 */
     updateLockChrome();
     renderExtraTabs();        /* 锁上 = 私有页签按钮和 section 一起从 DOM 拿掉 */
+    circleClear();            /* 圈子项目卡 / 公告也清掉：锁上后 DOM 里不留任何项目名 */
     renderAll();
   }
 
@@ -2314,8 +3628,11 @@
     authStatus().then(function (ok) {
       if (ok === null) { applyLockUI(); return; }        /* 断网时保持锁定但留着 token */
       if (!ok) { authForget(); applyLockUI(); return; }
-      return loadPrivate().then(function () { applyUnlockUI(); })
-        .catch(function () { PRIV_STATE = "error"; applyLockUI(); toast("私人数据没拉到，已保持锁定"); });
+      return loadPrivate().then(function (d) { if (!d) return; applyUnlockUI(); })
+        .catch(function (e) {
+          if (e && e.handled) return;      /* 401 已按「会话失效」清票 + 锁回，不再重复报错 */
+          PRIV_STATE = "error"; applyLockUI(); toast("私人数据没拉到，已保持锁定");
+        });
     });
   }
 
@@ -2369,7 +3686,7 @@
     var m = document.getElementById("pinMask");
     if (m) m.hidden = false;
     var sub = document.getElementById("pinSub");
-    if (sub) sub.textContent = "输入 4-6 位密码，查看日历 · 资产 · 演唱会 · 盯梢任务 · 设备与额度";
+    if (sub) sub.textContent = "输入 4-6 位密码，查看日历 · 资产 · 演唱会 · 盯梢任务 · 设备与额度 · 圈子";
     var inp = pinInputEl();
     if (inp) { inp.value = ""; PIN.buf = ""; setTimeout(function () { try { inp.focus(); pinCaretEnd(); } catch (e) {} }, 40); }
   }
@@ -2402,8 +3719,14 @@
       pinErr("");
       closePin();
       if (btn) btn.textContent = "🔓 解锁";
-      loadPrivate().then(function () { applyUnlockUI(); toast("已解锁：日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度"); })
-        .catch(function () { applyLockUI(); toast("解锁成功但私人数据没拉到，稍后重试"); });
+      loadPrivate().then(function (d) {
+        if (!d) return;                       /* 途中已被锁定：不渲染任何私有数据 */
+        applyUnlockUI(); toast("已解锁：日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度 / 圈子");
+      })
+        .catch(function (e) {
+          if (e && e.handled) return;         /* 401 已清票 + 锁回，不再提示「解锁成功」 */
+          applyLockUI(); toast("解锁成功但私人数据没拉到，稍后重试");
+        });
       if (state.tab && LOCK_TABS[state.tab]) showTab(state.tab);
     }).catch(function (err) {
       PIN.busy = false;
@@ -2514,9 +3837,12 @@
     }
     NOTES_STATE = "loading";
     if (typeof fetch !== "function") { NOTES_STATE = "error"; NOTES_ERR = "浏览器不支持 fetch"; return Promise.resolve(); }
+    var seq = ++NOTES_SEQ;        /* 本次请求的代次：锁定 / 重新拉取都会让它作废 */
     return fetch(NOTES_API + "/notes", { headers: noteHeaders(), cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (o) {
+        /* 手动锁定或会话已失效后才到的成功响应：直接丢掉，不写内存也不碰 DOM */
+        if (seq !== NOTES_SEQ || !AUTH.unlocked || !AUTH.token) return;
         if (!o || !o.ok) throw new Error((o && o.error) || "bad response");
         NOTES = o.notes || {};
         NOTES_STATE = "ready"; NOTES_ERR = "";
@@ -2526,14 +3852,30 @@
         }
       })
       .catch(function (e) {
+        if (seq !== NOTES_SEQ || !AUTH.unlocked) return;   /* 锁定后才到的失败也不改状态 */
         NOTES_STATE = "error"; NOTES_ERR = String((e && e.message) || e);
-        if (/401/.test(NOTES_ERR)) { AUTH.token = ""; AUTH.unlocked = false; }
+        /* 会话在服务端已经失效：不能只把 unlocked 置 false 就完事——
+           必须走跟「点锁定 / 会话过期」同一条路径，把 token、私人数据、
+           私有页签、圈子 DOM、讨论小窗一次清干净，并让锁占位显示出来。 */
+        if (/401/.test(NOTES_ERR)) {
+          authForget();
+          applyLockUI();
+          toast("登录已过期，私人模块已锁上");
+          return;
+        }
       })
-      .then(function () { refreshNotesUI(); });
+      .then(function () { if (seq === NOTES_SEQ) refreshNotesUI(); });
   }
 
+  /* 写请求回来时如果已经锁定：只当成功处理，绝不把备注写回内存（锁定时 NOTES 必须是空的） */
+  function noteWriteAllowed() { return !!(AUTH.unlocked && AUTH.token); }
+
   function apiSave(id, text, status) {
+    var seq = NOTES_SEQ;        /* 发请求前记代次：锁定会 +1，晚到的旧响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
+      /* 排队期间被锁定 / 会话失效 / 已换代次：这一笔直接作废，绝不发 fetch
+         （否则锁定后快速重新解锁时，排队中的写请求会带着新 token 照样发出去） */
+      if (seq !== NOTES_SEQ || !AUTH.unlocked || !AUTH.token) return { ok: false, aborted: true };
       return fetch(NOTES_API + "/notes", {
         method: "POST",
         headers: noteHeaders(),
@@ -2541,6 +3883,7 @@
       }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
+          if (seq !== NOTES_SEQ || !noteWriteAllowed()) return res.o;   /* 旧代次：整包丢弃 */
           if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
           return res.o;
         });
@@ -2548,11 +3891,14 @@
   }
 
   function apiDelete(id) {
+    var seq = NOTES_SEQ;        /* 同 apiSave：旧代次的响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
+      if (seq !== NOTES_SEQ || !AUTH.unlocked || !AUTH.token) return { ok: false, aborted: true };
       return fetch(NOTES_API + "/notes?itemId=" + encodeURIComponent(id), { method: "DELETE", headers: noteHeaders() })
         .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
+          if (seq !== NOTES_SEQ || !noteWriteAllowed()) return res.o;   /* 旧代次：整包丢弃 */
           delete NOTES[id];
           return res.o;
         });
@@ -2564,7 +3910,9 @@
     var text = cur.text || "";
     var status = cur.status || "todo";
     if (!choice && !text.trim()) return apiDelete(id);
+    var seq = NOTES_SEQ;        /* 同 apiSave：旧代次的响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
+      if (seq !== NOTES_SEQ || !AUTH.unlocked || !AUTH.token) return { ok: false, aborted: true };
       return fetch(NOTES_API + "/notes", {
         method: "POST",
         headers: noteHeaders(),
@@ -2572,6 +3920,7 @@
       }).then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
+          if (seq !== NOTES_SEQ || !noteWriteAllowed()) return res.o;   /* 旧代次：整包丢弃 */
           if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
           return res.o;
         });
@@ -2610,6 +3959,7 @@
   }
 
   function refreshNotesUI() {
+    if (!AUTH.unlocked) return;      /* 锁定后晚到的写响应回调不许再重绘私人区 */
     if (NOTES_STATE === "ready") syncAssetOverlay();
     updateCalBadge();
     if (document.querySelector(".nz-edit:not([hidden])")) return;
@@ -2630,6 +3980,18 @@
     b.title = g ? "全局待办 / 新想法（已有 1 条）" : "全局待办 / 新想法（写给 P7）";
     var ta = document.getElementById("globalText");
     if (!ta || document.activeElement !== ta) fillGlobalPanel();
+  }
+
+  /* 锁定时把全局便笺从输入框和面板里一起清掉：锁上后晚到的 /notes 也不许把它填回来 */
+  function clearGlobalNote() {
+    var t = document.getElementById("globalText");
+    var s = document.getElementById("globalStatus");
+    var meta = document.getElementById("globalMeta");
+    var p = document.getElementById("globalPanel");
+    if (t) t.value = "";
+    if (s) s.value = "todo";
+    if (meta) meta.textContent = "还没有全局备注。";
+    if (p) p.hidden = true;
   }
 
   function fillGlobalPanel() {
@@ -2678,6 +4040,8 @@
     document.getElementById("stamp").textContent = "数据同步 " + stamp(dataLatestISO()) + (state.inline ? "（内嵌版）" : "");
     document.title = (m.title || "MR.7 数据看板") + " · 热点 / 演唱会 / 数码价格";
     if (m.note) document.getElementById("footNote").textContent = m.note;
+
+    renderNav();                /* 先建两级导航，renderTabCounts 再往 cFeed / cPrice 里填数字 */
 
     state.product = (DATA.prices && DATA.prices[0] && DATA.prices[0].id) || null;
 
@@ -4150,7 +5514,9 @@
   }
 
   function apiCalPatch(id, fields) {
+    var seq = NOTES_SEQ;        /* 同 apiSave：旧代次的响应不许改 NOTES / DOM */
     return enqueueWrite(function () {
+      if (seq !== NOTES_SEQ || !AUTH.unlocked || !AUTH.token) return { ok: false, aborted: true };
       var n = NOTES[id] || {};
       var body = {
         itemId: id,
@@ -4162,6 +5528,7 @@
         .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
         .then(function (res) {
           if (!res.o || !res.o.ok) throw new Error((res.o && res.o.error) || ("HTTP " + res.s));
+          if (seq !== NOTES_SEQ || !noteWriteAllowed()) return res.o;   /* 旧代次：整包丢弃 */
           if (res.o.note) NOTES[id] = res.o.note; else delete NOTES[id];
           return res.o;
         });
@@ -4205,8 +5572,9 @@
     var cur = NOTES[id] || {};
     els.save.disabled = true; els.msg.className = "nz-msg"; els.msg.textContent = "保存中…";
     apiCalPatch(id, { text: JSON.stringify(payload), status: isNew ? "todo" : (cur.status === "done" ? "done" : "todo"), actionChoice: owner })
-      .then(function () {
+      .then(function (res) {
         els.save.disabled = false;
+        if (res && res.aborted) { els.msg.className = "nz-msg"; els.msg.textContent = "已锁定，这次没有保存"; return; }
         if (payload.date) { CAL.sel = payload.date; var p = keyParts(payload.date); CAL.y = p.y; CAL.m = p.m; }
         calCloseEditor();
         refreshNotesUI();
@@ -4442,8 +5810,9 @@
         var status = sel ? sel.value : "note";
         if (!text.trim() && !status) { if (msg) msg.textContent = "写点内容或选个状态"; return; }
         btn.disabled = true;
-        apiSave(id, text, status).then(function () {
+        apiSave(id, text, status).then(function (res) {
           btn.disabled = false;
+          if (res && res.aborted) { if (msg) { msg.className = "nz-msg"; msg.textContent = "已锁定，这次没有保存"; } return; }
           if (msg) { msg.className = "nz-msg"; msg.textContent = "已保存 ✓"; }
           setTimeout(function () {
             edit.hidden = true; wrap.hidden = false; edit.innerHTML = "";
@@ -4493,8 +5862,9 @@
     gsave.addEventListener("click", function () {
       if (!gta.value.trim() && !gsel.value) return;
       gsave.disabled = true;
-      apiSave("_global", gta.value, gsel.value).then(function () {
+      apiSave("_global", gta.value, gsel.value).then(function (res) {
         gsave.disabled = false;
+        if (res && res.aborted) { gmsg.className = "nz-msg"; gmsg.textContent = "已锁定，这次修改没有保存"; return; }
         gmsg.className = "nz-msg"; gmsg.textContent = "已存到 Cloudflare ✓";
         updateGlobalBtn();
         renderChips();
@@ -4506,7 +5876,8 @@
     });
     gclear.addEventListener("click", function () {
       if (!confirm("删除全局备注？")) return;
-      apiDelete("_global").then(function () {
+      apiDelete("_global").then(function (res) {
+        if (res && res.aborted) { gmsg.className = "nz-msg"; gmsg.textContent = "已锁定，这次没有删除"; return; }
         gta.value = ""; gmsg.className = "nz-msg"; gmsg.textContent = "已删除";
         updateGlobalBtn();
         renderChips();
@@ -4691,7 +6062,8 @@
     var text = JSON.stringify(a);
     if (text.length > 3800) return Promise.reject(new Error("内容太长（云端单条上限 4000 字）"));
     ASSET_TOUCH[id] = true; ASSET_TS[id] = Date.now(); saveAssetLocal();
-    return apiSave(key, text, "note").then(function () {
+    return apiSave(key, text, "note").then(function (res) {
+      if (res && res.aborted) throw new Error("已锁定，未保存");   /* 不当作已同步，留在待推列表 */
       delete ASSET_TOUCH[id]; ASSET_TS[id] = Date.now(); saveAssetLocal();
     }).catch(function (err) {
       if (!silent) throw err;
@@ -4699,6 +6071,9 @@
   }
 
   function loadAssets() {
+    var seq = ++ASSETS_SEQ;
+    /* 锁定、换会话、或又发了一次请求：这次的数据已经过期，一律不写 ASSETS / DOM */
+    function stale() { return seq !== ASSETS_SEQ || !AUTH.unlocked || !AUTH.token; }
     function inlineAssets() {
       var el = document.getElementById("fallback-assets");
       var t = (el && el.textContent || "").trim();
@@ -4707,12 +6082,14 @@
       return (o && o.assets && o.assets.length) ? o : null;
     }
     function done(o) {
+      if (stale()) return;
       ASSETS = o; ASSETS_STATE = "ready"; ASSETS_ERR = "";
       updateAssetBadge();
       renderAssetChips();
       if (state.tab === "assets") renderAssets();
     }
     function failed(msg) {
+      if (stale()) return;
       ASSETS_STATE = "error"; ASSETS_ERR = msg || "加载失败";
       if (state.tab === "assets") renderAssets();
     }
@@ -4725,14 +6102,22 @@
       if (io) done(io); else failed("本地打开且没有内嵌资产数据");
       return;
     }
+    var mtok = AUTH.token;       /* 资产页自己发的 /private：同样只作废这次用的票 */
     fetch(NOTES_API + "/private", { headers: authHdr(), cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (r) {
+        if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+        return r.json();
+      })
       .then(function (o) {
         if (!o || !o.ok || !o.data || !o.data.assets) throw new Error("bad assets data");
+        /* 先判代次与锁定，再写任何状态：锁定后晚到的 /private 不得把 PRIV 放回内存 */
+        if (stale()) return;
         PRIV = o.data;
         done(o.data.assets);
       })
       .catch(function (e) {
+        /* 401：这张票已失效，清存储 + 锁回，比「回退到内嵌资产」更优先 */
+        if (!stale() && authKillOn401(e, mtok)) return;
         var io2 = null;
         try { io2 = inlineAssets(); } catch (e2) { io2 = null; }
         if (io2) done(io2); else failed(String((e && e.message) || e));
@@ -5354,31 +6739,23 @@
   /* ---------------- 交互 ---------------- */
   function showTab(k) {
     if (!k) return;
+    var prev = state.tab;
+    var g = groupOf(k);
+    state.tab = k;
+    if (g) setActiveGroup(g);          /* 先让二级行切到本分组 */
+    paintNav();                        /* 一级 / 二级高亮同步 */
+    showOnly(k);
     if (LOCK_TABS[k] && !AUTH.unlocked) {
       /* 先切过去看到锁提示，再把密码弹窗打开 */
-      state.tab = k;
-      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) {
-        x.classList.toggle("active", x.getAttribute("data-tab") === k);
-      });
-      viewIdOf().forEach(function (n) {
-        var v = document.getElementById("view-" + n);
-        if (v) v.hidden = (n !== k);
-      });
       openPin();
       return;
     }
-    if (k !== state.tab) closeDetail();
-    state.tab = k;
-    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) {
-      x.classList.toggle("active", x.getAttribute("data-tab") === k);
-    });
-    viewIdOf().forEach(function (n) {
-      var v = document.getElementById("view-" + n);
-      if (v) v.hidden = (n !== k);
-    });
+    if (prev !== k) closeDetail();
     if (k === "macro") renderMacro();
     if (k === "concert") renderConcert();
     if (k === "tasks") renderTaskTable();
+    if (k === "circle") renderCircle();
+    if (k === "changelog") renderChangelog();
     if (k === "assets") {
       renderAssetChips();
       renderAssets();
@@ -5389,6 +6766,14 @@
       if (AUTH.unlocked && NOTES_STATE !== "loading") loadNotes();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* 点一级入口：本组已在该组内就保持原页，否则进本组第一页 */
+  function showGroup(g) {
+    var grp = NAV_BY_G[g];
+    if (!grp || !grp.items.length) return;
+    var keep = (groupOf(state.tab) === g) ? state.tab : grp.items[0].k;
+    showTab(keep);
   }
 
   /* 弹层开关：同一时间只开一个 */
@@ -5439,6 +6824,9 @@
     try { localStorage.setItem(CHAT_LS, String(CHAT.lastTs)); } catch (e) {}
   }
 
+  /* 已读时间戳落盘（chatSaveRead = chatMarkRead 的对外名，ai-room-read 走这里） */
+  function chatSaveRead(ts) { chatMarkRead(ts); }
+
   /* 红点：数字只能来自 room 页面发来的真实消息（postMessage），页面不自己造数 */
   function chatBadge(n) {
     var b = chatNode("chatBadge"), fab = chatNode("chatFab");
@@ -5454,13 +6842,20 @@
 
   /* room 页面（https://room.l37.loc.cc）的 postMessage 入口：
      严格校验 origin；跨源拿不到 iframe 里的会话，未读数只能由 room 自己报。
-     支持三种类型：
+     支持四种类型：
        {type:"ai-room-unread",   count:n}                 → 直接用 n（收着时）
        {type:"ai-room-messages", latestTs:ms, count?:n}    → 跟本地 lastTs 比，比已读新才累加
-       {type:"ai-room-new",      count?:n}                 → 来一条新的，累加 n（默认 1） */
+       {type:"ai-room-new",      count?:n}                 → 来一条新的，累加 n（默认 1）
+       {type:"ai-room-read",     latestTs:ms | ts:ms}      → room 在里面对着消息了：记已读 + 清角标
+     安全规则（三重校验，缺一不可）：
+       1) e.origin 必须是 room 的源；
+       2) 看板必须是解锁态（锁定时不收、不记、不写任何东西）；
+       3) e.source 必须正是本页自己挂的那个 room iframe 的 contentWindow
+          （防其它窗口 / 其它标签页伪造已读，把角标误清）。
+     三条同时成立才写已读时间戳并清零；任何一条不满足都直接返回，连角标数字都不碰。 */
   function chatOnMessage(e) {
-    if (!e || e.origin !== "https://room.l37.loc.cc") return;
-    if (!AUTH.unlocked) return;              /* 锁定时不收、不记任何未读 */
+    if (!e || e.origin !== "https://room.l37.loc.cc") return;     /* ① 源 */
+    if (!AUTH.unlocked) return;              /* ② 锁定时不收、不记任何未读 */
     var d = e.data;
     if (typeof d === "string") { try { d = JSON.parse(d); } catch (err) { return; } }
     if (!d || typeof d !== "object") return;
@@ -5468,6 +6863,15 @@
     var n = Number(d.count);
     if (!isFinite(n) || n < 0) n = 0;
 
+    if (t === "ai-room-read") {
+      var frameWin = CHAT.frame && CHAT.frame.contentWindow;       /* ③ 发消息的窗必须是本页 iframe */
+      if (!frameWin || e.source !== frameWin) return;
+      var rts = Number(d.latestTs || d.ts);
+      if (!isFinite(rts) || rts <= 0) return;
+      chatSaveRead(rts);
+      chatBadge(0);
+      return;
+    }
     if (t === "ai-room-unread") {
       chatBadge(CHAT.open ? 0 : n);
       return;
@@ -5667,8 +7071,14 @@
       if (t) { e.preventDefault(); openPin(); }
     });
 
-    document.getElementById("tabs").addEventListener("click", function (e) {
+    var navWrap = document.getElementById("tabs");
+    if (navWrap) navWrap.addEventListener("click", function (e) {
       var b = e.target.closest(".tab"); if (!b) return;
+      showGroup(b.getAttribute("data-group"));
+    });
+    var subWrap = document.getElementById("subtabs");
+    if (subWrap) subWrap.addEventListener("click", function (e) {
+      var b = e.target.closest(".stab"); if (!b) return;
       showTab(b.getAttribute("data-tab"));
     });
 
@@ -5910,6 +7320,8 @@
     wireCalendar();
     wireMacro();
     wireAssets();
+    wireCircle();
+    wireTeam();
 
     /* 会话过期立刻收起私有模块：解锁状态下页面可见时每 5 分钟问一次 /auth/status */
     setInterval(function () {
