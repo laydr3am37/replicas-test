@@ -149,7 +149,13 @@ TAGS_MSG = " ".join([
     "[绿:]", "[绿:外[红:内]]", "[紫:未知]",
     "[绿:<img src=x onerror=\\x22window.__xss=(window.__xss||0)+1\\x22>]",
     "[红:<b>x</b>]",
+    # & 与引号边界（复核要求）：原始 20 码点 → 渲染；原始 21 码点 → 保留原文
+    "[绿:A&B\\x22C\\x27D<E>1234567890]",
+    "[绿:A&B123456789012345678]",
 ])
+# 上面两条在页面里的最终文字（\x22 / \x27 已还原成引号）
+TAGS_AMP_OK_RAW = "A&B\"C'D<E>1234567890"          # 20 个码点，转义后 39 个
+TAGS_AMP_LONG = "[绿:A&B123456789012345678]"        # 21 个码点
 
 
 def make_tags_root(root):
@@ -1232,6 +1238,12 @@ def run(root):
                 ("XSS 尖括号被转义", "[绿:<img src=x onerror=alert(1)>]",
                  "[绿:&lt;img src=x onerror=alert(1)&gt;]"),
                 ("短标签里的 HTML 只当文字", "[红:<b>x</b>]", tag_span("red", "&lt;b&gt;x&lt;/b&gt;")),
+                ("& 与引号：原始 20 码点渲染（转义后远超 20）",
+                 "[绿:A&B\"C'D<E>1234567890]",
+                 tag_span("green", "A&amp;B&quot;C&#39;D&lt;E&gt;1234567890")),
+                ("& 与引号：原始 21 码点保留原文",
+                 "[绿:A&B123456789012345678]",
+                 "[绿:A&amp;B123456789012345678]"),
                 ("无标记时整串转义", "& < >", "&amp; &lt; &gt;"),
             ]
             outs = pg.evaluate("(cases) => cases.map(c => window.__testTags(c))", [c[1] for c in cases])
@@ -1346,6 +1358,30 @@ def run(root):
             check("[tags] XSS 载荷一行脚本都没执行", pg.evaluate("window.__xss") is None, pg.evaluate("window.__xss"))
             check("[tags] 短标签里的 <b> 只当文字",
                   bool(msg) and "<b>x</b>" in msg["txt"] and msg["bad"] == 0, msg and msg["txt"][-3:])
+            amp_tag = pg.evaluate("""() => {
+              const box = [...document.querySelectorAll('#circleDetail .cmsg-x')]
+                .find(e => e.textContent.indexOf('已完成') >= 0);
+              if (!box) return null;
+              const t = [...box.querySelectorAll('.status-tag')]
+                .find(e => e.textContent.indexOf('A&B') === 0 && e.textContent.length === 20);
+              return t ? {cls: t.className, html: t.innerHTML, txt: t.textContent} : null;
+            }""")
+            check("[tags] & 与引号：原始 20 码点照样渲染成绿标签",
+                  bool(amp_tag) and "status-tag--green" in amp_tag["cls"], amp_tag)
+            check("[tags] & 与引号：标签文字原样还原（A&B\"C'D<E>1234567890）",
+                  bool(amp_tag) and amp_tag["txt"] == TAGS_AMP_OK_RAW, amp_tag and amp_tag["txt"])
+            # 构建时就转义过的证据在 12a 的返回值里（A&amp;B&quot;C&#39;D&lt;E&gt;…）；
+            # innerHTML 序列化会把文本节里的 " ' 原样输出，所以这里只验 DOM 里真正危险的 & < >。
+            check("[tags] & 与引号：标签内 & < > 均已转义（无裸 & / <E>）",
+                  bool(amp_tag) and "&amp;B" in amp_tag["html"] and "&lt;E&gt;" in amp_tag["html"]
+                  and "<E>" not in amp_tag["html"] and "A&B" not in amp_tag["html"],
+                  amp_tag and amp_tag["html"])
+            check("[tags] & 与引号：原始 21 码点保留为普通文本",
+                  bool(msg) and TAGS_AMP_LONG in msg["text"] and TAGS_AMP_LONG not in msg["txt"],
+                  msg and msg["text"][-80:])
+            check("[tags] & 与引号：普通文本里的 & 也转义了（源码里无裸 A&B）",
+                  bool(msg) and "[绿:A&amp;B123456789012345678]" in msg["html"],
+                  msg and msg["html"][-120:])
 
             # 12e. 规则 / 功能变更 + 公告与变更记录
             log_tags = pg.eval_on_selector_all("#circleDetail .clog .status-tag",

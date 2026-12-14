@@ -2048,17 +2048,28 @@
   }
   /* ---------------- 🏷️ 彩色状态标签 ----------------
      [绿:已完成] [黄:待处理] [红:阻塞] [蓝:信息] [灰:已归档]
-     安全顺序：先把整串输入 esc() 转义，再认标记；反过来就是 XSS。
-     标签文字按 Unicode 码点计（Array.from）限 1–20 个，不含 '['；
-     空文字 / 超长 / 嵌套候选 / 未知颜色一律原样当普通文本。 */
+     安全顺序：在「原始文本」上找标记 → 逐段处理。普通文本、合法标签文字、不合法候选
+     三段一律各自过 esc()，任何字符都不裸拼进 HTML。
+     长度按「转义前」原始标签文字的 Unicode 码点计（Array.from）限 1–20，不含 '['；
+     空文字 / 超长 / 嵌套候选 / 未知颜色 → 整段走通常文本（同样先转义）。 */
   var STATUS_COLORS = { "绿": "green", "黄": "yellow", "红": "red", "蓝": "blue", "灰": "gray" };
   function renderStatusTags(input) {
-    return esc(input).replace(/\[(绿|黄|红|蓝|灰):([^\]]*)\]/g, function (whole, color, label) {
-      var len = Array.from(label).length;
-      if (len === 0 || len > 20 || label.indexOf("[") >= 0) return whole;
-      return '<span class="status-tag status-tag--' + STATUS_COLORS[color] +
-        '" role="status">' + label + "</span>";
-    });
+    var s = String(input == null ? "" : input);
+    var re = /\[(绿|黄|红|蓝|灰):([^\]]*)\]/g;
+    var out = "", pos = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      var whole = m[0], color = m[1], raw = m[2];
+      var len = Array.from(raw).length;
+      if (pos < m.index) out += esc(s.slice(pos, m.index));
+      if (len === 0 || len > 20 || raw.indexOf("[") >= 0) {
+        out += esc(whole);                                  /* 不合法候选：整段转义当原文 */
+      } else {
+        out += '<span class="status-tag status-tag--' + STATUS_COLORS[color] +
+          '" role="status">' + esc(raw) + "</span>";          /* 合法：只转义过后的文字入 span */
+      }
+      pos = m.index + whole.length;
+    }
+    return out + esc(s.slice(pos));
   }
   function kwColor(c) {
     var k = String(c || "").toLowerCase().trim();
