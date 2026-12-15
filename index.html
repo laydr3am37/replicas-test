@@ -46,30 +46,52 @@
 
   /* ---------- top bar ---------- */
   .topbar{
-    position:sticky;top:0;z-index:40;
-    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
     padding:16px 0 14px;margin-bottom:6px;
     background:var(--header-bg);
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     box-shadow:0 1px 0 var(--line);
+    transition:padding .18s ease, gap .18s ease;
   }
-  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0;flex-shrink:0}
   .logo{
-    width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;
-    background:linear-gradient(145deg,rgba(79,140,255,.28),rgba(168,85,247,.22));
-    border:1px solid var(--line2); box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(145deg,rgba(79,140,255,.30),rgba(168,85,247,.26));
+    border:1px solid var(--line2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 4px 14px rgba(79,140,255,.16);
+    flex-shrink:0;transition:width .18s ease,height .18s ease,border-radius .18s ease;
   }
-  .brand h1{font-size:19px;margin:0;letter-spacing:.2px;font-weight:650}
-  .brand p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
-  .top-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .logo svg{width:28px;height:28px;display:block;transition:width .18s ease,height .18s ease}
+  .brand h1{font-size:21px;margin:0;letter-spacing:.3px;font-weight:780;line-height:1.2}
+  .brand p{margin:2px 0 0;font-size:12.8px;color:var(--muted);font-weight:500}
+  .mini-tabs{display:none;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line);background:var(--panel);border-radius:11px;overflow-x:auto;max-width:100%}
+  .mtab{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    min-width:34px;height:32px;padding:0 8px;border:0;border-radius:8px;
+    background:transparent;color:var(--muted);font-size:15px;cursor:pointer;transition:.15s;flex-shrink:0;
+  }
+  .mtab:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .mtab.active{background:linear-gradient(145deg,rgba(79,140,255,.26),rgba(124,92,255,.20));color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+  .top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
   .stamp{font-size:12.5px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:7px}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--deal);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
   .icon-btn{
-    width:38px;height:38px;border-radius:11px;cursor:pointer;font-size:16px;
+    width:38px;height:38px;border-radius:11px;cursor:pointer;font-size:16px;font-weight:650;
     background:var(--panel);border:1px solid var(--line);color:var(--text);
     transition:.18s;
   }
   .icon-btn:hover{border-color:var(--line2);transform:translateY(-1px)}
+  /* 下滑冻结态：首行冻结，仅留数字7+AI LOGO + 缩小的一级图标菜单 + 最右侧锁定与黑白切换（不留“看板”字样） */
+  body.is-scrolled .topbar{padding:9px 0;gap:12px}
+  body.is-scrolled .logo{width:36px;height:36px;border-radius:10px}
+  body.is-scrolled .logo svg{width:22px;height:22px}
+  body.is-scrolled .brand-text{display:none}
+  body.is-scrolled .mini-tabs{display:flex}
+  body.is-scrolled .stamp,
+  body.is-scrolled #globalBtn{display:none}
+  body.is-scrolled .navwrap .tabs{display:none}
+  body.is-scrolled .navwrap{margin:4px 0 14px}
 
   /* ---------- tabs ---------- */
   /* ---------- 顶部菜单：一级分组 + 二级页签（P0-1 菜单缩减，2026-12-14） ---------- */
@@ -91,10 +113,10 @@
   html[data-theme="light"] .tab .num.tag{background:rgba(124,92,255,.14);color:#6d4aff}
   .tab{
     display:flex;align-items:center;gap:8px;cursor:pointer;border:0;background:transparent;color:var(--muted);
-    padding:9px 16px;border-radius:9px;font-size:13.5px;font-weight:550;font-family:inherit;transition:.16s;
+    padding:9px 16px;border-radius:9px;font-size:14px;font-weight:640;font-family:inherit;transition:.16s;
   }
   .tab:hover{color:var(--text)}
-  .tab.active{background:linear-gradient(145deg,rgba(79,140,255,.22),rgba(124,92,255,.16));color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+  .tab.active{background:linear-gradient(145deg,rgba(79,140,255,.24),rgba(124,92,255,.18));color:var(--text);font-weight:720;box-shadow:inset 0 0 0 1px var(--line2)}
   .tab .num{font-size:11.5px;padding:1px 7px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--muted)}
   html[data-theme="light"] .tab .num{background:rgba(16,32,56,.07)}
   .tab.active .num{color:var(--text)}
@@ -1483,19 +1505,84 @@
   /* 次要文字统一提到 --muted：浅色下 --muted2 只有 ~3.3:1，小字号读不清 */
   .cvb-tip, .cthint, .tblk h4 .hint, .trole-b .tk, .trole-d, .tload-n, .tt-id,
   .tt-m .tk, .tt-d .k, .tskill .pc, .tseat-r, .trec-k, .trec-v, .tout-m{color:var(--muted)}
+
+  /* ---------- 字体层次增强 & 📌 需求/功能模块 ---------- */
+  .card h3,.xcard-nm{font-size:15.5px;font-weight:720;letter-spacing:.1px}
+  .btn,.fbt,.stab,.lockbtn{font-weight:640}
+  .req-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 16px}
+  .req-segs{display:flex;gap:8px;flex-wrap:wrap}
+  .req-seg{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:13px;font-weight:640;
+    cursor:pointer;font-family:inherit;transition:.16s;
+  }
+  .req-seg:hover{color:var(--text);border-color:var(--line2)}
+  .req-seg.active{background:linear-gradient(145deg,rgba(79,140,255,.24),rgba(124,92,255,.18));color:var(--text);border-color:var(--line2)}
+  .req-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media (max-width:860px){.req-grid{grid-template-columns:1fr}}
+  .req-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;
+  }
+  .req-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--req-tone,var(--accent))}
+  .req-card[data-st="done"]{--req-tone:#10b981}
+  .req-card[data-st="todo"]{--req-tone:#f59e0b}
+  .req-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .req-title{margin:0;font-size:15.5px;font-weight:730;line-height:1.4}
+  .req-badges{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+  .req-badge{font-size:11.5px;font-weight:680;padding:2px 9px;border-radius:20px;border:1px solid var(--line)}
+  .req-badge.kind{background:rgba(79,140,255,.14);color:#93c5fd;border-color:rgba(79,140,255,.3)}
+  .req-badge.done{background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.32)}
+  .req-badge.todo{background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(245,158,11,.32)}
+  html[data-theme="light"] .req-badge.kind{color:#1d4ed8}
+  html[data-theme="light"] .req-badge.done{color:#047857}
+  html[data-theme="light"] .req-badge.todo{color:#b45309}
+  .req-desc{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+  .req-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+  .req-hist-btn{
+    padding:5px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);
+    color:var(--text);font-size:12px;font-weight:640;cursor:pointer;font-family:inherit;
+  }
+  .req-hist-btn:hover{border-color:var(--accent)}
+  .req-hist{
+    margin-top:4px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);
+    border:1px dashed var(--line2);display:flex;flex-direction:column;gap:8px;font-size:12.2px;
+  }
+  html[data-theme="light"] .req-hist{background:rgba(16,32,56,.03)}
+  .req-hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .req-rb-btn{
+    padding:3px 9px;border-radius:7px;border:1px solid rgba(239,68,68,.38);background:rgba(239,68,68,.1);
+    color:#fca5a5;font-size:11.5px;font-weight:650;cursor:pointer;font-family:inherit;
+  }
+  html[data-theme="light"] .req-rb-btn{color:#b91c1c}
+  .req-toast{margin-top:6px;padding:8px 12px;border-radius:9px;background:rgba(79,140,255,.14);border:1px solid rgba(79,140,255,.32);font-size:12.2px;color:var(--text)}
 </style>
 </head>
 <body>
 <div class="app">
 
-  <header class="topbar">
+  <header class="topbar" id="topbar">
     <div class="brand">
-      <div class="logo">📊</div>
-      <div>
+      <div class="logo" aria-label="MR.7 AI 看板 LOGO">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="mr7g" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="55%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#34d399"/>
+            </linearGradient>
+          </defs>
+          <path d="M8.5 10.5H23.5L14.2 27.5" stroke="url(#mr7g)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27.5 7.5L28.5 10.5L31.5 11.5L28.5 12.5L27.5 15.5L26.5 12.5L23.5 11.5L26.5 10.5Z" fill="#60a5fa"/>
+          <circle cx="26.5" cy="24.5" r="2.2" fill="#34d399"/>
+        </svg>
+      </div>
+      <div class="brand-text">
         <h1 id="pageTitle">MR.7 数据看板</h1>
         <p id="pageSub">全网热点 · 演唱会动态 · 数码价格走势</p>
       </div>
     </div>
+    <nav class="mini-tabs" id="miniTabs" aria-label="紧凑主导航"></nav>
     <div class="top-actions">
       <div class="stamp"><span class="dot"></span><span id="stamp">数据加载中…</span></div>
       <button class="lockbtn" id="lockBtn" title="用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度 / 圈子）"><span class="lki" id="lockIco">🔓</span><span id="lockTxt">解锁</span></button>
@@ -1951,6 +2038,27 @@
       </div>
       <div id="changelogList"></div>
     </section>
+
+    <!-- ================= 📌 需求 / 功能模块（独立一级菜单 · 预览示例） ================= -->
+    <section id="view-reqs" hidden>
+      <div class="cnote">
+        <b>📌 看板需求与功能模块</b>
+        <span>本地预览示例数据（未接真实 D1/KV）：支持切换「需求模块 / 功能模块」与完成状态，点击「📜 历史与回滚」可查看版本记录与模拟回滚预览。</span>
+      </div>
+      <div class="req-bar">
+        <div class="req-segs" id="reqKindSegs">
+          <button type="button" class="req-seg active" data-kind="all">全部</button>
+          <button type="button" class="req-seg" data-kind="req">需求模块</button>
+          <button type="button" class="req-seg" data-kind="feat">功能模块</button>
+        </div>
+        <div class="req-segs" id="reqStatSegs">
+          <button type="button" class="req-seg active" data-st="all">全部状态</button>
+          <button type="button" class="req-seg" data-st="done">✅ 已完成</button>
+          <button type="button" class="req-seg" data-st="todo">⏳ 待完成</button>
+        </div>
+      </div>
+      <div class="req-grid" id="reqsGrid"></div>
+    </section>
   </main>
 
   <div class="gpanel" id="globalPanel" hidden>
@@ -2339,17 +2447,19 @@
      state.tab 仍是原来那套 key（feed / price / macro / concert / tasks / calendar / assets / x0…），
      所有既有渲染、解锁、筛选逻辑不变，只是入口收拢成两层。 */
   var NAV = [
-    { g: "news",    label: "📋 资讯流", num: "cFeed",
+    { g: "news",    icon: "📋", label: "📋 资讯流", num: "cFeed",
       items: [{ k: "feed", label: "📋 资讯流" }] },
-    { g: "market",  label: "📈 行情",
+    { g: "market",  icon: "📈", label: "📈 行情",
       items: [{ k: "price", label: "📈 价格走势", num: "cPrice" },
               { k: "macro", label: "🌍 宏观趋势", num: "cMacro" }] },
-    { g: "concert", label: "🎤 演唱会", num: "cConcert",
+    { g: "concert", icon: "🎤", label: "🎤 演唱会", num: "cConcert",
       items: [{ k: "concert", label: "🎤 演唱会动态" }] },
-    { g: "circle",  label: "👥 圈子", sub: "原型",
+    { g: "circle",  icon: "👥", label: "👥 圈子", sub: "原型",
       items: [{ k: "circle", label: "🧱 项目墙" },
               { k: "changelog", label: "📜 公告与变更" }] },
-    { g: "mine",    label: "🗂 我的",
+    { g: "reqs",    icon: "📌", label: "📌 需求/功能", sub: "预览",
+      items: [{ k: "reqs", label: "📌 需求与功能" }] },
+    { g: "mine",    icon: "🗂", label: "🗂 我的",
       items: [{ k: "tasks", label: "🛰️ 盯梢任务", num: "cTasks" },
               { k: "calendar", label: "📅 日历清单", num: "cCal" },
               { k: "assets", label: "💳 资产与价格", num: "cAssets" }] }
@@ -2383,9 +2493,11 @@
   }
   function renderNav() {
     var nav = document.getElementById("tabs");
+    var mini = document.getElementById("miniTabs");
     var box = document.getElementById("subtabs");
     if (!nav || !box) return;
     nav.textContent = "";
+    if (mini) mini.textContent = "";
     box.textContent = "";
     NAV.forEach(function (grp) {
       var b = document.createElement("button");
@@ -2399,6 +2511,16 @@
       }
       if (grp.num) b.appendChild(numSpan(grp.num));
       nav.appendChild(b);
+
+      if (mini) {
+        var mb = document.createElement("button");
+        mb.type = "button"; mb.className = "mtab";
+        mb.setAttribute("data-group", grp.g);
+        mb.title = grp.label;
+        mb.setAttribute("aria-label", grp.label);
+        mb.textContent = grp.icon || grp.label.slice(0, 2);
+        mini.appendChild(mb);
+      }
 
       if (grp.items.length > 1) {
         var row = document.createElement("div");
@@ -2432,7 +2554,7 @@
   }
   function paintNav() {
     var g = groupOf(state.tab) || "news";
-    Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab"), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab, #miniTabs .mtab"), function (b) {
       b.classList.toggle("active", b.getAttribute("data-group") === g);
     });
     Array.prototype.forEach.call(document.querySelectorAll("#subtabs .stab"), function (b) {
@@ -2787,7 +2909,7 @@
     }
   }
   function viewIdOf() {
-    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets", "circle", "changelog"];
+    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets", "circle", "changelog", "reqs"];
     Array.prototype.forEach.call(document.querySelectorAll("section[id^='view-']"), function (s) {
       var n = s.id.slice(5);
       if (base.indexOf(n) < 0) base.push(n);
@@ -3576,6 +3698,132 @@
         (c.summary ? '<div class="clog-row" style="margin-bottom:6px"><span>' + renderStatusTags(c.summary) + "</span></div>" : "") +
         cl("改动", c.change) + cl("影响", c.impact) + cl("验收", c.accept) + cl("回退", c.rollback) + "</div>";
     }).join("");
+  }
+
+  /* ================= 📌 需求 / 功能模块（本地预览示例数据） ================= */
+  var REQ_FILTER = { kind: "all", st: "all", openHist: {} };
+  var REQS_DEMO = [
+    {
+      id: "req-topbar-scroll", kind: "req", st: "done", version: "v1.2",
+      title: "顶部 LOGO 焕新与下滑冻结收起",
+      desc: "左侧换为数字 7 + AI 图示 LOGO；下滑超过 48px 顶栏首行冻结，不保留“看板”字样，一级菜单缩为小图标嵌至该行，最右侧仅保留锁定与黑白切换。",
+      updated: "2026-12-15 20:30（预览示例）",
+      history: [
+        { ver: "v1.2", time: "12-15 20:30", note: "不保留“看板”字样，右侧精简为锁定 + 黑白切换" },
+        { ver: "v1.1", time: "12-15 20:15", note: "初次收起顶栏，原带看板字样与完整按钮" }
+      ]
+    },
+    {
+      id: "req-reqs-menu", kind: "feat", st: "done", version: "v1.0",
+      title: "独立一级菜单「📌 需求/功能」",
+      desc: "支持按「需求模块 / 功能模块」及「已完成 / 待完成」筛选，每项可展开查看历史版本与回滚点。",
+      updated: "2026-12-15 20:30（预览示例）",
+      history: [
+        { ver: "v1.0", time: "12-15 20:30", note: "拍板独立一级菜单，落地筛选与历史回滚预览" },
+        { ver: "v0.9", time: "12-15 19:50", note: "早期草案拟挂在日历清单下（已废弃）" }
+      ]
+    },
+    {
+      id: "req-circle-3tabs", kind: "req", st: "todo", version: "v2.0-plan",
+      title: "圈子三个二级菜单与项目时间轴",
+      desc: "按【项目组 / 灵感集邮 / 公共与变更】拆分，项目墙补【多角色项目时间轴】与【产品需求文档 / BUG 缺陷表】。",
+      updated: "2026-12-15 待二期开发",
+      history: [
+        { ver: "v2.0-plan", time: "12-15 20:07", note: "MR.LAI 拍板圈子按三个二级菜单" },
+        { ver: "v1.0", time: "12-14 23:35", note: "Circle v1 上线（项目墙 + 公告与变更两页签）" }
+      ]
+    },
+    {
+      id: "feat-ai-agents", kind: "feat", st: "todo", version: "v0.1-plan",
+      title: "设备点阵地图、AI Agent 与账号管理卡片",
+      desc: "第二期新增设备点阵定位与心跳状态、AI Agent 成员卡片（核心/普通/外援）及账号/eSIM 到期管理。",
+      updated: "2026-12-15 待三期开发",
+      history: [
+        { ver: "v0.1-plan", time: "12-15 19:40", note: "纳入 2026-12-15 需求清单，待前端逐块出预览" }
+      ]
+    }
+  ];
+  function renderReqs() {
+    var grid = document.getElementById("reqsGrid");
+    if (!grid) return;
+    grid.textContent = "";
+    var list = REQS_DEMO.filter(function (it) {
+      if (REQ_FILTER.kind !== "all" && it.kind !== REQ_FILTER.kind) return false;
+      if (REQ_FILTER.st !== "all" && it.st !== REQ_FILTER.st) return false;
+      return true;
+    });
+    if (!list.length) {
+      var emp = document.createElement("div");
+      emp.className = "cnote";
+      emp.textContent = "当前筛选下暂无需求或功能条目。";
+      grid.appendChild(emp);
+      return;
+    }
+    list.forEach(function (it) {
+      var card = document.createElement("article");
+      card.className = "req-card";
+      card.setAttribute("data-st", it.st);
+
+      var top = document.createElement("div");
+      top.className = "req-top";
+      var h3 = document.createElement("h3");
+      h3.className = "req-title";
+      h3.textContent = it.title;
+      var badges = document.createElement("div");
+      badges.className = "req-badges";
+      var bk = document.createElement("span");
+      bk.className = "req-badge kind";
+      bk.textContent = it.kind === "req" ? "需求模块" : "功能模块";
+      var bs = document.createElement("span");
+      bs.className = "req-badge " + it.st;
+      bs.textContent = it.st === "done" ? "✅ 已完成" : "⏳ 待完成";
+      badges.appendChild(bk); badges.appendChild(bs);
+      top.appendChild(h3); top.appendChild(badges);
+
+      var p = document.createElement("p");
+      p.className = "req-desc";
+      p.textContent = it.desc;
+
+      var meta = document.createElement("div");
+      meta.className = "req-meta";
+      var sp = document.createElement("span");
+      sp.textContent = "版本 " + it.version + " · " + it.updated;
+      var hbtn = document.createElement("button");
+      hbtn.type = "button"; hbtn.className = "req-hist-btn";
+      var isOpen = !!REQ_FILTER.openHist[it.id];
+      hbtn.textContent = isOpen ? "收起历史 ▲" : "📜 历史与回滚 (" + it.history.length + ")";
+      hbtn.addEventListener("click", function () {
+        REQ_FILTER.openHist[it.id] = !REQ_FILTER.openHist[it.id];
+        renderReqs();
+      });
+      meta.appendChild(sp); meta.appendChild(hbtn);
+
+      card.appendChild(top); card.appendChild(p); card.appendChild(meta);
+
+      if (isOpen) {
+        var hbox = document.createElement("div");
+        hbox.className = "req-hist";
+        it.history.forEach(function (h, idx) {
+          var row = document.createElement("div");
+          row.className = "req-hrow";
+          var txt = document.createElement("span");
+          txt.textContent = h.ver + " · " + h.time + " — " + h.note;
+          row.appendChild(txt);
+          if (idx > 0) {
+            var rb = document.createElement("button");
+            rb.type = "button"; rb.className = "req-rb-btn";
+            rb.textContent = "预览回滚到此版";
+            rb.addEventListener("click", function () {
+              toast("本地预览：模拟切回 " + h.ver + "（真实回滚需线上授权）");
+            });
+            row.appendChild(rb);
+          }
+          hbox.appendChild(row);
+        });
+        card.appendChild(hbox);
+      }
+      grid.appendChild(card);
+    });
   }
 
   function renderAll() {
@@ -6756,6 +7004,7 @@
     if (k === "tasks") renderTaskTable();
     if (k === "circle") renderCircle();
     if (k === "changelog") renderChangelog();
+    if (k === "reqs") renderReqs();
     if (k === "assets") {
       renderAssetChips();
       renderAssets();
@@ -7076,10 +7325,43 @@
       var b = e.target.closest(".tab"); if (!b) return;
       showGroup(b.getAttribute("data-group"));
     });
+    var miniWrap = document.getElementById("miniTabs");
+    if (miniWrap) miniWrap.addEventListener("click", function (e) {
+      var b = e.target.closest(".mtab"); if (!b) return;
+      showGroup(b.getAttribute("data-group"));
+    });
     var subWrap = document.getElementById("subtabs");
     if (subWrap) subWrap.addEventListener("click", function (e) {
       var b = e.target.closest(".stab"); if (!b) return;
       showTab(b.getAttribute("data-tab"));
+    });
+
+    /* 下滑冻结首行：仅留数字7+AI LOGO + 缩小一级菜单图标 + 最右侧锁定/黑白切换 */
+    function syncTopbarScroll() {
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      document.body.classList.toggle("is-scrolled", y > 48);
+    }
+    window.addEventListener("scroll", syncTopbarScroll, { passive: true });
+    syncTopbarScroll();
+
+    /* 📌 需求/功能模块筛选与历史回滚交互 */
+    var reqK = document.getElementById("reqKindSegs");
+    if (reqK) reqK.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-kind]"); if (!b) return;
+      REQ_FILTER.kind = b.getAttribute("data-kind");
+      Array.prototype.forEach.call(reqK.querySelectorAll(".req-seg"), function (x) {
+        x.classList.toggle("active", x === b);
+      });
+      renderReqs();
+    });
+    var reqS = document.getElementById("reqStatSegs");
+    if (reqS) reqS.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-st]"); if (!b) return;
+      REQ_FILTER.st = b.getAttribute("data-st");
+      Array.prototype.forEach.call(reqS.querySelectorAll(".req-seg"), function (x) {
+        x.classList.toggle("active", x === b);
+      });
+      renderReqs();
     });
 
     /* 分类（多选） */
