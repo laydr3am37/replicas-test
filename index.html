@@ -2170,8 +2170,8 @@
       <div class="req-grid" id="reqsGrid"></div>
       <div class="cal-todo-card" id="calTodoPreviewBox">
         <div class="req-head" style="margin-bottom:6px">
-          <b>📅 日历关联待办与圈子/大厅同步（预览）</b>
-          <span class="badge" style="background:var(--chip);border:1px solid var(--line);color:var(--muted)">点击日期切换 · 状态联动大厅/圈子</span>
+          <b>📅 本地模拟待办状态（仅本地内存预览，不跨模块同步）</b>
+          <span class="badge" style="background:var(--chip);border:1px solid var(--line);color:var(--muted)">点击日期切换 · 刷新后恢复初始示例</span>
         </div>
         <div class="cal-mini-days" id="calPreviewDays"></div>
         <div id="calPreviewList"></div>
@@ -3903,8 +3903,8 @@
       var grid = document.createElement("div");
       grid.className = "req-grid";
       [
-        { t: "PRD-01 · 看板顶部滚动冻结与 LOGO 焕新", v: "v1.2 · 已定稿", d: "左侧数字 7+AI LOGO；下滑后首行冻结，不留“看板”字样，一级菜单缩为小图标横向铺满，最右侧留锁定与黑白切换。" },
-        { t: "PRD-02 · 圈子三二级菜单架构", v: "v2.0 · 预览中", d: "拆分为【项目组（开发）/ 灵感集邮 / 公共与变更】，项目组内含项目墙、多角色时间轴与产品需求管理。" }
+        { t: "PRD-01 · 通用顶栏滚动紧凑规范", v: "v1.2 · 示例稿", d: "通用排版示例：支持窄屏自适应缩放、图标化导航与深浅色主题切换。" },
+        { t: "PRD-02 · 多页签分组与时间轴视图", v: "v2.0 · 示例稿", d: "通用框架示例：支持三分栏列表、多角色时间轴与静态需求追踪表展示。" }
       ].forEach(function (p) {
         var c = document.createElement("article"); c.className = "req-card"; c.setAttribute("data-st", "done");
         var h = document.createElement("h3"); h.className = "req-title"; h.textContent = p.t;
@@ -4015,46 +4015,46 @@
     }).join("");
   }
 
-  /* ================= 📌 需求 / 功能模块（本地预览示例数据） ================= */
+  /* ================= 📌 需求 / 功能模块（通用虚构演示数据） ================= */
   var REQ_FILTER = { kind: "all", st: "all", openHist: {} };
   var REQS_DEMO = [
     {
-      id: "req-topbar-scroll", kind: "req", st: "done", version: "v1.2",
-      title: "顶部 LOGO 焕新与下滑冻结收起",
-      desc: "左侧换为数字 7 + AI 图示 LOGO；下滑超过 48px 顶栏首行冻结，不保留“看板”字样，一级菜单缩为小图标嵌至该行，最右侧仅保留锁定与黑白切换。",
-      updated: "2026-12-15 20:30（预览示例）",
+      id: "req-demo-a", kind: "req", st: "done", version: "v1.2",
+      title: "示例需求 A · 顶栏紧凑布局与主题切换",
+      desc: "通用布局示例：支持窄屏自适应与状态图标收起展示。",
+      updated: "示例日期 Day 2（演示数据）",
       history: [
-        { ver: "v1.2", time: "12-15 20:30", note: "不保留“看板”字样，右侧精简为锁定 + 黑白切换" },
-        { ver: "v1.1", time: "12-15 20:15", note: "初次收起顶栏，原带看板字样与完整按钮" }
+        { ver: "v1.2", time: "Day 2", note: "精简窄屏顶栏按钮间距" },
+        { ver: "v1.1", time: "Day 1", note: "初版紧凑模式草案" }
       ]
     },
     {
-      id: "req-reqs-menu", kind: "feat", st: "done", version: "v1.0",
-      title: "独立一级菜单「📌 需求/功能」",
-      desc: "支持按「需求模块 / 功能模块」及「已完成 / 待完成」筛选，每项可展开查看历史版本与回滚点。",
-      updated: "2026-12-15 20:30（预览示例）",
+      id: "req-demo-b", kind: "feat", st: "done", version: "v1.0",
+      title: "示例功能 B · 模块筛选与版本回溯",
+      desc: "通用功能示例：支持按类型与状态筛选，并可展开查看版本历史记录。",
+      updated: "示例日期 Day 2（演示数据）",
       history: [
-        { ver: "v1.0", time: "12-15 20:30", note: "拍板独立一级菜单，落地筛选与历史回滚预览" },
-        { ver: "v0.9", time: "12-15 19:50", note: "早期草案拟挂在日历清单下（已废弃）" }
+        { ver: "v1.0", time: "Day 2", note: "独立页签展示筛选与历史记录" },
+        { ver: "v0.9", time: "Day 1", note: "早期合并布局方案（已归档）" }
       ]
     },
     {
-      id: "req-circle-3tabs", kind: "req", st: "todo", version: "v2.0-plan",
-      title: "圈子三个二级菜单与项目时间轴",
-      desc: "按【项目组 / 灵感集邮 / 公共与变更】拆分，项目墙补【多角色项目时间轴】与【产品需求文档 / BUG 缺陷表】。",
-      updated: "2026-12-15 待二期开发",
+      id: "req-demo-c", kind: "req", st: "todo", version: "v2.0-demo",
+      title: "示例需求 C · 多页签分组与时间轴视图",
+      desc: "通用分组示例：展示分栏列表、时间轴与缺陷追踪表的静态布局。",
+      updated: "待定（演示数据）",
       history: [
-        { ver: "v2.0-plan", time: "第 1 天", note: "确认圈子按三个二级菜单展示" },
-        { ver: "v1.0", time: "前期", note: "基础双页签版本（演示示例）" }
+        { ver: "v2.0-demo", time: "Day 2", note: "确定三分栏静态原型" },
+        { ver: "v1.0-demo", time: "Day 1", note: "基础双栏版本（演示示例）" }
       ]
     },
     {
-      id: "feat-ai-agents", kind: "feat", st: "todo", version: "v0.1-plan",
-      title: "设备点阵地图、AI Agent 与账号管理卡片",
-      desc: "第二期新增设备点阵定位与心跳状态、AI Agent 成员卡片（核心/普通/外援）及账号/eSIM 到期管理。",
-      updated: "2026-12-15 待三期开发",
+      id: "feat-demo-d", kind: "feat", st: "todo", version: "v0.1-demo",
+      title: "示例功能 D · 节点地图、团队卡片与凭证概览",
+      desc: "通用可视化示例：展示点阵地图、三层成员卡片与脱敏凭证统计布局。",
+      updated: "待定（演示数据）",
       history: [
-        { ver: "v0.1-plan", time: "12-15 19:40", note: "纳入 2026-12-15 需求清单，待前端逐块出预览" }
+        { ver: "v0.1-demo", time: "Day 1", note: "录入纯前端静态演示框架" }
       ]
     }
   ];
@@ -7693,22 +7693,22 @@
       renderReqs();
     });
 
-    /* 第三阶段本地模拟预览数据（全部为通用虚构示例，未接真实后端） */
+    /* 第三阶段本地模拟预览数据（全部为通用虚构示例，仅本地内存演示，不跨模块同步） */
     var CAL_TODO_DEMO = {
       "2026-12-15": [
-        { id: "ct1", title: "示例项目 Alpha 界面布局评审", room: "示例圈子 · 项目组", status: "进行中" },
-        { id: "ct2", title: "示例任务 B 本地样式验证", room: "示例大厅 · 看板", status: "已完成" }
+        { id: "ct1", title: "示例项目 Alpha 界面布局评审", room: "分类 A · 示例组", status: "进行中" },
+        { id: "ct2", title: "示例任务 B 本地样式验证", room: "分类 B · 示例项", status: "已完成" }
       ],
       "2026-12-16": [
-        { id: "ct3", title: "示例数据源定时抓取检查", room: "示例大厅 · 盯梢", status: "待办" },
-        { id: "ct4", title: "示例共享目录访问权限确认", room: "示例大厅 · 安全", status: "延迟" }
+        { id: "ct3", title: "示例数据源定时抓取检查", room: "分类 C · 示例项", status: "待办" },
+        { id: "ct4", title: "示例共享目录访问权限确认", room: "分类 D · 示例项", status: "延迟" }
       ],
       "2026-12-17": [
-        { id: "ct5", title: "示例域名 example.com 续费核验", room: "示例大厅 · 资产", status: "待办" }
+        { id: "ct5", title: "示例域名 example.com 续费核验", room: "分类 E · 示例项", status: "待办" }
       ],
       "2026-12-18": [],
-      "2026-12-19": [{ id: "ct6", title: "示例演出活动开票时间提醒", room: "示例大厅 · 活动", status: "待办" }],
-      "2026-12-20": [{ id: "ct7", title: "周度演示配额复盘", room: "示例圈子 · 研发组", status: "待办" }],
+      "2026-12-19": [{ id: "ct6", title: "示例演出活动开票时间提醒", room: "分类 F · 示例项", status: "待办" }],
+      "2026-12-20": [{ id: "ct7", title: "周度演示配额复盘", room: "分类 A · 示例组", status: "待办" }],
       "2026-12-21": []
     };
     var CAL_TODO_DAY = "2026-12-15";

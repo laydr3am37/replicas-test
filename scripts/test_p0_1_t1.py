@@ -470,8 +470,8 @@ def run(root):
         pg.wait_for_timeout(500)
 
         tops = pg.eval_on_selector_all("#tabs .tab", "els => els.map(e => e.textContent.trim())")
-        check("一级菜单 5 个入口", len(tops) == 5, tops)
-        want = ["📋 资讯流", "📈 行情", "🎤 演唱会", "👥 圈子原型", "🗂 我的"]
+        check("一级菜单 6 个入口", len(tops) == 6, tops)
+        want = ["📋 资讯流", "📈 行情", "🎤 演唱会", "👥 圈子", "📌 需求/功能", "🗂 我的"]
         check("一级文案", all(t.startswith(w) for t, w in zip(tops, want)), tops)
         check("初始无二级行（资讯流单页）", pg.eval_on_selector("#subtabs", "e => e.hidden") is True)
         check("feed 默认可见", pg.eval_on_selector("#view-feed", "e => !e.hidden") is True)
@@ -511,8 +511,8 @@ def run(root):
         pg.click('#tabs .tab[data-group="mine"]')
         pg.wait_for_timeout(300)
         mine = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-        check("我的二级三项", len(mine) == 3, mine)
-        check("我的二级都带锁标", pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.every(e => e.classList.contains('islocked'))") is True)
+        check("我的二级六项（3 锁 + 3 预览）", len(mine) == 6, mine)
+        check("我的二级前 3 项带锁标", pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.slice(0,3).every(e => e.classList.contains('islocked')) && els.slice(3).every(e => !e.classList.contains('islocked'))") is True)
         check("一级「我的」带锁标", pg.eval_on_selector('#tabs .tab[data-group="mine"]', "e => e.classList.contains('islocked')") is True)
         check("点我的弹密码框", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
         pg.screenshot(path=str(SHOTS / "05-desktop-locked-mine.png"))
@@ -595,8 +595,8 @@ def run(root):
         pg.click('#tabs .tab[data-group="mine"]')
         pg.wait_for_timeout(400)
         mine = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-        check("窄屏我的二级三项", len(mine) == 3, mine)
-        check("窄屏我的二级文案", [t.split()[0] for t in mine] == ["🛰️", "📅", "💳"], mine)
+        check("窄屏我的二级六项", len(mine) == 6, mine)
+        check("窄屏我的二级文案", [t.split()[0] for t in mine] == ["🛰️", "📅", "💳", "🖥️", "🤖", "🔑"], mine)
         mine_h = pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.getBoundingClientRect().height")
         check("窄屏我的二级单行（高 < 60）", mine_h < 60, mine_h)
         check("窄屏我的二级可横滑（不折行）",
@@ -632,9 +632,9 @@ def run(root):
             if label == "desktop":
                 check("解锁态无 islocked 一级", pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e=>e.classList.contains('islocked')).length") == 0)
                 mine = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-                check("extraTabs 落到「我的」二级（3+1=4）", len(mine) == 4, mine)
-                check("设备与额度带条数", "设备与额度" in (mine[-1] if mine else ""), mine)
-                check("一级行仍是 5 个（extra 不进一级）", pg.eval_on_selector_all("#tabs .tab", "e => e.length") == 5)
+                check("extraTabs 落到「我的」二级（6+1=7）", len(mine) == 7, mine)
+                check("设备与额度带条数", any("设备与额度" in t for t in mine), mine)
+                check("一级行仍是 6 个（extra 不进一级）", pg.eval_on_selector_all("#tabs .tab", "e => e.length") == 6)
 
             # 圈子
             pg.click('#tabs .tab[data-group="circle"]')
