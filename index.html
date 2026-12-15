@@ -1600,6 +1600,45 @@
   .idea-card h4{margin:0;font-size:15px;font-weight:720}
   .idea-card p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.6}
   .idea-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.8px;color:var(--muted)}
+  /* 第三阶段预览：点阵地图 / AI Agent / 账号管理 / 日历联动 */
+  .dot-map-card{background:#0b1220;color:#e2e8f0;border:1px solid #1e293b;border-radius:14px;padding:14px 16px;margin-bottom:14px;position:relative;overflow:hidden}
+  .dot-map-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .dot-map-head b{font-size:14.5px;color:#f8fafc}
+  .dot-hb{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,.14);color:#34d399;border:1px solid rgba(52,211,153,.35)}
+  .dot-hb i{width:7px;height:7px;border-radius:50%;background:#34d399;display:inline-block;animation:dpulse 1.8s infinite}
+  @keyframes dpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.35)}}
+  .dot-map-svg{width:100%;height:auto;max-height:240px;display:block;border-radius:10px;background:radial-gradient(circle at 50% 45%,#111c33 0%,#080d18 100%)}
+  .dot-node{cursor:pointer;transition:transform .15s}
+  .dot-node:hover{transform:scale(1.25)}
+  .dot-info{margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(15,23,42,.85);border:1px solid #334155;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px}
+  .dev-st{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent}
+  .dev-st.busy{background:rgba(37,99,235,.12);color:#2563eb;border-color:rgba(37,99,235,.3)}
+  .dev-st.idle{background:rgba(16,185,129,.12);color:#059669;border-color:rgba(16,185,129,.3)}
+  .dev-st.renew{background:rgba(245,158,11,.14);color:#d97706;border-color:rgba(245,158,11,.35)}
+  .dev-st.off{background:rgba(100,116,139,.14);color:#64748b;border-color:rgba(100,116,139,.3)}
+  .agent-sec{margin-top:16px}
+  .agent-sec h3{margin:0 0 10px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+  .agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px}
+  .agent-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+  .agent-top{display:flex;align-items:center;gap:10px}
+  .agent-logo{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:var(--chip);border:1px solid var(--line)}
+  .agent-tags{display:flex;flex-wrap:wrap;gap:5px}
+  .agent-tag{font-size:11.5px;padding:2px 7px;border-radius:7px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+  .acc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
+  .acc-stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;box-shadow:var(--shadow)}
+  .acc-stat .k{font-size:12px;color:var(--muted)}
+  .acc-stat .v{font-size:22px;font-weight:800;margin-top:3px}
+  .acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .acc-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow)}
+  .cal-todo-card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .cal-mini-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 12px}
+  .cal-mday{padding:7px 4px;border-radius:9px;border:1px solid var(--line);background:var(--chip);text-align:center;font-size:12px;cursor:pointer;font-weight:700}
+  .cal-mday.active{border-color:var(--accent);background:var(--accent);color:#fff}
+  .cal-mday .cdot{display:block;font-size:10px;opacity:.85;margin-top:2px}
+  .cal-todo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-top:8px;font-size:13px}
+  .cal-act-btns{display:flex;gap:5px;flex-wrap:wrap}
+  .cal-act-btn{padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:11.5px;cursor:pointer;font-weight:600}
+  .cal-act-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -2118,6 +2157,82 @@
         </div>
       </div>
       <div class="req-grid" id="reqsGrid"></div>
+      <div class="cal-todo-card" id="calTodoPreviewBox">
+        <div class="req-head" style="margin-bottom:6px">
+          <b>📅 日历关联待办与圈子/大厅同步（预览）</b>
+          <span class="badge" style="background:var(--chip);border:1px solid var(--line);color:var(--muted)">点击日期切换 · 状态联动大厅/圈子</span>
+        </div>
+        <div class="cal-mini-days" id="calPreviewDays"></div>
+        <div id="calPreviewList"></div>
+      </div>
+    </section>
+
+    <!-- ================= 🖥️ 设备点阵地图与状态（第三阶段预览） ================= -->
+    <section id="view-devices-preview" hidden>
+      <div class="dot-map-card">
+        <div class="dot-map-head">
+          <div>
+            <b>🛰️ 节点点阵地图与设备心跳（预览 · 参考 Shifter 点阵面板）</b>
+            <div style="font-size:12px;color:#94a3b8;margin-top:2px">点击节点查看 IP 归属、心跳延迟与使用状态（示例数据，未接真实设备心跳）</div>
+          </div>
+          <span class="dot-hb"><i></i>心跳推送正常 · 5 在线 / 1 待续费</span>
+        </div>
+        <svg class="dot-map-svg" viewBox="0 0 800 320" id="dotMapSvg" aria-label="全球节点点阵地图"></svg>
+        <div class="dot-info" id="dotMapInfo">点击上方点阵节点查看详情…</div>
+      </div>
+      <div class="req-toolbar">
+        <div class="req-segs" id="devPreviewSegs">
+          <button type="button" class="req-seg active" data-st="all">全部设备</button>
+          <button type="button" class="req-seg" data-st="忙碌">忙碌</button>
+          <button type="button" class="req-seg" data-st="闲置">闲置</button>
+          <button type="button" class="req-seg" data-st="待续费">待续费</button>
+          <button type="button" class="req-seg" data-st="关停">关停</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>设备 / 节点</th>
+              <th>状态</th>
+              <th>使用情况</th>
+              <th>能力</th>
+              <th>用途</th>
+              <th>续费期限</th>
+              <th>注意事项</th>
+            </tr>
+          </thead>
+          <tbody id="devPreviewBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= 🤖 AI Agent 团队卡片（第三阶段预览） ================= -->
+    <section id="view-ai-agents" hidden>
+      <div class="cnote">
+        <b>🤖 AI Agent 团队矩阵（预览）</b>
+        <span>按核心成员 / 普通成员 / 外部顾问分组展示厂商图标、当前状态与关联项目。</span>
+      </div>
+      <div id="aiAgentsRoot"></div>
+    </section>
+
+    <!-- ================= 🔑 账号与号码管理（第三阶段预览 · 参考 qianyidd/baohao） ================= -->
+    <section id="view-accounts-preview" hidden>
+      <div class="cnote">
+        <b>🔑 账号与 eSIM/SIM 号码管理（预览 · 脱敏展示）</b>
+        <span>参考宝号卡片概览：统计网络账号与 eSIM/SIM 手机号数量、即将到期与已过期，仅展示脱敏标识。</span>
+      </div>
+      <div class="acc-stats" id="accPreviewStats"></div>
+      <div class="req-toolbar">
+        <div class="req-segs" id="accPreviewSegs">
+          <button type="button" class="req-seg active" data-f="all">全部</button>
+          <button type="button" class="req-seg" data-f="net">网络账号</button>
+          <button type="button" class="req-seg" data-f="sim">eSIM / SIM 号码</button>
+          <button type="button" class="req-seg" data-f="expiring">即将到期</button>
+          <button type="button" class="req-seg" data-f="expired">已过期</button>
+        </div>
+      </div>
+      <div class="acc-grid" id="accPreviewGrid"></div>
     </section>
   </main>
 
@@ -2523,7 +2638,10 @@
     { g: "mine",    icon: "🗂", label: "🗂 我的",
       items: [{ k: "tasks", label: "🛰️ 盯梢任务", num: "cTasks" },
               { k: "calendar", label: "📅 日历清单", num: "cCal" },
-              { k: "assets", label: "💳 资产与价格", num: "cAssets" }] }
+              { k: "assets", label: "💳 资产与价格", num: "cAssets" },
+              { k: "devices-preview", label: "🖥️ 设备点阵", sub: "预览" },
+              { k: "ai-agents", label: "🤖 AI Agent", sub: "预览" },
+              { k: "accounts-preview", label: "🔑 账号管理", sub: "预览" }] }
   ];
   var NAV_BY_G = {};
   NAV.forEach(function (grp) { NAV_BY_G[grp.g] = grp; });
@@ -2971,7 +3089,7 @@
     }
   }
   function viewIdOf() {
-    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets", "circle", "ideas", "changelog", "reqs"];
+    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets", "circle", "ideas", "changelog", "reqs", "devices-preview", "ai-agents", "accounts-preview"];
     Array.prototype.forEach.call(document.querySelectorAll("section[id^='view-']"), function (s) {
       var n = s.id.slice(5);
       if (base.indexOf(n) < 0) base.push(n);
@@ -7195,7 +7313,10 @@
     if (k === "circle") renderCircle();
     if (k === "ideas") renderIdeas();
     if (k === "changelog") renderChangelog();
-    if (k === "reqs") renderReqs();
+    if (k === "reqs") { renderReqs(); renderCalTodoPreview(); }
+    if (k === "devices-preview") renderDevicesPreview();
+    if (k === "ai-agents") renderAiAgents();
+    if (k === "accounts-preview") renderAccountsPreview();
     if (k === "assets") {
       renderAssetChips();
       renderAssets();
@@ -7559,6 +7680,289 @@
         x.classList.toggle("active", x === b);
       });
       renderReqs();
+    });
+
+    /* 第三阶段预览数据与渲染：日历待办联动 / 设备点阵地图 / AI Agent / 账号管理 */
+    var CAL_TODO_DEMO = {
+      "2026-12-15": [
+        { id: "ct1", title: "Circle v4 迁移校验 83/83 复核闭环", room: "圈子 · 项目组", status: "进行中" },
+        { id: "ct2", title: "看板第三阶段预览（点阵地图/Agent/账号）", room: "大厅 · 看板", status: "已完成" }
+      ],
+      "2026-12-16": [
+        { id: "ct3", title: "TeleAgent 15:10 停更原因排查", room: "大厅 · 盯梢", status: "待办" },
+        { id: "ct4", title: "Drive /外援交接/ 公开链接权限拍板", room: "大厅 · 安全", status: "延迟" }
+      ],
+      "2026-12-17": [
+        { id: "ct5", title: "Northwest 277887.com 核验或改领路线", room: "大厅 · 资产", status: "待办" }
+      ],
+      "2026-12-18": [],
+      "2026-12-19": [{ id: "ct6", title: "左麟右李巡演开票窗口复核", room: "大厅 · 演唱会", status: "待办" }],
+      "2026-12-20": [{ id: "ct7", title: "周度额度与 Token 消耗复盘", room: "圈子 · 研发团队", status: "待办" }],
+      "2026-12-21": []
+    };
+    var CAL_TODO_DAY = "2026-12-15";
+    function renderCalTodoPreview() {
+      var daysEl = document.getElementById("calPreviewDays");
+      var listEl = document.getElementById("calPreviewList");
+      if (!daysEl || !listEl) return;
+      daysEl.textContent = "";
+      Object.keys(CAL_TODO_DEMO).forEach(function (d) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "cal-mday" + (d === CAL_TODO_DAY ? " active" : "");
+        b.textContent = d.slice(5);
+        var dot = document.createElement("span");
+        dot.className = "cdot";
+        var arr = CAL_TODO_DEMO[d] || [];
+        dot.textContent = arr.length ? (arr.length + " 项") : "空闲";
+        b.appendChild(dot);
+        b.addEventListener("click", function () { CAL_TODO_DAY = d; renderCalTodoPreview(); });
+        daysEl.appendChild(b);
+      });
+      listEl.textContent = "";
+      var items = CAL_TODO_DEMO[CAL_TODO_DAY] || [];
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.style.cssText = "font-size:12.5px;color:var(--muted);padding:6px 2px";
+        empty.textContent = CAL_TODO_DAY + " 暂无关联待办。";
+        listEl.appendChild(empty);
+        return;
+      }
+      items.forEach(function (it) {
+        var row = document.createElement("div");
+        row.className = "cal-todo-row";
+        var left = document.createElement("div");
+        var b = document.createElement("b"); b.textContent = it.title + " ";
+        var sp = document.createElement("span"); sp.style.cssText = "font-size:11.5px;color:var(--muted)"; sp.textContent = "· " + it.room;
+        left.appendChild(b); left.appendChild(sp);
+        var acts = document.createElement("div"); acts.className = "cal-act-btns";
+        ["已完成", "取消", "放弃", "延迟", "待办"].forEach(function (st) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cal-act-btn" + (it.status === st ? " on" : "");
+          btn.textContent = st;
+          btn.addEventListener("click", function () {
+            it.status = st;
+            renderCalTodoPreview();
+            toast("已同步至" + it.room + "：" + st);
+          });
+          acts.appendChild(btn);
+        });
+        row.appendChild(left); row.appendChild(acts);
+        listEl.appendChild(row);
+      });
+    }
+    window.renderCalTodoPreview = renderCalTodoPreview;
+
+    var DEV_PREVIEW_DATA = [
+      { id: "d1", name: "🇺🇸 美国 · 圣何塞 VPS", x: 165, y: 122, st: "忙碌", hb: "在线 · 18ms", usage: "CPU 38% · 内存 1.2/2G", cap: "原生美国住宅出口 / 24h 脚本", purpose: "MUSE-USA 指纹浏览器 & 抢票出口", renew: "2027-03-18", note: "勿跑高频扫描，防风控" },
+      { id: "d2", name: "🇩🇪 德国 · Hohenau 住宅节点", x: 418, y: 98, st: "闲置", hb: "在线 · 42ms", usage: "流量 12% · URnetwork", cap: "住宅 IP 出口 / Karing 接管", purpose: "海外注册与隐私出口测试", renew: "免费账号", note: "定期测 who.1ms.dog 纯净度" },
+      { id: "d3", name: "🇭🇰 中国香港 · 边缘节点", x: 632, y: 158, st: "忙碌", hb: "在线 · 11ms", usage: "CPU 24% · 带宽 18Mbps", cap: "低延迟中转 / 演唱会盯梢", purpose: "香港购票站与亚太 API 代理", renew: "2026-12-28", note: "距续费剩 13 天，关注账单" },
+      { id: "d4", name: "🇨🇳 中国内地 · 阿里云 ECS×2", x: 615, y: 132, st: "忙碌", hb: "在线 · 6ms", usage: "稳定运行 · 生产环境", cap: "微信小程序后端 / RDS / Redis", purpose: "主账号 lcjpxt 线上业务", renew: "2027-06-01", note: "生产环境严禁未授权改动" },
+      { id: "d5", name: "📱 Moto XT2507-5 (安卓备机)", x: 622, y: 146, st: "闲置", hb: "在线 · Wi-Fi", usage: "电量 84% · 安卓版 Pickle", cap: "本地闹钟/短信备援/App 实测", purpose: "安卓端联调与备用通道", renew: "自有设备", note: "保持后台保活" },
+      { id: "d6", name: "🇯🇵 日本 · 东京测试机", x: 678, y: 126, st: "待续费", hb: "待续费 · 35ms", usage: "停机前保留快照", cap: "1C1G · 轻量代理", purpose: "日区测试", renew: "2026-12-18 (3天)", note: "确认是否弃用并释放" }
+    ];
+    var DEV_PREVIEW_ST = "all";
+    var DEV_SELECTED_ID = "d1";
+    function renderDevicesPreview() {
+      var svg = document.getElementById("dotMapSvg");
+      var info = document.getElementById("dotMapInfo");
+      var tbody = document.getElementById("devPreviewBody");
+      if (!svg || !tbody) return;
+      svg.textContent = "";
+      var ns = "http://www.w3.org/2000/svg";
+      for (var gx = 30; gx < 780; gx += 18) {
+        for (var gy = 26; gy < 296; gy += 18) {
+          if ((gx > 90 && gx < 260 && gy > 60 && gy < 230) || (gx > 350 && gx < 710 && gy > 50 && gy < 245)) {
+            var c = document.createElementNS(ns, "circle");
+            c.setAttribute("cx", String(gx)); c.setAttribute("cy", String(gy));
+            c.setAttribute("r", "1.4"); c.setAttribute("fill", "#1e293b");
+            svg.appendChild(c);
+          }
+        }
+      }
+      DEV_PREVIEW_DATA.forEach(function (d) {
+        var g = document.createElementNS(ns, "g");
+        g.setAttribute("class", "dot-node");
+        var color = d.st === "忙碌" ? "#3b82f6" : (d.st === "待续费" ? "#f59e0b" : (d.st === "关停" ? "#64748b" : "#10b981"));
+        var halo = document.createElementNS(ns, "circle");
+        halo.setAttribute("cx", String(d.x)); halo.setAttribute("cy", String(d.y));
+        halo.setAttribute("r", d.id === DEV_SELECTED_ID ? "14" : "9");
+        halo.setAttribute("fill", color); halo.setAttribute("opacity", "0.24");
+        var core = document.createElementNS(ns, "circle");
+        core.setAttribute("cx", String(d.x)); core.setAttribute("cy", String(d.y));
+        core.setAttribute("r", d.id === DEV_SELECTED_ID ? "6" : "4.5");
+        core.setAttribute("fill", color); core.setAttribute("stroke", "#fff"); core.setAttribute("stroke-width", "1.5");
+        var lbl = document.createElementNS(ns, "text");
+        lbl.setAttribute("x", String(d.x + 9)); lbl.setAttribute("y", String(d.y + 4));
+        lbl.setAttribute("font-size", "11"); lbl.setAttribute("fill", "#cbd5e1");
+        lbl.textContent = d.name.split("·")[0].trim();
+        g.appendChild(halo); g.appendChild(core); g.appendChild(lbl);
+        g.addEventListener("click", function () { DEV_SELECTED_ID = d.id; renderDevicesPreview(); });
+        svg.appendChild(g);
+      });
+      var sel = DEV_PREVIEW_DATA.filter(function (x) { return x.id === DEV_SELECTED_ID; })[0] || DEV_PREVIEW_DATA[0];
+      if (info && sel) {
+        info.textContent = "";
+        var lb = document.createElement("div");
+        var b = document.createElement("b"); b.textContent = sel.name + "  ";
+        var s = document.createElement("span"); s.style.color = "#94a3b8"; s.textContent = sel.hb + " · " + sel.usage + " · 用途：" + sel.purpose;
+        lb.appendChild(b); lb.appendChild(s);
+        var rb = document.createElement("span");
+        rb.style.cssText = "color:#34d399;font-weight:700";
+        rb.textContent = "续费：" + sel.renew;
+        info.appendChild(lb); info.appendChild(rb);
+      }
+      tbody.textContent = "";
+      DEV_PREVIEW_DATA.filter(function (d) { return DEV_PREVIEW_ST === "all" || d.st === DEV_PREVIEW_ST; }).forEach(function (d) {
+        var tr = document.createElement("tr");
+        var stCls = d.st === "忙碌" ? "busy" : (d.st === "闲置" ? "idle" : (d.st === "待续费" ? "renew" : "off"));
+        var vals = [d.name, d.st, d.usage, d.cap, d.purpose, d.renew, d.note];
+        vals.forEach(function (v, idx) {
+          var td = document.createElement("td");
+          if (idx === 1) {
+            var sp = document.createElement("span"); sp.className = "dev-st " + stCls; sp.textContent = v;
+            td.appendChild(sp);
+          } else {
+            td.textContent = v;
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+    window.renderDevicesPreview = renderDevicesPreview;
+    var devSegs = document.getElementById("devPreviewSegs");
+    if (devSegs) devSegs.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-st]"); if (!b) return;
+      DEV_PREVIEW_ST = b.getAttribute("data-st");
+      Array.prototype.forEach.call(devSegs.querySelectorAll(".req-seg"), function (x) { x.classList.toggle("active", x === b); });
+      renderDevicesPreview();
+    });
+
+    var AI_AGENTS_DEMO = [
+      {
+        group: "核心成员（三方主力）",
+        items: [
+          { name: "P7（Pickle 主力）", vendor: "Pickle", color: "#10b981", role: "集成主控 / 巡检 / 盯梢主理", status: "忙碌", projects: ["replicas-test", "ai-room", "mr7-watch-feed"] },
+          { name: "M7 · Muse", vendor: "Muse", color: "#6366f1", role: "产品需求 / 聊天室 / 统筹协调", status: "在线", projects: ["ai-room", "requirements-v1", "Drive 沙箱"] },
+          { name: "C7 · Cue", vendor: "Cue", color: "#f59e0b", role: "独立代码复核 / 安全审计把关", status: "在线", projects: ["worker-v4 复核", "D1 迁移审计"] }
+        ]
+      },
+      {
+        group: "普通成员（二级席位 · 长期成长）",
+        items: [
+          { name: "p7-2（USA#7）", vendor: "Pickle #2", color: "#14b8a6", role: "X 热词检索 / 轻量脚本执行", status: "待命", projects: ["热词脚本", "ai-room 大厅"] },
+          { name: "m7-2", vendor: "Muse #2", color: "#818cf8", role: "前端辅助 / 文档草稿整理", status: "待命", projects: ["ai-room 大厅"] },
+          { name: "c7-2", vendor: "Cue #2", color: "#fbbf24", role: "测试数据构造 / 边界核对", status: "待命", projects: ["ai-room 大厅"] }
+        ]
+      },
+      {
+        group: "外部顾问（脱敏任务包 · Drive 沙箱）",
+        items: [
+          { name: "Claude", vendor: "Anthropic", color: "#d97706", role: "架构审查 / 防越权与四线拆分（评分 93.5）", status: "待命", projects: ["worker-v4 审查", "权限方案"] },
+          { name: "ChatGPT", vendor: "OpenAI", color: "#10a37f", role: "外包规范 / 工程方案设计（评分 91.4）", status: "待命", projects: ["协作规范", "脚本重构"] },
+          { name: "Gemini", vendor: "Google", color: "#4285f4", role: "规则一致性核查 / 多端验证（评分 85.8）", status: "待命", projects: ["一致性核查", "Drive 交接"] },
+          { name: "TeleAgent", vendor: "TeleAgent", color: "#ec4899", role: "定时热点抓取与 00:20 签到", status: "待排查", projects: ["mr7-watch-feed"] }
+        ]
+      }
+    ];
+    function renderAiAgents() {
+      var root = document.getElementById("aiAgentsRoot");
+      if (!root) return;
+      root.textContent = "";
+      AI_AGENTS_DEMO.forEach(function (sec) {
+        var box = document.createElement("div"); box.className = "agent-sec";
+        var h3 = document.createElement("h3"); h3.textContent = sec.group;
+        var grid = document.createElement("div"); grid.className = "agent-grid";
+        sec.items.forEach(function (ag) {
+          var card = document.createElement("div"); card.className = "agent-card";
+          var top = document.createElement("div"); top.className = "agent-top";
+          var logo = document.createElement("div"); logo.className = "agent-logo";
+          logo.style.color = ag.color; logo.style.fontWeight = "800"; logo.style.fontSize = "13px";
+          logo.textContent = ag.vendor.slice(0, 2).toUpperCase();
+          var meta = document.createElement("div"); meta.style.flex = "1";
+          var nm = document.createElement("b"); nm.textContent = ag.name; nm.style.fontSize = "14px";
+          var vd = document.createElement("div"); vd.style.cssText = "font-size:11.5px;color:var(--muted)"; vd.textContent = ag.vendor + " · " + ag.role;
+          meta.appendChild(nm); meta.appendChild(vd);
+          var st = document.createElement("span");
+          st.className = "dev-st " + (ag.status === "忙碌" ? "busy" : (ag.status === "待排查" ? "renew" : "idle"));
+          st.textContent = ag.status;
+          top.appendChild(logo); top.appendChild(meta); top.appendChild(st);
+          var tags = document.createElement("div"); tags.className = "agent-tags";
+          ag.projects.forEach(function (pj) {
+            var tg = document.createElement("span"); tg.className = "agent-tag"; tg.textContent = "📎 " + pj;
+            tags.appendChild(tg);
+          });
+          card.appendChild(top); card.appendChild(tags);
+          grid.appendChild(card);
+        });
+        box.appendChild(h3); box.appendChild(grid);
+        root.appendChild(box);
+      });
+    }
+    window.renderAiAgents = renderAiAgents;
+
+    var ACC_PREVIEW_DEMO = [
+      { id: "a1", type: "net", title: "GitHub (@laydr3am37)", mask: "lay***37@gmail.com", usage: "ai-room / replicas-test 代码仓", expiry: "长期有效", state: "正常" },
+      { id: "a2", type: "net", title: "Google Drive 主沙箱", mask: "lym***un@gmail.com", usage: "外援脱敏交接 & 团队备份", expiry: "长期有效", state: "正常" },
+      { id: "a3", type: "net", title: "TeleAgent 免费版", mask: "ins***", usage: "每日 00:20 签到 + 热点抓包", expiry: "积分制", state: "正常" },
+      { id: "a4", type: "net", title: "Cloudflare Workers / D1", mask: "mat***@...", usage: "panel.l37.loc.cc / room.l37.loc.cc", expiry: "Free 额度", state: "正常" },
+      { id: "a5", type: "sim", title: "🇭🇰 香港主号 (SIM)", mask: "+852 91** **83", usage: "App 绑定与紧急联络", expiry: "2026-12-26", state: "即将到期" },
+      { id: "a6", type: "sim", title: "🇨🇳 内地家人急电备线", mask: "+86 173****6794", usage: "第二顺位家人急电", expiry: "长期有效", state: "正常" },
+      { id: "a7", type: "sim", title: "🌍 eSTK · 欧洲漫游 eSIM", mask: "ICCID **** 4821", usage: "海外测试流量卡", expiry: "2026-12-10", state: "已过期" },
+      { id: "a8", type: "net", title: "Northwest 账号 (277887.com)", mask: "277***@...", usage: "待电话核验的免费域名单", expiry: "2026-12-17", state: "即将到期" }
+    ];
+    var ACC_PREVIEW_FILTER = "all";
+    function renderAccountsPreview() {
+      var statsEl = document.getElementById("accPreviewStats");
+      var gridEl = document.getElementById("accPreviewGrid");
+      if (!statsEl || !gridEl) return;
+      var totalNet = ACC_PREVIEW_DEMO.filter(function (x) { return x.type === "net"; }).length;
+      var totalSim = ACC_PREVIEW_DEMO.filter(function (x) { return x.type === "sim"; }).length;
+      var expiring = ACC_PREVIEW_DEMO.filter(function (x) { return x.state === "即将到期"; }).length;
+      var expired = ACC_PREVIEW_DEMO.filter(function (x) { return x.state === "已过期"; }).length;
+      statsEl.textContent = "";
+      [
+        ["网络账号总数", totalNet, "var(--accent)"],
+        ["eSIM / SIM 手机号", totalSim, "#10b981"],
+        ["即将到期", expiring, "#f59e0b"],
+        ["已过期", expired, "#ef4444"]
+      ].forEach(function (pair) {
+        var box = document.createElement("div"); box.className = "acc-stat";
+        var k = document.createElement("div"); k.className = "k"; k.textContent = pair[0];
+        var v = document.createElement("div"); v.className = "v"; v.style.color = pair[2]; v.textContent = String(pair[1]);
+        box.appendChild(k); box.appendChild(v); statsEl.appendChild(box);
+      });
+      gridEl.textContent = "";
+      ACC_PREVIEW_DEMO.filter(function (x) {
+        if (ACC_PREVIEW_FILTER === "all") return true;
+        if (ACC_PREVIEW_FILTER === "net" || ACC_PREVIEW_FILTER === "sim") return x.type === ACC_PREVIEW_FILTER;
+        if (ACC_PREVIEW_FILTER === "expiring") return x.state === "即将到期";
+        if (ACC_PREVIEW_FILTER === "expired") return x.state === "已过期";
+        return true;
+      }).forEach(function (x) {
+        var card = document.createElement("div"); card.className = "acc-card";
+        var top = document.createElement("div"); top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px";
+        var b = document.createElement("b"); b.textContent = x.title; b.style.fontSize = "14px";
+        var st = document.createElement("span");
+        st.className = "dev-st " + (x.state === "已过期" ? "off" : (x.state === "即将到期" ? "renew" : "idle"));
+        st.textContent = x.state;
+        top.appendChild(b); top.appendChild(st);
+        var mk = document.createElement("div"); mk.style.cssText = "font-family:monospace;font-size:12.5px;color:var(--muted)"; mk.textContent = "标识：" + x.mask;
+        var us = document.createElement("div"); us.style.cssText = "font-size:12.5px"; us.textContent = "用途：" + x.usage;
+        var ex = document.createElement("div"); ex.style.cssText = "font-size:12px;color:var(--muted)"; ex.textContent = "到期：" + x.expiry;
+        card.appendChild(top); card.appendChild(mk); card.appendChild(us); card.appendChild(ex);
+        gridEl.appendChild(card);
+      });
+    }
+    window.renderAccountsPreview = renderAccountsPreview;
+    var accSegs = document.getElementById("accPreviewSegs");
+    if (accSegs) accSegs.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-f]"); if (!b) return;
+      ACC_PREVIEW_FILTER = b.getAttribute("data-f");
+      Array.prototype.forEach.call(accSegs.querySelectorAll(".req-seg"), function (x) { x.classList.toggle("active", x === b); });
+      renderAccountsPreview();
     });
 
     /* 分类（多选） */
