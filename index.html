@@ -87,11 +87,22 @@
   body.is-scrolled .logo{width:36px;height:36px;border-radius:10px}
   body.is-scrolled .logo svg{width:22px;height:22px}
   body.is-scrolled .brand-text{display:none}
-  body.is-scrolled .mini-tabs{display:flex}
+  body.is-scrolled .mini-tabs{display:flex;flex:1;min-width:0;max-width:640px;justify-content:space-between;gap:4px}
+  body.is-scrolled .mtab{flex:1;min-width:0;padding:0 6px}
   body.is-scrolled .stamp,
   body.is-scrolled #globalBtn{display:none}
   body.is-scrolled .navwrap .tabs{display:none}
   body.is-scrolled .navwrap{margin:4px 0 14px}
+  @media (max-width:640px){
+    body.is-scrolled .topbar{gap:6px;padding:8px 0}
+    body.is-scrolled .logo{width:32px;height:32px;border-radius:9px}
+    body.is-scrolled .logo svg{width:20px;height:20px}
+    body.is-scrolled .mini-tabs{flex:1;max-width:none;gap:2px;padding:3px;border-radius:10px}
+    body.is-scrolled .mtab{height:30px;font-size:14px;padding:0 2px;border-radius:7px}
+    body.is-scrolled .top-actions{gap:6px}
+    body.is-scrolled #lockBtn{height:32px;padding:0 9px;font-size:12px;border-radius:9px}
+    body.is-scrolled #themeBtn{width:32px;height:32px;font-size:14px;border-radius:9px}
+  }
 
   /* ---------- tabs ---------- */
   /* ---------- 顶部菜单：一级分组 + 二级页签（P0-1 菜单缩减，2026-12-14） ---------- */
