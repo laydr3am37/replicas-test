@@ -42,7 +42,7 @@
     min-height:100vh;
   }
   a{color:inherit;text-decoration:none}
-  .app{max-width:1320px;margin:0 auto;padding:0 28px 64px}
+  .app{max-width:1320px;margin:0 auto;padding:0 28px 64px;overflow-x:clip}
 
   /* ---------- top bar ---------- */
   .topbar{
@@ -54,7 +54,7 @@
     box-shadow:0 1px 0 var(--line);
     transition:padding .18s ease, gap .18s ease;
   }
-  .brand{display:flex;align-items:center;gap:14px;min-width:0;flex-shrink:0}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 auto}
   .logo{
     width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
     background:linear-gradient(145deg,rgba(79,140,255,.30),rgba(168,85,247,.26));
@@ -63,7 +63,8 @@
     flex-shrink:0;transition:width .18s ease,height .18s ease,border-radius .18s ease;
   }
   .logo svg{width:28px;height:28px;display:block;transition:width .18s ease,height .18s ease}
-  .brand h1{font-size:21px;margin:0;letter-spacing:.3px;font-weight:780;line-height:1.2}
+  .brand-text{min-width:0}
+  .brand h1{font-size:21px;margin:0;letter-spacing:.3px;font-weight:780;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand p{margin:2px 0 0;font-size:12.8px;color:var(--muted);font-weight:500}
   .mini-tabs{display:none;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line);background:var(--panel);border-radius:11px;overflow-x:auto;max-width:100%}
   .mtab{
@@ -86,6 +87,7 @@
   body.is-scrolled .topbar{padding:9px 0;gap:12px}
   body.is-scrolled .logo{width:36px;height:36px;border-radius:10px}
   body.is-scrolled .logo svg{width:22px;height:22px}
+  body.is-scrolled .brand{flex:0 0 auto}
   body.is-scrolled .brand-text{display:none}
   body.is-scrolled .mini-tabs{display:flex;flex:1;min-width:0;max-width:640px;justify-content:space-between;gap:4px}
   body.is-scrolled .mtab{flex:1;min-width:0;padding:0 6px}
@@ -94,6 +96,15 @@
   body.is-scrolled .navwrap .tabs{display:none}
   body.is-scrolled .navwrap{margin:4px 0 14px}
   @media (max-width:640px){
+    .app{padding:0 12px 48px}
+    .topbar{gap:8px;padding:12px 0 10px}
+    .brand{gap:9px}
+    .logo{width:36px;height:36px;border-radius:10px}
+    .logo svg{width:21px;height:21px}
+    .brand h1{font-size:16px}
+    .top-actions{gap:6px}
+    #lockBtn{height:34px;padding:0 9px;font-size:12.5px;border-radius:9px}
+    .icon-btn{width:34px;height:34px;font-size:15px;border-radius:9px}
     body.is-scrolled .topbar{gap:6px;padding:8px 0}
     body.is-scrolled .logo{width:32px;height:32px;border-radius:9px}
     body.is-scrolled .logo svg{width:20px;height:20px}
@@ -2167,15 +2178,15 @@
       </div>
     </section>
 
-    <!-- ================= 🖥️ 设备点阵地图与状态（第三阶段预览） ================= -->
+    <!-- ================= 🖥️ 设备点阵地图与状态（本地模拟预览） ================= -->
     <section id="view-devices-preview" hidden>
       <div class="dot-map-card">
         <div class="dot-map-head">
           <div>
-            <b>🛰️ 节点点阵地图与设备心跳（预览 · 参考 Shifter 点阵面板）</b>
-            <div style="font-size:12px;color:#94a3b8;margin-top:2px">点击节点查看 IP 归属、心跳延迟与使用状态（示例数据，未接真实设备心跳）</div>
+            <b>🛰️ 节点点阵地图与设备状态（本地模拟预览）</b>
+            <div style="font-size:12px;color:#94a3b8;margin-top:2px">全部为通用虚构示例数据，未接真实设备或实时心跳</div>
           </div>
-          <span class="dot-hb"><i></i>心跳推送正常 · 5 在线 / 1 待续费</span>
+          <span class="dot-hb"><i></i>演示样本 · 离线占位（未接实时心跳）</span>
         </div>
         <svg class="dot-map-svg" viewBox="0 0 800 320" id="dotMapSvg" aria-label="全球节点点阵地图"></svg>
         <div class="dot-info" id="dotMapInfo">点击上方点阵节点查看详情…</div>
@@ -2207,20 +2218,20 @@
       </div>
     </section>
 
-    <!-- ================= 🤖 AI Agent 团队卡片（第三阶段预览） ================= -->
+    <!-- ================= 🤖 AI Agent 团队卡片（本地模拟预览） ================= -->
     <section id="view-ai-agents" hidden>
       <div class="cnote">
-        <b>🤖 AI Agent 团队矩阵（预览）</b>
-        <span>按核心成员 / 普通成员 / 外部顾问分组展示厂商图标、当前状态与关联项目。</span>
+        <b>🤖 AI Agent 团队矩阵（本地模拟预览）</b>
+        <span>全部为通用虚构成员示例，用于展示三层分组、厂商标识与关联项目布局（未接真实后端）。</span>
       </div>
       <div id="aiAgentsRoot"></div>
     </section>
 
-    <!-- ================= 🔑 账号与号码管理（第三阶段预览 · 参考 qianyidd/baohao） ================= -->
+    <!-- ================= 🔑 账号与号码管理（本地模拟预览） ================= -->
     <section id="view-accounts-preview" hidden>
       <div class="cnote">
-        <b>🔑 账号与 eSIM/SIM 号码管理（预览 · 脱敏展示）</b>
-        <span>参考宝号卡片概览：统计网络账号与 eSIM/SIM 手机号数量、即将到期与已过期，仅展示脱敏标识。</span>
+        <b>🔑 账号与 eSIM/SIM 号码管理（本地模拟预览 · 虚构脱敏数据）</b>
+        <span>全部为通用虚构示例条目，仅展示卡片统计与状态筛选布局（不涉及任何真实账号或号码）。</span>
       </div>
       <div class="acc-stats" id="accPreviewStats"></div>
       <div class="req-toolbar">
@@ -3853,10 +3864,10 @@
     var wrap = document.createElement("div");
     wrap.className = "tl-wrap";
     [
-      { role: "拍板人 · MR.LAI", title: "示例项目 Alpha · 确定三二级菜单与前端预览", desc: "在聊天室确认 2026-12-15 需求清单并拍板优先出本地预览。", time: "12-15 20:18", st: "✅ 已完成" },
-      { role: "主开发 · P7", title: "第一阶段前端预览（LOGO / 冻结顶栏 / 需求菜单）", desc: "已完成并在手机与桌面端实测通过。", time: "12-15 20:38", st: "✅ 已完成" },
-      { role: "主开发 · P7", title: "第二阶段前端预览（圈子三菜单 / 时间轴 / PRD+BUG）", desc: "正在本地预览分支 feat/2026-12-15-preview 联调。", time: "12-15 20:45", st: "🧩 预览中" },
-      { role: "复核人 · Cue", title: "worker-v4 与迁移手册独立复核", desc: "已通过 1820 项本地断言，正收尾 D1 迁移核验清单。", time: "待复核", st: "⏳ 进行中" }
+      { role: "拍板人 · 角色 A", title: "示例项目 Alpha · 确定三二级菜单与前端预览", desc: "在讨论组确认前端布局方向并优先输出本地模拟预览。", time: "第 1 天", st: "✅ 已完成" },
+      { role: "主开发 · 成员 B", title: "第一阶段前端预览（LOGO / 冻结顶栏 / 需求菜单）", desc: "完成基础交互并在多尺寸视口验证布局。", time: "第 1 天", st: "✅ 已完成" },
+      { role: "主开发 · 成员 B", title: "第二阶段前端预览（圈子三菜单 / 时间轴 / PRD+BUG）", desc: "正在本地模拟分支中联调页面展示效果。", time: "第 2 天", st: "🧩 预览中" },
+      { role: "复核人 · 成员 C", title: "结构与安全基线独立复核", desc: "核验脱敏边界、响应式宽度与交互细节。", time: "待复核", st: "⏳ 进行中" }
     ].forEach(function (it) {
       var row = document.createElement("div");
       row.className = "tl-item";
@@ -3908,9 +3919,9 @@
       card.className = "card twrap";
       var tbl = document.createElement("table");
       tbl.innerHTML = '<thead><tr><th>编号</th><th>缺陷描述</th><th>严重度</th><th>负责人</th><th>状态</th></tr></thead><tbody>' +
-        '<tr><td class="num">BUG-101</td><td>手机端下滑顶栏按钮未横向铺满</td><td><span class="bug-sev high">高</span></td><td>P7</td><td>✅ 已修复（4f9f4fe）</td></tr>' +
-        '<tr><td class="num">BUG-102</td><td>资产与价格页面初次渲染核验</td><td><span class="bug-sev mid">中</span></td><td>P7</td><td>⏳ 待全版联调后复核</td></tr>' +
-        '<tr><td class="num">BUG-103</td><td>迁移手册全库备份业务表覆盖不足</td><td><span class="bug-sev low">低</span></td><td>P7 / Cue</td><td>⏳ 复核收尾中</td></tr>' +
+        '<tr><td class="num">BUG-101</td><td>窄屏下滑顶栏按钮未横向铺满</td><td><span class="bug-sev high">高</span></td><td>成员 B</td><td>✅ 已修复（模拟）</td></tr>' +
+        '<tr><td class="num">BUG-102</td><td>资产明细表初次渲染核验</td><td><span class="bug-sev mid">中</span></td><td>成员 B</td><td>⏳ 待联调后复核</td></tr>' +
+        '<tr><td class="num">BUG-103</td><td>迁移脚本全库校验覆盖补充</td><td><span class="bug-sev low">低</span></td><td>成员 B / 成员 C</td><td>⏳ 复核中</td></tr>' +
         '</tbody>';
       card.appendChild(tbl);
       box.appendChild(card);
@@ -3922,9 +3933,9 @@
     if (!grid) return;
     grid.textContent = "";
     [
-      { tag: "AI 视频 · 爆款", title: "双发套路：成品 + AI 幕后工作流拆解", desc: "同题材发两条，幕后拆解评论区收藏率高出 2.4 倍，适合做工具引流。", src: "来自全网热点简报 · 12-13" },
-      { tag: "效率工具 · 信息差", title: "轻量 Agent 框架降本 40%–70% 路由实测", desc: "按任务复杂度自动分流模型，可对比三家二级 Agent 实测数据。", src: "来自 GitHub Trending · 12-12" },
-      { tag: "产品灵感 · 看板", title: "设备点阵地图 + 心跳状态联动", desc: "把 VPS 节点地理分布与在线心跳状态做成点阵卡片，一目了然。", src: "来自 MR.LAI 需求更新 · 12-15" }
+      { tag: "AI 视频 · 爆款", title: "双发套路：成品 + AI 幕后工作流拆解", desc: "同题材发两条，幕后拆解评论区收藏率高出 2.4 倍，适合做工具引流。", src: "来自热点简报 · 示例" },
+      { tag: "效率工具 · 信息差", title: "轻量 Agent 框架降本 40%–70% 路由实测", desc: "按任务复杂度自动分流模型，对比不同执行器耗时与成本。", src: "来自开源社区 · 示例" },
+      { tag: "产品灵感 · 看板", title: "设备点阵地图 + 状态联动", desc: "把节点地理分布与在线状态做成点阵卡片，一目了然。", src: "来自需求脑暴 · 示例" }
     ].forEach(function (it) {
       var c = document.createElement("article"); c.className = "idea-card";
       var b = document.createElement("span"); b.className = "req-badge kind"; b.style.width = "fit-content"; b.textContent = it.tag;
@@ -4033,8 +4044,8 @@
       desc: "按【项目组 / 灵感集邮 / 公共与变更】拆分，项目墙补【多角色项目时间轴】与【产品需求文档 / BUG 缺陷表】。",
       updated: "2026-12-15 待二期开发",
       history: [
-        { ver: "v2.0-plan", time: "12-15 20:07", note: "MR.LAI 拍板圈子按三个二级菜单" },
-        { ver: "v1.0", time: "12-14 23:35", note: "Circle v1 上线（项目墙 + 公告与变更两页签）" }
+        { ver: "v2.0-plan", time: "第 1 天", note: "确认圈子按三个二级菜单展示" },
+        { ver: "v1.0", time: "前期", note: "基础双页签版本（演示示例）" }
       ]
     },
     {
@@ -7682,22 +7693,22 @@
       renderReqs();
     });
 
-    /* 第三阶段预览数据与渲染：日历待办联动 / 设备点阵地图 / AI Agent / 账号管理 */
+    /* 第三阶段本地模拟预览数据（全部为通用虚构示例，未接真实后端） */
     var CAL_TODO_DEMO = {
       "2026-12-15": [
-        { id: "ct1", title: "Circle v4 迁移校验 83/83 复核闭环", room: "圈子 · 项目组", status: "进行中" },
-        { id: "ct2", title: "看板第三阶段预览（点阵地图/Agent/账号）", room: "大厅 · 看板", status: "已完成" }
+        { id: "ct1", title: "示例项目 Alpha 界面布局评审", room: "示例圈子 · 项目组", status: "进行中" },
+        { id: "ct2", title: "示例任务 B 本地样式验证", room: "示例大厅 · 看板", status: "已完成" }
       ],
       "2026-12-16": [
-        { id: "ct3", title: "TeleAgent 15:10 停更原因排查", room: "大厅 · 盯梢", status: "待办" },
-        { id: "ct4", title: "Drive /外援交接/ 公开链接权限拍板", room: "大厅 · 安全", status: "延迟" }
+        { id: "ct3", title: "示例数据源定时抓取检查", room: "示例大厅 · 盯梢", status: "待办" },
+        { id: "ct4", title: "示例共享目录访问权限确认", room: "示例大厅 · 安全", status: "延迟" }
       ],
       "2026-12-17": [
-        { id: "ct5", title: "Northwest 277887.com 核验或改领路线", room: "大厅 · 资产", status: "待办" }
+        { id: "ct5", title: "示例域名 example.com 续费核验", room: "示例大厅 · 资产", status: "待办" }
       ],
       "2026-12-18": [],
-      "2026-12-19": [{ id: "ct6", title: "左麟右李巡演开票窗口复核", room: "大厅 · 演唱会", status: "待办" }],
-      "2026-12-20": [{ id: "ct7", title: "周度额度与 Token 消耗复盘", room: "圈子 · 研发团队", status: "待办" }],
+      "2026-12-19": [{ id: "ct6", title: "示例演出活动开票时间提醒", room: "示例大厅 · 活动", status: "待办" }],
+      "2026-12-20": [{ id: "ct7", title: "周度演示配额复盘", room: "示例圈子 · 研发组", status: "待办" }],
       "2026-12-21": []
     };
     var CAL_TODO_DAY = "2026-12-15";
@@ -7744,7 +7755,7 @@
           btn.addEventListener("click", function () {
             it.status = st;
             renderCalTodoPreview();
-            toast("已同步至" + it.room + "：" + st);
+            toast("本地模拟状态已更新为「" + st + "」（未同步后端）");
           });
           acts.appendChild(btn);
         });
@@ -7755,12 +7766,12 @@
     window.renderCalTodoPreview = renderCalTodoPreview;
 
     var DEV_PREVIEW_DATA = [
-      { id: "d1", name: "🇺🇸 美国 · 圣何塞 VPS", x: 165, y: 122, st: "忙碌", hb: "在线 · 18ms", usage: "CPU 38% · 内存 1.2/2G", cap: "原生美国住宅出口 / 24h 脚本", purpose: "MUSE-USA 指纹浏览器 & 抢票出口", renew: "2027-03-18", note: "勿跑高频扫描，防风控" },
-      { id: "d2", name: "🇩🇪 德国 · Hohenau 住宅节点", x: 418, y: 98, st: "闲置", hb: "在线 · 42ms", usage: "流量 12% · URnetwork", cap: "住宅 IP 出口 / Karing 接管", purpose: "海外注册与隐私出口测试", renew: "免费账号", note: "定期测 who.1ms.dog 纯净度" },
-      { id: "d3", name: "🇭🇰 中国香港 · 边缘节点", x: 632, y: 158, st: "忙碌", hb: "在线 · 11ms", usage: "CPU 24% · 带宽 18Mbps", cap: "低延迟中转 / 演唱会盯梢", purpose: "香港购票站与亚太 API 代理", renew: "2026-12-28", note: "距续费剩 13 天，关注账单" },
-      { id: "d4", name: "🇨🇳 中国内地 · 阿里云 ECS×2", x: 615, y: 132, st: "忙碌", hb: "在线 · 6ms", usage: "稳定运行 · 生产环境", cap: "微信小程序后端 / RDS / Redis", purpose: "主账号 lcjpxt 线上业务", renew: "2027-06-01", note: "生产环境严禁未授权改动" },
-      { id: "d5", name: "📱 Moto XT2507-5 (安卓备机)", x: 622, y: 146, st: "闲置", hb: "在线 · Wi-Fi", usage: "电量 84% · 安卓版 Pickle", cap: "本地闹钟/短信备援/App 实测", purpose: "安卓端联调与备用通道", renew: "自有设备", note: "保持后台保活" },
-      { id: "d6", name: "🇯🇵 日本 · 东京测试机", x: 678, y: 126, st: "待续费", hb: "待续费 · 35ms", usage: "停机前保留快照", cap: "1C1G · 轻量代理", purpose: "日区测试", renew: "2026-12-18 (3天)", note: "确认是否弃用并释放" }
+      { id: "d1", name: "🇺🇸 美西节点 · node-us-01", x: 165, y: 122, st: "忙碌", hb: "模拟示例 · 离线占位", usage: "CPU 35% · 内存 1.0/2G", cap: "常规网页采集 / 24h 示例任务", purpose: "示例测试节点 A", renew: "2027-01-01", note: "示例备注：仅本地模拟展示" },
+      { id: "d2", name: "🇩🇪 欧洲节点 · node-eu-01", x: 418, y: 98, st: "闲置", hb: "模拟示例 · 离线占位", usage: "流量 10% · 示例节点", cap: "常规网络探测", purpose: "示例测试节点 B", renew: "示例免费", note: "示例备注：未接真实心跳" },
+      { id: "d3", name: "🇭🇰 亚太节点 · node-ap-01", x: 632, y: 158, st: "忙碌", hb: "模拟示例 · 离线占位", usage: "CPU 20% · 带宽 10Mbps", cap: "低延迟中转示例", purpose: "示例区域代理", renew: "2026-12-30", note: "示例备注：演示续费提醒" },
+      { id: "d4", name: "🇨🇳 华南节点 · node-cn-01", x: 615, y: 132, st: "忙碌", hb: "模拟示例 · 离线占位", usage: "示例服务运行中", cap: "通用 Web 示例后端", purpose: "示例业务容器", renew: "2027-06-01", note: "示例备注：生产变更需授权" },
+      { id: "d5", name: "📱 移动测试机 · device-demo-01", x: 622, y: 146, st: "闲置", hb: "模拟示例 · 离线占位", usage: "电量 80% · 演示终端", cap: "移动端响应式测试", purpose: "示例移动端测试", renew: "自有演示机", note: "示例备注：纯虚构数据" },
+      { id: "d6", name: "🇯🇵 东京节点 · node-jp-01", x: 678, y: 126, st: "待续费", hb: "模拟示例 · 离线占位", usage: "快照占位", cap: "1C1G · 轻量示例", purpose: "示例备用节点", renew: "2026-12-20", note: "示例备注：演示待续费状态" }
     ];
     var DEV_PREVIEW_ST = "all";
     var DEV_SELECTED_ID = "d1";
@@ -7842,28 +7853,28 @@
 
     var AI_AGENTS_DEMO = [
       {
-        group: "核心成员（三方主力）",
+        group: "核心成员（演示分组）",
         items: [
-          { name: "P7（Pickle 主力）", vendor: "Pickle", color: "#10b981", role: "集成主控 / 巡检 / 盯梢主理", status: "忙碌", projects: ["replicas-test", "ai-room", "mr7-watch-feed"] },
-          { name: "M7 · Muse", vendor: "Muse", color: "#6366f1", role: "产品需求 / 聊天室 / 统筹协调", status: "在线", projects: ["ai-room", "requirements-v1", "Drive 沙箱"] },
-          { name: "C7 · Cue", vendor: "Cue", color: "#f59e0b", role: "独立代码复核 / 安全审计把关", status: "在线", projects: ["worker-v4 复核", "D1 迁移审计"] }
+          { name: "Agent-Alpha", vendor: "Core-A", color: "#10b981", role: "主控协调 / 日常巡检（示例）", status: "忙碌", projects: ["demo-web", "demo-feed"] },
+          { name: "Agent-Beta", vendor: "Core-B", color: "#6366f1", role: "需求梳理 / 文档统筹（示例）", status: "在线", projects: ["demo-prd", "demo-sync"] },
+          { name: "Agent-Gamma", vendor: "Core-C", color: "#f59e0b", role: "独立复核 / 安全审计（示例）", status: "在线", projects: ["demo-review", "demo-audit"] }
         ]
       },
       {
-        group: "普通成员（二级席位 · 长期成长）",
+        group: "普通成员（二级席位 · 演示分组）",
         items: [
-          { name: "p7-2（USA#7）", vendor: "Pickle #2", color: "#14b8a6", role: "X 热词检索 / 轻量脚本执行", status: "待命", projects: ["热词脚本", "ai-room 大厅"] },
-          { name: "m7-2", vendor: "Muse #2", color: "#818cf8", role: "前端辅助 / 文档草稿整理", status: "待命", projects: ["ai-room 大厅"] },
-          { name: "c7-2", vendor: "Cue #2", color: "#fbbf24", role: "测试数据构造 / 边界核对", status: "待命", projects: ["ai-room 大厅"] }
+          { name: "Helper-01", vendor: "Sub-A", color: "#14b8a6", role: "轻量检索 / 脚本执行（示例）", status: "待命", projects: ["demo-script"] },
+          { name: "Helper-02", vendor: "Sub-B", color: "#818cf8", role: "前端辅助 / 草稿整理（示例）", status: "待命", projects: ["demo-ui"] },
+          { name: "Helper-03", vendor: "Sub-C", color: "#fbbf24", role: "测试构造 / 边界核对（示例）", status: "待命", projects: ["demo-test"] }
         ]
       },
       {
-        group: "外部顾问（脱敏任务包 · Drive 沙箱）",
+        group: "外部顾问（演示分组）",
         items: [
-          { name: "Claude", vendor: "Anthropic", color: "#d97706", role: "架构审查 / 防越权与四线拆分（评分 93.5）", status: "待命", projects: ["worker-v4 审查", "权限方案"] },
-          { name: "ChatGPT", vendor: "OpenAI", color: "#10a37f", role: "外包规范 / 工程方案设计（评分 91.4）", status: "待命", projects: ["协作规范", "脚本重构"] },
-          { name: "Gemini", vendor: "Google", color: "#4285f4", role: "规则一致性核查 / 多端验证（评分 85.8）", status: "待命", projects: ["一致性核查", "Drive 交接"] },
-          { name: "TeleAgent", vendor: "TeleAgent", color: "#ec4899", role: "定时热点抓取与 00:20 签到", status: "待排查", projects: ["mr7-watch-feed"] }
+          { name: "Advisor-One", vendor: "Vendor-X", color: "#d97706", role: "架构审查 / 方案评估（示例）", status: "待命", projects: ["demo-arch"] },
+          { name: "Advisor-Two", vendor: "Vendor-Y", color: "#10a37f", role: "工程规范 / 重构建议（示例）", status: "待命", projects: ["demo-spec"] },
+          { name: "Advisor-Three", vendor: "Vendor-Z", color: "#4285f4", role: "一致性核查 / 验证（示例）", status: "待命", projects: ["demo-check"] },
+          { name: "Worker-Bot", vendor: "Ext-Bot", color: "#ec4899", role: "定时抓取 / 签到示例", status: "待排查", projects: ["demo-crawler"] }
         ]
       }
     ];
@@ -7904,14 +7915,14 @@
     window.renderAiAgents = renderAiAgents;
 
     var ACC_PREVIEW_DEMO = [
-      { id: "a1", type: "net", title: "GitHub (@laydr3am37)", mask: "lay***37@gmail.com", usage: "ai-room / replicas-test 代码仓", expiry: "长期有效", state: "正常" },
-      { id: "a2", type: "net", title: "Google Drive 主沙箱", mask: "lym***un@gmail.com", usage: "外援脱敏交接 & 团队备份", expiry: "长期有效", state: "正常" },
-      { id: "a3", type: "net", title: "TeleAgent 免费版", mask: "ins***", usage: "每日 00:20 签到 + 热点抓包", expiry: "积分制", state: "正常" },
-      { id: "a4", type: "net", title: "Cloudflare Workers / D1", mask: "mat***@...", usage: "panel.l37.loc.cc / room.l37.loc.cc", expiry: "Free 额度", state: "正常" },
-      { id: "a5", type: "sim", title: "🇭🇰 香港主号 (SIM)", mask: "+852 91** **83", usage: "App 绑定与紧急联络", expiry: "2026-12-26", state: "即将到期" },
-      { id: "a6", type: "sim", title: "🇨🇳 内地家人急电备线", mask: "+86 173****6794", usage: "第二顺位家人急电", expiry: "长期有效", state: "正常" },
-      { id: "a7", type: "sim", title: "🌍 eSTK · 欧洲漫游 eSIM", mask: "ICCID **** 4821", usage: "海外测试流量卡", expiry: "2026-12-10", state: "已过期" },
-      { id: "a8", type: "net", title: "Northwest 账号 (277887.com)", mask: "277***@...", usage: "待电话核验的免费域名单", expiry: "2026-12-17", state: "即将到期" }
+      { id: "a1", type: "net", title: "示例代码托管账号", mask: "demo-git@example.invalid", usage: "示例项目代码仓", expiry: "长期有效", state: "正常" },
+      { id: "a2", type: "net", title: "示例云盘沙箱账号", mask: "demo-drive@example.invalid", usage: "示例脱敏交接目录", expiry: "长期有效", state: "正常" },
+      { id: "a3", type: "net", title: "示例自动化平台账号", mask: "demo-bot-user", usage: "示例定时采集与签到", expiry: "积分制", state: "正常" },
+      { id: "a4", type: "net", title: "示例边缘计算账号", mask: "demo-edge@example.invalid", usage: "示例静态页面与接口", expiry: "免费额度", state: "正常" },
+      { id: "a5", type: "sim", title: "演示主号 (SIM)", mask: "+000 00** **01", usage: "示例绑定联络号码", expiry: "2026-12-26", state: "即将到期" },
+      { id: "a6", type: "sim", title: "演示备线 (SIM)", mask: "+000 00** **02", usage: "示例备用联络号码", expiry: "长期有效", state: "正常" },
+      { id: "a7", type: "sim", title: "演示漫游卡 (eSIM)", mask: "ICCID **** 0003", usage: "示例海外测试流量卡", expiry: "2026-12-10", state: "已过期" },
+      { id: "a8", type: "net", title: "示例域名账号 (example.com)", mask: "domain-admin@example.invalid", usage: "示例待续费域名条目", expiry: "2026-12-17", state: "即将到期" }
     ];
     var ACC_PREVIEW_FILTER = "all";
     function renderAccountsPreview() {
