@@ -1567,6 +1567,39 @@
   }
   html[data-theme="light"] .req-rb-btn{color:#b91c1c}
   .req-toast{margin-top:6px;padding:8px 12px;border-radius:9px;background:rgba(79,140,255,.14);border:1px solid rgba(79,140,255,.32);font-size:12.2px;color:var(--text)}
+
+  /* ---------- 圈子二期：项目时间轴 / 产品需求管理(PRD+BUG) / 灵感集邮 ---------- */
+  .csec-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+  .csec-tab{
+    padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+    color:var(--muted);font-size:13px;font-weight:650;cursor:pointer;font-family:inherit;transition:.15s;
+  }
+  .csec-tab:hover{color:var(--text);border-color:var(--line2)}
+  .csec-tab.active{background:linear-gradient(145deg,rgba(79,140,255,.24),rgba(124,92,255,.18));color:var(--text);border-color:var(--line2)}
+  .tl-wrap{display:flex;flex-direction:column;gap:12px}
+  .tl-item{
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 16px;
+    display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;
+  }
+  @media (max-width:700px){.tl-item{grid-template-columns:1fr;gap:6px}}
+  .tl-role{font-size:12px;font-weight:700;padding:4px 10px;border-radius:9px;background:rgba(79,140,255,.15);color:#93c5fd;width:fit-content}
+  html[data-theme="light"] .tl-role{color:#1d4ed8}
+  .tl-body b{font-size:14.2px;display:block;margin-bottom:3px}
+  .tl-body span{font-size:12.4px;color:var(--muted)}
+  .tl-time{font-size:12px;color:var(--muted);white-space:nowrap}
+  .bug-sev{font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px}
+  .bug-sev.high{background:rgba(239,68,68,.18);color:#fca5a5}
+  .bug-sev.mid{background:rgba(245,158,11,.18);color:#fcd34d}
+  .bug-sev.low{background:rgba(16,185,129,.16);color:#6ee7b7}
+  html[data-theme="light"] .bug-sev.high{color:#b91c1c}
+  html[data-theme="light"] .bug-sev.mid{color:#b45309}
+  html[data-theme="light"] .bug-sev.low{color:#047857}
+  .idea-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media (max-width:860px){.idea-grid{grid-template-columns:1fr}}
+  .idea-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px;display:flex;flex-direction:column;gap:8px}
+  .idea-card h4{margin:0;font-size:15px;font-weight:720}
+  .idea-card p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.6}
+  .idea-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.8px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1754,7 +1787,7 @@
     <section id="view-tasks" hidden>
       <div class="card twrap" style="margin-bottom:14px">
         <table>
-          <thead><tr><th>任务</th><th>状态</th><th>排程</th><th>最近运行</th><th>下次运行</th><th>最近结果</th><th>收录</th></tr></thead>
+          <thead><tr><th>任务</th><th>来源</th><th>负责人</th><th>状态</th><th>排程</th><th>最近运行</th><th>下次运行</th><th>最近结果</th><th>收录</th></tr></thead>
           <tbody id="taskRows"></tbody>
         </table>
       </div>
@@ -1986,9 +2019,16 @@
     <!-- ================= 👥 圈子 / 项目墙（纯前端示例预览，全部渲染自内存 mock 数据） ================= -->
     <section id="view-circle" hidden>
       <div class="cviewbar" id="circleViewBar">
-        <span class="cvb-tip">圈子预览：项目墙为主视图；研发团队是独立布局预览。</span>
+        <span class="cvb-tip">项目组（开发）：支持项目墙、多角色时间轴、产品需求管理（PRD/BUG）与研发团队预览。</span>
         <button class="cvb-go" type="button" data-cview="team">🧑‍💻 研发团队 · 布局预览 →</button>
       </div>
+      <div class="csec-tabs" id="circleSecTabs">
+        <button type="button" class="csec-tab active" data-csec="wall">🧱 项目墙</button>
+        <button type="button" class="csec-tab" data-csec="timeline">🕒 多角色项目时间轴</button>
+        <button type="button" class="csec-tab" data-csec="prd">📄 产品需求管理（PRD / BUG）</button>
+      </div>
+      <div id="circleTimeline" hidden></div>
+      <div id="circlePrd" hidden></div>
       <div class="cnote" id="circleWallNote">
         <b>🧱 圈子 / 项目墙 · 纯前端预览</b>
         <span>项目、成员、留言都是<b>虚构示例数据</b>（成员 A / B / C、示例项目 Alpha…），<b>没接任何后端接口</b>。新数据接入前不上线：列表、详情、留言都必须在服务端校验身份与角色，未授权项目服务端不返回（前端隐藏不算数）。</span>
@@ -2039,6 +2079,15 @@
             <div class="trule">外援只进隔离环境、只拿脱敏材料；共享分支只读不写；不接触任何账号、凭证与生产权限。派单必须由主责发起并留审计记录（示例规程：https://example.com/team/dispatch-rule）。</div></div>
         </div>
       </div>
+    </section>
+
+    <!-- ================= 💡 灵感集邮（圈子二级菜单 · 本地预览示例） ================= -->
+    <section id="view-ideas" hidden>
+      <div class="cnote">
+        <b>💡 灵感集邮 · 纯前端预览</b>
+        <span>收集自全网热点与日常对话的选题、工具与信息差灵感（本地预览示例数据，未接真实 D1/KV）。</span>
+      </div>
+      <div class="idea-grid" id="ideasGrid"></div>
     </section>
 
     <!-- ================= 📜 公告 / 规则 / 功能变更记录（纯前端示例数据） ================= -->
@@ -2465,9 +2514,10 @@
               { k: "macro", label: "🌍 宏观趋势", num: "cMacro" }] },
     { g: "concert", icon: "🎤", label: "🎤 演唱会", num: "cConcert",
       items: [{ k: "concert", label: "🎤 演唱会动态" }] },
-    { g: "circle",  icon: "👥", label: "👥 圈子", sub: "原型",
-      items: [{ k: "circle", label: "🧱 项目墙" },
-              { k: "changelog", label: "📜 公告与变更" }] },
+    { g: "circle",  icon: "👥", label: "👥 圈子", sub: "预览",
+      items: [{ k: "circle", label: "🧩 项目组（开发）" },
+              { k: "ideas", label: "💡 灵感集邮" },
+              { k: "changelog", label: "📜 公共与变更" }] },
     { g: "reqs",    icon: "📌", label: "📌 需求/功能", sub: "预览",
       items: [{ k: "reqs", label: "📌 需求与功能" }] },
     { g: "mine",    icon: "🗂", label: "🗂 我的",
@@ -2586,13 +2636,14 @@
     });
   }
 
-  var LOCK_TABS = { concert: 1, tasks: 1, calendar: 1, assets: 1, circle: 1, changelog: 1 };
+  var LOCK_TABS = { concert: 1, tasks: 1, calendar: 1, assets: 1, circle: 1, ideas: 1, changelog: 1 };
   var LOCK_TITLE = { concert: "🎤 演唱会动态", tasks: "🛰️ 盯梢任务", calendar: "📅 日历清单", assets: "💳 资产与价格",
-                     circle: "🧱 圈子 / 项目墙", changelog: "📜 公告与变更" };
+                     circle: "🧩 项目组（开发）", ideas: "💡 灵感集邮", changelog: "📜 公共与变更" };
   /* 锁弹占位页的说明文案：圈子是团队区，不放进公开页 */
   var LOCK_SUB = {
-    circle: "圈子是团队区（项目墙 / 留言 / 公告 / 研发团队），按项目切权限；公开打开不加载、不展示任何项目名。",
-    changelog: "公告、规则与功能变更记录属于团队区；公开打开不加载，输入密码后可见。"
+    circle: "项目组（开发）包含项目墙、多角色时间轴、产品需求管理与研发团队；公开打开不加载。",
+    ideas: "灵感集邮记录选题、工具与信息差灵感；公开打开不加载，输入密码后可见。",
+    changelog: "公共与变更包含公告、规则与功能变更记录；公开打开不加载，输入密码后可见。"
   };
 
   function authLoad() {
@@ -2920,7 +2971,7 @@
     }
   }
   function viewIdOf() {
-    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets", "circle", "changelog", "reqs"];
+    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets", "circle", "ideas", "changelog", "reqs"];
     Array.prototype.forEach.call(document.querySelectorAll("section[id^='view-']"), function (s) {
       var n = s.id.slice(5);
       if (base.indexOf(n) < 0) base.push(n);
@@ -3628,23 +3679,147 @@
     teamOpen = !!on;
     var t = document.getElementById("circleTeam");
     var vb = document.getElementById("circleViewBar");
+    var st = document.getElementById("circleSecTabs");
     if (!teamOpen) {
       if (t) t.hidden = true;
       if (vb) vb.hidden = false;
-      renderCircle();                 /* 回项目墙：沿用原来的重绘（筛选 / 卡片 / 计数） */
+      if (st) st.hidden = false;
+      circleShowSec(CIRCLE_SEC);
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    ["circleWallNote", "circleBar", "circleGrid", "circleRule"].forEach(function (id) {
+    ["circleWallNote", "circleBar", "circleGrid", "circleRule", "circleTimeline", "circlePrd"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.hidden = true;
     });
+    if (st) st.hidden = true;
     var det = document.getElementById("circleDetail");
     if (det) { det.hidden = true; det.textContent = ""; }
     if (vb) vb.hidden = true;
     if (t) t.hidden = false;
     renderTeam();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  var CIRCLE_SEC = "wall";
+  function circleShowSec(sec) {
+    CIRCLE_SEC = sec || "wall";
+    var st = document.getElementById("circleSecTabs");
+    if (st) Array.prototype.forEach.call(st.querySelectorAll(".csec-tab"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-csec") === CIRCLE_SEC);
+    });
+    var isWall = (CIRCLE_SEC === "wall");
+    ["circleWallNote", "circleBar", "circleGrid", "circleRule"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.hidden = !isWall;
+    });
+    var det = document.getElementById("circleDetail");
+    if (det && !isWall) det.hidden = true;
+    var tl = document.getElementById("circleTimeline");
+    var prd = document.getElementById("circlePrd");
+    if (tl) tl.hidden = (CIRCLE_SEC !== "timeline");
+    if (prd) prd.hidden = (CIRCLE_SEC !== "prd");
+    if (isWall) renderCircle();
+    else if (CIRCLE_SEC === "timeline") renderCircleTimeline();
+    else if (CIRCLE_SEC === "prd") renderCirclePrd();
+  }
+
+  function renderCircleTimeline() {
+    var box = document.getElementById("circleTimeline");
+    if (!box) return;
+    box.textContent = "";
+    var note = document.createElement("div");
+    note.className = "cnote";
+    note.textContent = "🕒 多角色项目时间轴（示例数据）：按角色追踪项目需求定稿、原型开发、独立复核与验收上线节点。";
+    box.appendChild(note);
+    var wrap = document.createElement("div");
+    wrap.className = "tl-wrap";
+    [
+      { role: "拍板人 · MR.LAI", title: "示例项目 Alpha · 确定三二级菜单与前端预览", desc: "在聊天室确认 2026-12-15 需求清单并拍板优先出本地预览。", time: "12-15 20:18", st: "✅ 已完成" },
+      { role: "主开发 · P7", title: "第一阶段前端预览（LOGO / 冻结顶栏 / 需求菜单）", desc: "已完成并在手机与桌面端实测通过。", time: "12-15 20:38", st: "✅ 已完成" },
+      { role: "主开发 · P7", title: "第二阶段前端预览（圈子三菜单 / 时间轴 / PRD+BUG）", desc: "正在本地预览分支 feat/2026-12-15-preview 联调。", time: "12-15 20:45", st: "🧩 预览中" },
+      { role: "复核人 · Cue", title: "worker-v4 与迁移手册独立复核", desc: "已通过 1820 项本地断言，正收尾 D1 迁移核验清单。", time: "待复核", st: "⏳ 进行中" }
+    ].forEach(function (it) {
+      var row = document.createElement("div");
+      row.className = "tl-item";
+      var r = document.createElement("span"); r.className = "tl-role"; r.textContent = it.role;
+      var bd = document.createElement("div"); bd.className = "tl-body";
+      var b = document.createElement("b"); b.textContent = it.title + " · " + it.st;
+      var sp = document.createElement("span"); sp.textContent = it.desc;
+      bd.appendChild(b); bd.appendChild(sp);
+      var tm = document.createElement("span"); tm.className = "tl-time"; tm.textContent = it.time;
+      row.appendChild(r); row.appendChild(bd); row.appendChild(tm);
+      wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  }
+
+  var PRD_TAB = "prd";
+  function renderCirclePrd() {
+    var box = document.getElementById("circlePrd");
+    if (!box) return;
+    box.textContent = "";
+    var segs = document.createElement("div");
+    segs.className = "req-segs"; segs.style.marginBottom = "12px";
+    [{ k: "prd", t: "📄 项目需求文档（PRD）" }, { k: "bug", t: "🐛 BUG 缺陷表" }].forEach(function (x) {
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "req-seg" + (PRD_TAB === x.k ? " active" : "");
+      btn.textContent = x.t;
+      btn.addEventListener("click", function () { PRD_TAB = x.k; renderCirclePrd(); });
+      segs.appendChild(btn);
+    });
+    box.appendChild(segs);
+
+    if (PRD_TAB === "prd") {
+      var grid = document.createElement("div");
+      grid.className = "req-grid";
+      [
+        { t: "PRD-01 · 看板顶部滚动冻结与 LOGO 焕新", v: "v1.2 · 已定稿", d: "左侧数字 7+AI LOGO；下滑后首行冻结，不留“看板”字样，一级菜单缩为小图标横向铺满，最右侧留锁定与黑白切换。" },
+        { t: "PRD-02 · 圈子三二级菜单架构", v: "v2.0 · 预览中", d: "拆分为【项目组（开发）/ 灵感集邮 / 公共与变更】，项目组内含项目墙、多角色时间轴与产品需求管理。" }
+      ].forEach(function (p) {
+        var c = document.createElement("article"); c.className = "req-card"; c.setAttribute("data-st", "done");
+        var h = document.createElement("h3"); h.className = "req-title"; h.textContent = p.t;
+        var m = document.createElement("div"); m.className = "req-meta"; m.textContent = p.v + "（本地预览示例）";
+        var d = document.createElement("p"); d.className = "req-desc"; d.textContent = p.d;
+        c.appendChild(h); c.appendChild(m); c.appendChild(d);
+        grid.appendChild(c);
+      });
+      box.appendChild(grid);
+    } else {
+      var card = document.createElement("div");
+      card.className = "card twrap";
+      var tbl = document.createElement("table");
+      tbl.innerHTML = '<thead><tr><th>编号</th><th>缺陷描述</th><th>严重度</th><th>负责人</th><th>状态</th></tr></thead><tbody>' +
+        '<tr><td class="num">BUG-101</td><td>手机端下滑顶栏按钮未横向铺满</td><td><span class="bug-sev high">高</span></td><td>P7</td><td>✅ 已修复（4f9f4fe）</td></tr>' +
+        '<tr><td class="num">BUG-102</td><td>资产与价格页面初次渲染核验</td><td><span class="bug-sev mid">中</span></td><td>P7</td><td>⏳ 待全版联调后复核</td></tr>' +
+        '<tr><td class="num">BUG-103</td><td>迁移手册全库备份业务表覆盖不足</td><td><span class="bug-sev low">低</span></td><td>P7 / Cue</td><td>⏳ 复核收尾中</td></tr>' +
+        '</tbody>';
+      card.appendChild(tbl);
+      box.appendChild(card);
+    }
+  }
+
+  function renderIdeas() {
+    var grid = document.getElementById("ideasGrid");
+    if (!grid) return;
+    grid.textContent = "";
+    [
+      { tag: "AI 视频 · 爆款", title: "双发套路：成品 + AI 幕后工作流拆解", desc: "同题材发两条，幕后拆解评论区收藏率高出 2.4 倍，适合做工具引流。", src: "来自全网热点简报 · 12-13" },
+      { tag: "效率工具 · 信息差", title: "轻量 Agent 框架降本 40%–70% 路由实测", desc: "按任务复杂度自动分流模型，可对比三家二级 Agent 实测数据。", src: "来自 GitHub Trending · 12-12" },
+      { tag: "产品灵感 · 看板", title: "设备点阵地图 + 心跳状态联动", desc: "把 VPS 节点地理分布与在线心跳状态做成点阵卡片，一目了然。", src: "来自 MR.LAI 需求更新 · 12-15" }
+    ].forEach(function (it) {
+      var c = document.createElement("article"); c.className = "idea-card";
+      var b = document.createElement("span"); b.className = "req-badge kind"; b.style.width = "fit-content"; b.textContent = it.tag;
+      var h = document.createElement("h4"); h.textContent = it.title;
+      var p = document.createElement("p"); p.textContent = it.desc;
+      var f = document.createElement("div"); f.className = "idea-foot";
+      var s = document.createElement("span"); s.textContent = it.src;
+      var btn = document.createElement("button"); btn.type = "button"; btn.className = "req-hist-btn"; btn.textContent = "转入需求草稿";
+      btn.addEventListener("click", function () { toast("本地预览：已模拟加入需求草稿（未写线上）"); });
+      f.appendChild(s); f.appendChild(btn);
+      c.appendChild(b); c.appendChild(h); c.appendChild(p); c.appendChild(f);
+      grid.appendChild(c);
+    });
   }
   /* 研发团队的筛选 / 展开项回到初始（锁定与重新解锁用） */
   function teamReset() {
@@ -5299,12 +5474,16 @@
   /* ---------------- 任务表 ---------------- */
   function renderTaskTable() {
     document.getElementById("taskRows").innerHTML = (DATA.tasks || []).map(function (t) {
+      var src = t.source || (String(t.name || "").indexOf("热点") >= 0 ? "TeleAgent + GitHub" : "全网信源 + 本地巡检");
+      var owner = t.owner || (String(t.name || "").indexOf("热点") >= 0 ? "TeleAgent → P7" : "P7");
       return "<tr><td><div class=\"nm\">" + esc(t.emoji + " " + t.name) + "</div><div class=\"sc\">" + esc(t.note || "") + "</div></td>" +
+        '<td class="sc">' + esc(src) + "</td>" +
+        '<td class="sc"><span class="pill">' + esc(owner) + "</span></td>" +
         '<td><span class="pill">' + esc(t.status_text) + "</span><div class=\"sc\" style=\"color:var(--muted2)\">" + esc(t.health) + "</div></td>" +
         '<td class="sc">' + esc(t.schedule) + "</td>" +
         '<td class="num">' + esc(stamp(t.last_run)) + "</td>" +
         '<td class="num">' + esc(stamp(t.next_run)) + "</td>" +
-        '<td class="sc" style="max-width:280px">' + esc(t.last_result) + "</td>" +
+        '<td class="sc" style="max-width:260px">' + esc(t.last_result) + "</td>" +
         '<td class="num">' + t.count + " " + esc(t.count_unit) + "</td></tr>";
     }).join("");
   }
@@ -7014,6 +7193,7 @@
     if (k === "concert") renderConcert();
     if (k === "tasks") renderTaskTable();
     if (k === "circle") renderCircle();
+    if (k === "ideas") renderIdeas();
     if (k === "changelog") renderChangelog();
     if (k === "reqs") renderReqs();
     if (k === "assets") {
@@ -7354,6 +7534,12 @@
     }
     window.addEventListener("scroll", syncTopbarScroll, { passive: true });
     syncTopbarScroll();
+
+    var csecWrap = document.getElementById("circleSecTabs");
+    if (csecWrap) csecWrap.addEventListener("click", function (e) {
+      var b = e.target.closest(".csec-tab"); if (!b) return;
+      circleShowSec(b.getAttribute("data-csec"));
+    });
 
     /* 📌 需求/功能模块筛选与历史回滚交互 */
     var reqK = document.getElementById("reqKindSegs");
