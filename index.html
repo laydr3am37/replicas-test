@@ -1685,12 +1685,13 @@
   .cb-cell.sel{border-color:var(--accent2);box-shadow:inset 0 0 0 1px var(--accent2)}
   .cb-cell.today{border-color:#ef4444;box-shadow:inset 0 0 0 1px rgba(239,68,68,.9)}
   .cb-cell.today.sel{border-color:#ef4444;box-shadow:inset 0 0 0 1px #ef4444,0 0 0 2px rgba(239,68,68,.22)}
-  .cb-top{display:flex;align-items:center;gap:5px;min-width:0;padding-right:18px}
+  .cb-top{display:flex;align-items:center;flex-wrap:wrap;gap:5px;row-gap:2px;min-width:0;padding-right:18px}
   .cb-num{font-size:13.5px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.1}
   .cb-wd{font-size:10.4px;color:var(--muted2);white-space:nowrap}
   .cb-wd.now{color:#ef4444;font-weight:750}
   html[data-theme="light"] .cb-wd.now{color:#dc2626}
   .cb-today-tag{font-size:9.4px;font-weight:750;color:#ef4444;border:1px solid rgba(239,68,68,.5);border-radius:6px;padding:0 4px;white-space:nowrap}
+  html[data-theme="light"] .cb-today-tag{color:#dc2626;border-color:rgba(220,38,38,.55)}
   .cb-cnt{position:absolute;top:4px;right:4px;margin-left:0;min-width:17px;height:17px;padding:0 4px;border-radius:999px;flex:0 0 auto;
     background:#ef4444;color:#fff;font-size:10.4px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;
     font-variant-numeric:tabular-nums}
@@ -1732,6 +1733,15 @@
   .kw-chip{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:12.2px;font-weight:600;
     padding:4px 5px 4px 10px;border-radius:20px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text)}
   .kw-chip .lb{cursor:pointer;background:transparent;border:0;color:inherit;font:inherit;padding:0;white-space:nowrap}
+  .kw-chip .ed{border:0;background:transparent;font-size:11.8px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:50%}
+  .kw-chip .ed:hover{color:var(--accent);background:rgba(124,92,255,.2)}
+  .kw-chip.edit{flex:1 1 100%;min-width:0;max-width:100%;gap:6px;padding:4px 6px 4px 10px;border-style:dashed;border-color:var(--accent2)}
+  .kw-chip.edit input{flex:1 1 60px;min-width:0;max-width:100%;height:28px;padding:0 8px;border-radius:8px;font-family:inherit;font-size:12.4px;
+    border:1px solid var(--line2);background:var(--bg2);color:var(--text)}
+  .kw-chip.edit input:focus{outline:none;border-color:var(--accent2)}
+  .kw-chip.edit .ed-ok,.kw-chip.edit .ed-no{font-family:inherit;font-size:11.8px;font-weight:650;padding:4px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .kw-chip.edit .ed-ok{border:1px solid var(--accent2);background:rgba(124,92,255,.26);color:var(--text)}
+  .kw-chip.edit .ed-no{border:1px solid var(--line);background:transparent;color:var(--muted)}
   .kw-chip .x{border:0;background:transparent;color:var(--muted2);font-size:14px;line-height:1;cursor:pointer;padding:1px 5px;border-radius:50%}
   .kw-chip .x:hover{color:#ef4444;background:rgba(239,68,68,.16)}
   .kw-chip.off{opacity:.45;text-decoration:line-through}
@@ -2593,7 +2603,7 @@
     <section id="view-keywords" hidden>
       <div class="cnote">
         <b>🔤 可编辑关键词面板（本地模拟预览）</b>
-        <span>新增、删除、启用/停用只改本页内存，刷新即还原；没有同步后端，也不会影响真实盯梢任务。</span>
+        <span>新增、编辑、删除、启用/停用只改本页内存，刷新即还原；没有同步后端，也不会影响真实盯梢任务。</span>
       </div>
       <div class="pv-card">
         <div class="pv-h">
@@ -2605,7 +2615,7 @@
           <button class="nz-btn pri" type="button" id="kwAddBtn">+ 添加关键词</button>
         </div>
         <div class="kw-chips" id="kwChips"></div>
-        <div class="kw-foot">点词本身＝启用 / 停用切换，点 × ＝从本页删除。停用的词不参与本地示例匹配；所有改动只在这次预览里生效。</div>
+        <div class="kw-foot">点词本身＝启用 / 停用切换，点 ✏️ ＝行内改词（回车保存、Esc 取消），点 × ＝从本页删除。停用的词不参与本地示例匹配；所有改动只在这次预览里生效。</div>
       </div>
       <div class="pv-card" style="margin-top:14px">
         <div class="pv-h">
@@ -8685,7 +8695,7 @@
   /* =====================================================================================
      🗓️🔤🌐🤖 2026-12-17 新版前端预览（四项纯前端模拟）
        1. 节假日大卡日历（2x2 大卡 / 小格 / 当天红框 / 倒计时 / 折叠 +N 条 / 红圈总数 / 展开全部任务）
-       2. 可编辑关键词面板（新增 / 删除 / 启停）
+       2. 可编辑关键词面板（新增 / 行内编辑 / 删除 / 启停）
        3. 全网中英文热词云（7 天 / 月度 / 年度 + 点词联动过滤）
        4. AI Agent 详情与任务挂载流程（技能包挂载 / 模拟派发 / 失败不可达 / 修改重提）
      全部只读写本页内存与 DOM：不发请求、不写 D1/KV、不碰权限、不派发真任务。
@@ -8857,11 +8867,9 @@
       } else {
         var top = pvEl("div", "cb-top");
         top.appendChild(pvEl("span", "cb-num", String(d)));
-        if (k === CB_TODAY) {
-          top.appendChild(pvEl("span", "cb-wd now", "今天"));
-        } else {
-          top.appendChild(pvEl("span", "cb-wd", pvWd(y, m, d)));
-        }
+        /* 周几永远显示（含今天格），「今天」另用红色徽标标出，窄屏下自动换行不溢出 */
+        top.appendChild(pvEl("span", "cb-wd" + (k === CB_TODAY ? " now" : ""), pvWd(y, m, d)));
+        if (k === CB_TODAY) top.appendChild(pvEl("span", "cb-today-tag", "今天"));
         if (list.length) top.appendChild(pvEl("span", "cb-cnt", String(list.length)));
         cell.appendChild(top);
         if (list.length) {
@@ -8914,19 +8922,37 @@
     });
   }
 
+  /* 新月里的默认选中日：优先第一个有示例任务的日子，没有任务就落到 1 号。
+     跨月后选中日期必须跟着换月，下方详情区才不会停在上个月的某一天。 */
+  function cbMonthPick(y, m) {
+    var days = new Date(y, m, 0).getDate();
+    for (var d = 1; d <= days; d++) {
+      var k = pvDateKey(y, m, d);
+      if ((CB_TASKS[k] || []).length) return k;
+    }
+    return pvDateKey(y, m, 1);
+  }
   function cbShiftMonth(delta) {
     if (delta === 0) {
       var t = pvTodayParts();
       CB_YM = { y: t.y, m: t.m };
       CB_SEL = pvTodayKey();
-    } else {
-      var m = CB_YM.m + delta, y = CB_YM.y;
-      if (m < 1) { m = 12; y--; }
-      if (m > 12) { m = 1; y++; }
-      CB_YM = { y: y, m: m };
+      renderCbGrid();
+      renderCbDay();
+      toast("已回到今天（" + t.m + " 月 " + t.d + " 日）");
+      return;
     }
+    var m = CB_YM.m + delta, y = CB_YM.y;
+    if (m < 1) { m = 12; y--; }
+    if (m > 12) { m = 1; y++; }
+    CB_YM = { y: y, m: m };
+    CB_SEL = cbMonthPick(y, m);
     renderCbGrid();
     renderCbDay();
+    var sp = pvParseKey(CB_SEL);
+    var hasTask = (CB_TASKS[CB_SEL] || []).length > 0;
+    toast("已切到 " + y + " 年 " + m + " 月 · 详情同步为 " + sp.m + " 月 " + sp.d + " 日" +
+      (hasTask ? "" : "（当天无示例任务）"));
   }
 
   /* ---------------- 2. 🔤 可编辑关键词面板 ---------------- */
@@ -8937,14 +8963,63 @@
     { w: "云服务优惠", on: true, c: 2 },
     { w: "MCP", on: true, c: 5 }
   ];
+  function kwNorm(v) { return String(v || "").replace(/\s+/g, " ").trim(); }
+  var KW_EDIT = null;          /* 正在行内编辑的原关键词，null 表示没有 */
+  function renderKwEditor(box, it) {
+    var chip = pvEl("span", "kw-chip edit");
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "kw-edit-in";
+    inp.value = it.w;
+    inp.maxLength = 24;
+    inp.setAttribute("data-kw-edit-input", it.w);
+    inp.setAttribute("aria-label", "修改关键词「" + it.w + "」，回车保存，Esc 取消");
+    chip.appendChild(inp);
+    var ok = document.createElement("button");
+    ok.type = "button";
+    ok.className = "ed-ok";
+    ok.setAttribute("data-kw-save", it.w);
+    ok.textContent = "保存";
+    var no = document.createElement("button");
+    no.type = "button";
+    no.className = "ed-no";
+    no.setAttribute("data-kw-cancel", "1");
+    no.textContent = "取消";
+    chip.appendChild(ok);
+    chip.appendChild(no);
+    box.appendChild(chip);
+    setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) { } }, 0);
+  }
+  function kwSave(oldW) {
+    var inp = document.querySelector("[data-kw-edit-input]");
+    if (!inp) { KW_EDIT = null; renderKw(); return; }
+    var v = kwNorm(inp.value);
+    if (!v) { toast("关键词不能为空"); try { inp.focus(); } catch (e) { } return; }
+    if (v.length > 24) { toast("关键词太长，最多 24 个字符"); return; }
+    var dup = false;
+    KW_LIST.forEach(function (it) { if (it.w !== oldW && it.w.toLowerCase() === v.toLowerCase()) dup = true; });
+    if (dup) { toast("「" + v + "」已经在列表里了"); return; }
+    var hit = null;
+    KW_LIST.forEach(function (it) { if (it.w === oldW) hit = it; });
+    KW_EDIT = null;
+    if (!hit) { renderKw(); return; }
+    if (v === oldW) { renderKw(); return; }
+    hit.w = v;                       /* 原地改名：启用状态与配色都不变，命中统计按新词重算 */
+    renderKw();
+    toast("已把「" + oldW + "」改为「" + v + "」（本地模拟，未同步后端）");
+  }
   function renderKw() {
     var box = document.getElementById("kwChips");
     var stat = document.getElementById("kwStat");
     if (!box) return;
     box.textContent = "";
     var on = 0;
+    var keep = false;
+    KW_LIST.forEach(function (it) { if (it.w === KW_EDIT) keep = true; });
+    if (KW_EDIT !== null && !keep) KW_EDIT = null;   /* 被编辑的词已经不在了，关闭编辑态 */
     KW_LIST.forEach(function (it) {
       if (it.on) on++;
+      if (KW_EDIT !== null && it.w === KW_EDIT) { renderKwEditor(box, it); return; }
       var chip = pvEl("span", "kw-chip c" + it.c + (it.on ? "" : " off"));
       var lb = document.createElement("button");
       lb.type = "button";
@@ -8953,6 +9028,13 @@
       lb.setAttribute("aria-pressed", it.on ? "true" : "false");
       lb.title = it.on ? "点击停用" : "点击启用";
       lb.textContent = it.w;
+      var ed = document.createElement("button");
+      ed.type = "button";
+      ed.className = "ed";
+      ed.setAttribute("data-kw-edit", it.w);
+      ed.setAttribute("aria-label", "编辑关键词 " + it.w);
+      ed.title = "编辑关键词「" + it.w + "」";
+      ed.textContent = "✏️";
       var x = document.createElement("button");
       x.type = "button";
       x.className = "x";
@@ -8960,6 +9042,7 @@
       x.setAttribute("aria-label", "删除关键词 " + it.w);
       x.textContent = "×";
       chip.appendChild(lb);
+      chip.appendChild(ed);
       chip.appendChild(x);
       box.appendChild(chip);
     });
@@ -9447,6 +9530,17 @@
     /* 关键词 */
     var kwBox = document.getElementById("kwChips");
     if (kwBox) kwBox.addEventListener("click", function (e) {
+      var ed = e.target.closest("[data-kw-edit]");
+      if (ed) {
+        var we = ed.getAttribute("data-kw-edit");
+        KW_EDIT = we;
+        renderKw();
+        return;
+      }
+      var sv = e.target.closest("[data-kw-save]");
+      if (sv) { kwSave(sv.getAttribute("data-kw-save")); return; }
+      var cn = e.target.closest("[data-kw-cancel]");
+      if (cn) { KW_EDIT = null; renderKw(); toast("已取消修改"); return; }
       var del = e.target.closest("[data-kw-del]");
       if (del) {
         var w = del.getAttribute("data-kw-del");
@@ -9462,6 +9556,12 @@
         renderKw();
         toast("关键词「" + w2 + "」已" + (tg.getAttribute("aria-pressed") === "true" ? "停用" : "启用"));
       }
+    });
+    if (kwBox) kwBox.addEventListener("keydown", function (e) {
+      var inp = e.target.closest("[data-kw-edit-input]");
+      if (!inp) return;
+      if (e.key === "Enter") { e.preventDefault(); kwSave(inp.getAttribute("data-kw-edit-input")); }
+      else if (e.key === "Escape") { e.preventDefault(); KW_EDIT = null; renderKw(); }
     });
     var kwAddBtn = document.getElementById("kwAddBtn");
     if (kwAddBtn) kwAddBtn.addEventListener("click", kwAdd);
