@@ -473,7 +473,11 @@ def run(root):
         check("一级菜单 6 个入口", len(tops) == 6, tops)
         want = ["📋 资讯流", "📈 行情", "🎤 演唱会", "👥 圈子", "📌 需求/功能", "🗂 我的"]
         check("一级文案", all(t.startswith(w) for t, w in zip(tops, want)), tops)
-        check("初始无二级行（资讯流单页）", pg.eval_on_selector("#subtabs", "e => e.hidden") is True)
+        news_subs = pg.eval_on_selector_all('#subtabs .subrow[data-for="news"] .stab', "els => els.map(e => e.textContent.trim())")
+        check("资讯流二级三项（资讯流 / 热词云 / 关键词面板）", len(news_subs) == 3, news_subs)
+        check("初始只显示资讯流一组二级行",
+              pg.eval_on_selector("#subtabs", "e => !e.hidden") is True
+              and pg.eval_on_selector_all('#subtabs .subrow:not([hidden])', "e => e.length") == 1)
         check("feed 默认可见", pg.eval_on_selector("#view-feed", "e => !e.hidden") is True)
         check("feed 有内容", pg.eval_on_selector_all("#feedList .item, #feedList article, #feedList .card", "e => e.length") > 0,
               pg.eval_on_selector("#feedCount", "e => e.textContent"))
@@ -511,7 +515,7 @@ def run(root):
         pg.click('#tabs .tab[data-group="mine"]')
         pg.wait_for_timeout(300)
         mine = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-        check("我的二级六项（3 锁 + 3 预览）", len(mine) == 6, mine)
+        check("我的二级七项（3 锁 + 4 预览）", len(mine) == 7, mine)
         check("我的二级前 3 项带锁标", pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.slice(0,3).every(e => e.classList.contains('islocked')) && els.slice(3).every(e => !e.classList.contains('islocked'))") is True)
         check("一级「我的」带锁标", pg.eval_on_selector('#tabs .tab[data-group="mine"]', "e => e.classList.contains('islocked')") is True)
         check("点我的弹密码框", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
@@ -595,8 +599,8 @@ def run(root):
         pg.click('#tabs .tab[data-group="mine"]')
         pg.wait_for_timeout(400)
         mine = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-        check("窄屏我的二级六项", len(mine) == 6, mine)
-        check("窄屏我的二级文案", [t.split()[0] for t in mine] == ["🛰️", "📅", "💳", "🖥️", "🤖", "🔑"], mine)
+        check("窄屏我的二级七项", len(mine) == 7, mine)
+        check("窄屏我的二级文案", [t.split()[0] for t in mine] == ["🛰️", "📅", "💳", "🖥️", "🤖", "🔑", "🗓️"], mine)
         mine_h = pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.getBoundingClientRect().height")
         check("窄屏我的二级单行（高 < 60）", mine_h < 60, mine_h)
         check("窄屏我的二级可横滑（不折行）",
@@ -632,7 +636,7 @@ def run(root):
             if label == "desktop":
                 check("解锁态无 islocked 一级", pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e=>e.classList.contains('islocked')).length") == 0)
                 mine = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-                check("extraTabs 落到「我的」二级（6+1=7）", len(mine) == 7, mine)
+                check("extraTabs 落到「我的」二级（7+1=8）", len(mine) == 8, mine)
                 check("设备与额度带条数", any("设备与额度" in t for t in mine), mine)
                 check("一级行仍是 6 个（extra 不进一级）", pg.eval_on_selector_all("#tabs .tab", "e => e.length") == 6)
 
@@ -990,8 +994,8 @@ def run(root):
         pg.click('#tabs .tab[data-group="mine"]')
         pg.wait_for_timeout(400)
         rows = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-        check("[mine@mobile] 二级 7 项（3 锁 + 3 预览 + 1 extraTabs）", len(rows) == 7, rows)
-        check("[mine@mobile] 二级顺序与文案", [r.split()[0] for r in rows] == ["🛰️", "📅", "💳", "🖥️", "🤖", "🔑", "设备与额度"], rows)
+        check("[mine@mobile] 二级 8 项（3 锁 + 4 预览 + 1 extraTabs）", len(rows) == 8, rows)
+        check("[mine@mobile] 二级顺序与文案", [r.split()[0] for r in rows] == ["🛰️", "📅", "💳", "🖥️", "🤖", "🔑", "🗓️", "设备与额度"], rows)
         check("[mine@mobile] 默认落在盯梢任务", pg.eval_on_selector("#view-tasks", "e => !e.hidden") is True)
         row_h = pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.getBoundingClientRect().height")
         check("[mine@mobile] 二级单行（高 < 60）", row_h < 60, row_h)
