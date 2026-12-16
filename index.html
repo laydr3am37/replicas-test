@@ -1651,6 +1651,22 @@
   .cal-act-btn{padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:11.5px;cursor:pointer;font-weight:600}
   .cal-act-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 
+  .cal-legacy{display:none}
+  /* 大卡日历住进日历清单的月历图位置：列宽、卡宽都不动（仍是 .cal-wrap 左列），
+     倒计时条和点开的当天详情放在卡外，月历图这一张卡的高度不被它们撞大。 */
+  .cal-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .cal-col > .cb-count{margin:0;padding:10px 14px}
+  .cal-big-wrap{min-width:0}
+  .cal-big-wrap .cb-grid{grid-auto-rows:minmax(78px,auto)}
+  .cal-big-wrap .pv-legend{margin:10px 2px 0;font-size:11px}
+  .cal-col > .cb-day{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:13px 16px;min-width:0}
+  .cal-col > .cb-day .cb-day-h{margin:0 0 8px}
+  .cal-col > .cb-day .cb-day-h h3{font-size:14px}
+  .cal-col > .cb-day .cb-t{padding:7px 9px;margin-top:6px}
+  @media (max-width:900px){ .cal-big-wrap .cb-grid{grid-auto-rows:minmax(64px,auto)} }
+  @media (max-width:430px){ .cal-col > .cb-day{padding:11px 12px} }
+
   /* ================= 🗓️ 新版前端预览 2026-12-17：节假日大卡 / 关键词 / 热词云 / Agent 详情 =================
      四个模块全部为本地模拟：只读写本页内存与 DOM，不发请求、不写后端、不碰权限。 */
   .pv-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;min-width:0}
@@ -2209,23 +2225,53 @@
 
       <div class="cal-pane" id="calPaneMonth">
         <div class="cal-wrap">
+          <div class="cal-col">
+          <!-- 顶部倒计时条：和月历图同列宽，放在卡外面，不占月历图容器的高度 -->
+          <div class="cb-count" id="cbCount"></div>
           <div class="card cal-month">
-            <div class="cal-mhead">
-              <div class="cal-mtitle"><span id="calMonthLabel">—</span><span class="cal-mmeta" id="calMonthMeta"></span></div>
-              <div class="cal-mnav">
-                <button class="nz-btn" data-cal-nav="-1" aria-label="上个月">‹ 上月</button>
-                <button class="nz-btn" data-cal-nav="0" aria-label="回到今天">今天</button>
-                <button class="nz-btn" data-cal-nav="1" aria-label="下个月">下月 ›</button>
+            <!-- 旧紧凑月历图：保留在 DOM 里给日历清单的真实数据逻辑用（月计数、当天清单、清单/历史视图），
+                 视觉上已由下方「节假日 2x2 大卡日历」接管（同一张卡、同一个列宽）。 -->
+            <div class="cal-legacy" id="calLegacyMonth" hidden>
+              <div class="cal-mhead">
+                <div class="cal-mtitle"><span id="calMonthLabel">—</span><span class="cal-mmeta" id="calMonthMeta"></span></div>
+                <div class="cal-mnav">
+                  <button class="nz-btn" data-cal-nav="-1" aria-label="上个月">‹ 上月</button>
+                  <button class="nz-btn" data-cal-nav="0" aria-label="回到今天">今天</button>
+                  <button class="nz-btn" data-cal-nav="1" aria-label="下个月">下月 ›</button>
+                </div>
+              </div>
+              <div class="cal-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
+              <div class="cal-grid" id="calGrid"></div>
+              <div class="cal-legend">
+                <span><i class="lg lg-p7"></i>P7 跟进</span>
+                <span><i class="lg lg-done"></i>已完成</span>
+                <span><i class="lg lg-fixed"></i>已知档期 / 大促窗口</span>
+                <span>项目用彩色任务条区分 · 红点＝当天有未完成</span>
               </div>
             </div>
-            <div class="cal-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
-            <div class="cal-grid" id="calGrid"></div>
-            <div class="cal-legend">
-              <span><i class="lg lg-p7"></i>P7 跟进</span>
-              <span><i class="lg lg-done"></i>已完成</span>
-              <span><i class="lg lg-fixed"></i>已知档期 / 大促窗口</span>
-              <span>项目用彩色任务条区分 · 红点＝当天有未完成</span>
+
+            <!-- 🗓️ 节假日 2x2 大卡日历（本地模拟预览）：占的就是原月历图的位置与列宽 -->
+            <div class="cal-big-wrap">
+              <div class="cb-mhead">
+                <div class="cb-mtitle"><span id="cbMonthLabel">—</span><span class="cb-mmeta" id="cbMonthMeta"></span></div>
+                <div class="cb-mnav">
+                  <button class="nz-btn" type="button" data-cb-nav="-1" aria-label="上个月">‹ 上月</button>
+                  <button class="nz-btn" type="button" data-cb-nav="0" aria-label="回到今天">今天</button>
+                  <button class="nz-btn" type="button" data-cb-nav="1" aria-label="下个月">下月 ›</button>
+                </div>
+              </div>
+              <div class="cb-grid" id="cbGrid"></div>
+              <div class="pv-legend">
+                <span>🗓 节假日大卡＝2x2</span>
+                <span>▢ 普通日小格</span>
+                <span style="color:#ef4444">▢ 红框＝今天</span>
+                <span>🔴 右上角红圈＝当天任务总条数</span>
+                <span>点格子看当天全部任务与状态切换</span>
+              </div>
             </div>
+          </div>
+          <!-- 点格子展开的当天全部任务（含 5 态切换）：放在月历图卡下面，月历图本身尺寸不变 -->
+          <div class="cb-day" id="cbDay"></div>
           </div>
 
           <div class="cal-side">
@@ -2624,34 +2670,6 @@
         </div>
         <div class="kw-hits" id="kwHits"></div>
       </div>
-    </section>
-
-    <!-- ================= 🗓️ 节假日大卡日历（本地模拟预览） ================= -->
-    <section id="view-cal-big" hidden>
-      <div class="cnote">
-        <b>🗓️ 节假日大卡日历（本地模拟预览 · 未同步后端）</b>
-        <span>示例节假日表 + 虚构任务：节假日跨 2x2 大卡，普通日为小格，当天红框标「今天」；大卡最多直接显示 2 条任务，超出折叠「+N 条」，小格右上角红圈是当天总条数；点任意格子展开当天全部任务。</span>
-      </div>
-      <div class="cb-count" id="cbCount"></div>
-      <div class="card cb-month">
-        <div class="cb-mhead">
-          <div class="cb-mtitle"><span id="cbMonthLabel">—</span><span class="cb-mmeta" id="cbMonthMeta"></span></div>
-          <div class="cb-mnav">
-            <button class="nz-btn" type="button" data-cb-nav="-1" aria-label="上个月">‹ 上月</button>
-            <button class="nz-btn" type="button" data-cb-nav="0" aria-label="回到今天">今天</button>
-            <button class="nz-btn" type="button" data-cb-nav="1" aria-label="下个月">下月 ›</button>
-          </div>
-        </div>
-        <div class="cb-grid" id="cbGrid"></div>
-        <div class="pv-legend">
-          <span>🗓 节假日大卡＝2x2</span>
-          <span>▢ 普通日小格</span>
-          <span style="color:#ef4444">▢ 红框＝今天</span>
-          <span>🔴 右上角红圈＝当天任务总条数</span>
-          <span>点格子看当天全部任务与状态切换</span>
-        </div>
-      </div>
-      <div class="pv-card cb-day" id="cbDay"></div>
     </section>
 
     <!-- ================= 💬 I Need 咨询点 + 受控中转页入口（本地模拟预览） ================= -->
@@ -3096,8 +3114,7 @@
               { k: "assets", label: "💳 资产与价格", num: "cAssets" },
               { k: "devices-preview", label: "🖥️ 设备点阵", sub: "预览" },
               { k: "ai-agents", label: "🤖 AI Agent", sub: "预览" },
-              { k: "accounts-preview", label: "🔑 账号管理", sub: "预览" },
-              { k: "cal-big", label: "🗓️ 大卡日历" }] }
+              { k: "accounts-preview", label: "🔑 账号管理", sub: "预览" }] }
   ];
   var NAV_BY_G = {};
   NAV.forEach(function (grp) { NAV_BY_G[grp.g] = grp; });
@@ -4974,7 +4991,7 @@
     renderChips();
     if (state.tab === "feed") renderFeed();
     if (state.tab === "concert") renderConcert();
-    if (state.tab === "calendar") renderCalendar();
+    if (state.tab === "calendar") { renderCalendar(); renderCbAll(); }
     if (state.tab === "assets") renderAssets();
     updateGlobalBtn();
     if (state.detailId) renderDetail();
@@ -7773,7 +7790,6 @@
     if (k === "devices-preview") renderDevicesPreview();
     if (k === "ai-agents") renderAiAgents();
     if (k === "ai-agents") renderAgentStudio();
-    if (k === "cal-big") { renderCbCount(); renderCbGrid(); renderCbDay(); }
     if (k === "hotcloud") renderHc();
     if (k === "keywords") renderKw();
     if (k === "ineed") renderINeed();
@@ -7785,6 +7801,7 @@
     }
     if (k === "calendar") {
       renderCalendar();
+      renderCbAll();
       if (AUTH.unlocked && NOTES_STATE !== "loading") loadNotes();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -8922,6 +8939,14 @@
     });
   }
 
+  /* 把大卡日历的三块（倒计时条 / 网格 / 当天详情）一次画完。
+     它现在住的就是日历清单的月历图位置，所以切到「日历」页签和每次重绘都走这里。 */
+  function renderCbAll() {
+    renderCbCount();
+    renderCbGrid();
+    renderCbDay();
+  }
+
   /* 新月里的默认选中日：优先第一个有示例任务的日子，没有任务就落到 1 号。
      跨月后选中日期必须跟着换月，下方详情区才不会停在上个月的某一天。 */
   function cbMonthPick(y, m) {
@@ -9520,7 +9545,7 @@
       renderCbDay();
       toast("本地模拟状态已更新为「" + st + "」（未同步后端）");
     });
-    var nav = document.getElementById("view-cal-big");
+    var nav = document.getElementById("calPaneMonth");
     if (nav) Array.prototype.forEach.call(nav.querySelectorAll("[data-cb-nav]"), function (b) {
       b.addEventListener("click", function () {
         cbShiftMonth(parseInt(b.getAttribute("data-cb-nav"), 10) || 0);
