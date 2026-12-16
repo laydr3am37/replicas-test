@@ -1660,9 +1660,8 @@
 
   .cal-legacy{display:none}
   /* 大卡日历住进日历清单的月历图位置：列宽、卡宽都不动（仍是 .cal-wrap 左列），
-     倒计时条在卡外，月历图这一张卡的高度不被它撞大；当天详情用右侧原有的真实清单。 */
+     倒计时条已并进卡顶部紧凑条；当天详情用右侧原有的真实清单。 */
   .cal-col{display:flex;flex-direction:column;gap:12px;min-width:0}
-  .cal-col > .cb-count{margin:0;padding:10px 14px}
   .cal-big-wrap{min-width:0}
   .cal-big-wrap .cb-grid{grid-auto-rows:minmax(78px,auto)}
   .cal-big-wrap .pv-legend{margin:10px 2px 0;font-size:11px}
@@ -1676,16 +1675,19 @@
   .pv-h .hint{font-size:11.8px;color:var(--muted2)}
 
   /* ---- 🗓️ 节假日大卡日历 ---- */
-  .cb-count{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;
+  /* 顶部倒计时已并入 .card.cal-month 顶部当紧凑条：一行「下一个节假日 · 还有 N 天」＋一排 chip，
+     手机端 chip 只留 3 个（可横滑），卡外不再单独占一条高度。 */
+  .cb-count{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;
     background:linear-gradient(145deg,rgba(79,140,255,.17),rgba(168,85,247,.12));
-    border:1px solid var(--line2);border-radius:14px;padding:12px 16px;margin:0 0 14px;min-width:0}
-  .cb-count .ic{font-size:22px;line-height:1;flex:0 0 auto}
-  .cb-count .t{font-size:13px;color:var(--muted);min-width:0}
-  .cb-count .t b{color:var(--text);font-size:14.2px;font-weight:700}
-  .cb-count .d{margin-left:auto;font-size:12.6px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .cb-count .d b{font-size:24px;font-weight:800;color:var(--text);letter-spacing:-.5px;margin:0 2px}
-  .cb-ups{display:flex;gap:6px;flex-wrap:wrap;width:100%}
-  .cb-up{font-size:11.4px;padding:2px 9px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted)}
+    border:1px solid var(--line2);border-radius:12px;padding:5px 11px;margin:0 0 7px;min-width:0}
+  .cb-count .ic{font-size:15px;line-height:1;flex:0 0 auto}
+  .cb-count .t{font-size:12px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+  .cb-count .t b{color:var(--text);font-size:12.8px;font-weight:700}
+  .cb-count .d{margin-left:auto;font-size:11.8px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cb-count .d b{font-size:15px;font-weight:800;color:var(--text);letter-spacing:-.5px;margin:0 2px;line-height:1.1}
+  .cb-ups{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;flex:1 1 0;min-width:0;justify-content:flex-start;scrollbar-width:none}
+  .cb-ups::-webkit-scrollbar{display:none}
+  .cb-up{font-size:11.4px;padding:2px 9px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);white-space:nowrap}
   .cb-up b{color:var(--text);font-weight:650}
   .cb-up.now{border-color:rgba(239,68,68,.5);color:#fca5a5;background:rgba(239,68,68,.12)}
   html[data-theme="light"] .cb-up.now{color:#b91c1c}
@@ -1713,6 +1715,9 @@
     background:#ef4444;color:#fff;font-size:10.4px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;
     font-variant-numeric:tabular-nums}
   .cb-task{font-size:10.7px;line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 原旧月历里的已知档期 / 大促窗口（DATA.calendar_promo + 演唱会日期）同步进新网格 */
+  .cb-fixed{font-size:10.2px;line-height:1.35;color:#f0b34a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html[data-theme="light"] .cb-fixed{color:#a16207}
   .cb-cell.hol{grid-column:span 2;grid-row:span 2;gap:4px;padding:9px 10px;border-color:rgba(239,68,68,.34);
     background:linear-gradient(150deg,rgba(239,68,68,.13),rgba(168,85,247,.10))}
   .cb-cell.hol:hover{background:linear-gradient(150deg,rgba(239,68,68,.19),rgba(168,85,247,.14))}
@@ -1727,6 +1732,8 @@
   html[data-theme="light"] .cb-more{color:#2563eb}
   .pv-legend{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:11.4px;color:var(--muted2);margin:12px 2px 0}
   .cb-empty{font-size:12.2px;color:var(--muted2);padding:6px 2px}
+  /* 月份 1 号前的留白占位（周一做第一天）：只有淡虚框，无数字、不可点、不占事件 */
+  .cb-pad{min-width:0;border:1px dashed var(--line);border-radius:10px;background:transparent;pointer-events:none;opacity:.55}
 
   /* ---- 🔤 可编辑关键词面板 ---- */
   .kw-add{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
@@ -1874,19 +1881,23 @@
      与右上角红圈总数；节假日大卡仍占 2x2，高度＝两行普通格；行高固定后 2x2 卡片不会把整张卡撑高。 */
   @media (max-width:620px){
     .card.cal-month{padding:9px 9px 8px}
-    .cal-big-wrap .cb-grid{grid-auto-rows:44px}
+    .cal-big-wrap .cb-grid{grid-auto-rows:38px}
     .cb-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
     .cb-mhead{margin:0 0 7px;gap:6px}
     .cb-mtitle{font-size:13px;gap:6px}
     .cb-mmeta{display:none}
     .cal-big-wrap .cb-mnav .nz-btn{font-size:10.8px;padding:2px 8px;border-radius:7px}
     .cb-cell{padding:3px 4px;gap:0;border-radius:8px}
+    .cb-pad{border-radius:8px}
     .cb-top{flex-wrap:wrap;row-gap:0;gap:3px;padding-right:15px;align-items:baseline}
     .cb-num{font-size:11.8px}
     .cb-wd{font-size:8.8px}
     .cb-today-tag{font-size:8.6px;padding:0 3px;border-radius:4px}
     .cb-cnt{min-width:14px;height:14px;font-size:9px;top:2px;right:2px;padding:0 3px}
     .cb-task{font-size:8.8px;line-height:1.25}
+    .cb-fixed{font-size:8.8px;line-height:1.2}
+    .cb-cell .cb-fixed ~ .cb-task{display:none}   /* 手机端一行只留档期，任务数看右上红圈 */
+    .cb-cell .cb-fixed ~ .cb-fixed{display:none}  /* 手机端最多 1 条档期 */
     .cb-cell.today .cb-task{display:none}   /* 今天格第二行留给「今天」徽标 */
     .cb-cell.hol{padding:5px 6px;gap:1px}
     .cb-cell.hol .cb-cnt{top:4px;right:5px}
@@ -1897,14 +1908,21 @@
     .cb-htask{font-size:9px;line-height:1.3}
     .cb-more{font-size:8.8px;line-height:1.2}
     .cal-big-wrap .pv-legend{margin:6px 0 0;gap:2px 10px;font-size:9.4px;line-height:1.35}
-    .cb-count{padding:9px 11px;gap:6px 10px;border-radius:11px}
-    .cb-count .ic{font-size:17px}
-    .cb-count .t{font-size:11.4px}
-    .cb-count .t b{font-size:12.4px}
-    .cb-count .d{font-size:11px}
-    .cb-count .d b{font-size:18px}
-    .cb-ups{gap:4px}
+    .cb-count{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 6px;padding:5px 8px;border-radius:9px;margin:0 0 6px}
+    .cb-count .ic{font-size:12px}
+    .cb-count .t{font-size:10px;flex:none;line-height:1.3}
+    .cb-count .t b{font-size:10.6px}
+    .cb-count .d{font-size:9.8px;margin-left:0;line-height:1.2}
+    .cb-count .d b{font-size:11.6px;margin:0 1px;letter-spacing:0}
+    .cb-ups{grid-column:1/-1;width:100%;justify-content:flex-start;gap:4px;padding-bottom:1px;
+      -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 20px),rgba(0,0,0,.12));
+      mask-image:linear-gradient(to right,#000 calc(100% - 20px),rgba(0,0,0,.12))}
     .cb-up{font-size:9.8px;padding:1px 7px}
+    .cb-up:nth-child(n+4){display:none}     /* 手机端只留最近 3 个（可横滑看完整） */
+  }
+  @media (max-width:380px){
+    /* 320px 这种特窄屏：格行再压 1px，抵掉图例/倒计时多折行的十几 px，让卡高继续贴近 546 */
+    .cal-big-wrap .cb-grid{grid-auto-rows:37px}
   }
   @media (max-width:430px){
     .hc-seg{padding:7px 11px;font-size:12.2px}
@@ -2241,9 +2259,9 @@
       <div class="cal-pane" id="calPaneMonth">
         <div class="cal-wrap">
           <div class="cal-col">
-          <!-- 顶部倒计时条：和月历图同列宽，放在卡外面，不占月历图容器的高度 -->
-          <div class="cb-count" id="cbCount"></div>
           <div class="card cal-month">
+            <!-- 顶部倒计时条：已并入卡顶部当紧凑条（一行倒计时＋一排 chip），不再单独占竖直空间 -->
+            <div class="cb-count" id="cbCount"></div>
             <!-- 旧紧凑月历图：保留在 DOM 里给日历清单的真实数据逻辑用（月计数、当天清单、清单/历史视图），
                  视觉上已由下方「节假日 2x2 大卡日历」接管（同一张卡、同一个列宽）。 -->
             <div class="cal-legacy" id="calLegacyMonth" hidden>
@@ -2278,7 +2296,7 @@
               <div class="cb-grid" id="cbGrid"></div>
               <div class="pv-legend">
                 <span>🗓 节假日大卡＝2x2</span>
-                <span>▢ 普通日小格</span>
+                <span>▢ 普通日小格 · 📌 已知档期／大促</span>
                 <span style="color:#ef4444">▢ 红框＝今天</span>
                 <span>🔴 红圈＝当天任务总数</span>
                 <span>点日期＝右侧当天清单切到该日</span>
@@ -8767,11 +8785,34 @@
   }
 
   /* ---------------- 1. 🗓️ 节假日大卡日历 ---------------- */
+  /* 中西方主要节假日（2026 / 2027）：农历节日按当年农历换算，西方节日按固定日或规则日
+     （感恩节＝11 月第 4 个周四，复活节按格里高利历）。同一天重合就合成一张大卡。 */
   var CB_HOL = {
+    "2026-01-01": { icon: "🎉", name: "元旦" },
+    "2026-02-14": { icon: "💘", name: "情人节" },
+    "2026-02-17": { icon: "🧧", name: "春节" },
+    "2026-04-05": { icon: "🌿", name: "清明 / 复活节" },
+    "2026-05-01": { icon: "🛠️", name: "劳动节" },
+    "2026-06-19": { icon: "🐉", name: "端午节" },
+    "2026-09-25": { icon: "🥮", name: "中秋节" },
+    "2026-10-01": { icon: "🇨🇳", name: "国庆节" },
+    "2026-10-31": { icon: "🎃", name: "万圣节" },
+    "2026-11-26": { icon: "🦃", name: "感恩节" },
     "2026-12-24": { icon: "🎄", name: "平安夜" },
     "2026-12-25": { icon: "🎁", name: "圣诞节" },
     "2027-01-01": { icon: "🎉", name: "元旦" },
-    "2027-02-06": { icon: "🧧", name: "春节" }
+    "2027-02-06": { icon: "🧧", name: "春节" },
+    "2027-02-14": { icon: "💘", name: "情人节" },
+    "2027-03-28": { icon: "🐣", name: "复活节" },
+    "2027-04-05": { icon: "🌿", name: "清明节" },
+    "2027-05-01": { icon: "🛠️", name: "劳动节" },
+    "2027-06-09": { icon: "🐉", name: "端午节" },
+    "2027-09-15": { icon: "🥮", name: "中秋节" },
+    "2027-10-01": { icon: "🇨🇳", name: "国庆节" },
+    "2027-10-31": { icon: "🎃", name: "万圣节" },
+    "2027-11-25": { icon: "🦃", name: "感恩节" },
+    "2027-12-24": { icon: "🎄", name: "平安夜" },
+    "2027-12-25": { icon: "🎁", name: "圣诞节" }
   };
   /* 真实数据源：与原「日历清单」右侧「当天清单 / 近期与全部未完成」同源（NOTES → calItems）。
      未解锁时 NOTES 必为空，这里再挡一层：锁屏态一条真实任务都不取，绝不泄露。 */
@@ -8825,14 +8866,18 @@
     box.appendChild(t);
     box.appendChild(d);
     var ups = pvEl("div", "cb-ups");
+    /* 只列接下来的节假日，最多 6 个 chips：节日表变长后，320/390px 下也不会挤成一片或溢出 */
+    var shown = 0;
     keys.forEach(function (k) {
-      var p = pvParseKey(k);
       var diff = pvDayDiff(today, k);
+      if (diff < 0 || shown >= 6) return;
+      shown++;
+      var p = pvParseKey(k);
       var chip = pvEl("span", "cb-up" + (diff === 0 ? " now" : ""));
       var b = pvEl("b", null, CB_HOL[k].icon + " " + CB_HOL[k].name);
       chip.appendChild(b);
       chip.appendChild(document.createTextNode(" · " + p.m + "/" + p.d +
-        (diff === 0 ? " · 今天" : (diff > 0 ? " · 还有 " + diff + " 天" : " · 已过"))));
+        (diff === 0 ? " · 今天" : " · 还有 " + diff + " 天")));
       ups.appendChild(chip);
     });
     box.appendChild(ups);
@@ -8846,22 +8891,36 @@
     var y = CB_YM.y, m = CB_YM.m;
     var days = new Date(y, m, 0).getDate();
     var today = pvTodayKey();
+    /* 原旧月历里的已知档期 / 大促窗口（DATA.calendar_promo + 演唱会日期）也要在新大卡网格可见，
+       不能只靠 NOTES，否则双十二、演唱会档期在新网格里会消失。 */
+    var fixed = fixedMap();
     var label = document.getElementById("cbMonthLabel");
     var meta = document.getElementById("cbMonthMeta");
     if (label) label.textContent = y + " 年 " + m + " 月";
     grid.textContent = "";
+    /* 周一做第一天：1 号前按它是周几补齐空白占位格（周日 getDay()=0 → 前移 6 格），
+       这样 7 列下每月第一行从周一开始、1 号落在它真正的星期列；占位格不可点、不进 tab 顺序。 */
+    var padN = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    for (var o = 0; o < padN; o++) {
+      var padCell = document.createElement("div");
+      padCell.className = "cb-pad";
+      padCell.setAttribute("aria-hidden", "true");
+      grid.appendChild(padCell);
+    }
     var holN = 0, openN = 0, doneN = 0;
     for (var d = 1; d <= days; d++) {
       var k = pvDateKey(y, m, d);
       var hol = CB_HOL[k];
       var list = cbTasksFor(k);
+      var fx = fixed[k] || [];
       if (hol) holN++;
       list.forEach(function (t) { if (t.status === "done" || t.dropped) doneN++; else openN++; });
       var cell = document.createElement("button");
       cell.type = "button";
       cell.className = "cb-cell" + (hol ? " hol" : "") + (k === today ? " today" : "") + (k === CB_SEL ? " sel" : "");
       cell.setAttribute("data-cb-day", k);
-      cell.setAttribute("aria-label", m + " 月 " + d + " 日" + (hol ? " " + hol.name : "") + "，任务 " + list.length + " 条");
+      cell.setAttribute("aria-label", m + " 月 " + d + " 日" + (hol ? " " + hol.name : "") +
+        (fx.length ? "，档期 " + fx.join(" / ") : "") + "，任务 " + list.length + " 条");
       if (hol) {
         var hd = pvEl("div", "cb-hd");
         hd.appendChild(pvEl("span", "ico", hol.icon));
@@ -8869,6 +8928,7 @@
         if (list.length) hd.appendChild(pvEl("span", "cb-cnt", String(list.length)));
         cell.appendChild(hd);
         cell.appendChild(pvEl("div", "cb-hdate", m + "月" + d + "日 · " + pvWd(y, m, d) + (k === today ? " · 今天" : "")));
+        if (fx.length) cell.appendChild(pvEl("div", "cb-fixed", "📌 " + fx[0]));
         list.slice(0, 2).forEach(function (it) {
           cell.appendChild(pvEl("div", "cb-htask", "· " + (it.time ? it.time + " " : "") + it.title));
         });
@@ -8881,6 +8941,7 @@
         if (k === today) top.appendChild(pvEl("span", "cb-today-tag", "今天"));
         if (list.length) top.appendChild(pvEl("span", "cb-cnt", String(list.length)));
         cell.appendChild(top);
+        fx.slice(0, 2).forEach(function (lbl) { cell.appendChild(pvEl("div", "cb-fixed", "📌 " + lbl)); });
         if (list.length) cell.appendChild(pvEl("span", "cb-task", (list[0].time ? list[0].time + " " : "") + list[0].title));
       }
       grid.appendChild(cell);
@@ -8910,9 +8971,17 @@
      再重画大卡的选中态/今天框/倒计时，两边永远是同一个日期。 */
   function cbSelectDay(k) {
     if (!isDayKey(k)) k = pvTodayKey();
+    /* 键盘 Enter/Space 也是在格子上发 click：重画会把旧格换掉，这里先记下焦点是否在网格里，
+       重画后立刻把焦点还给同一个日期格，键盘用户不会掉到 document.body。 */
+    var gridEl = document.getElementById("cbGrid");
+    var keepFocus = !!(gridEl && gridEl.contains(document.activeElement));
     CB_SEL = k;
     selectDay(k);      /* 原日历清单的选日：CAL.sel/CAL.y/m + 右侧当天清单 + 近期未完成 + 原月历；结束时 renderCalendar → renderCbAll 一起重画 */
     if (!document.getElementById("calGrid")) renderCbAll();
+    if (keepFocus) {
+      var again = document.querySelector('#cbGrid [data-cb-day="' + k + '"]');
+      if (again) again.focus({ preventScroll: true });
+    }
   }
 
   /* 新月里的默认选中日：优先第一个有真实任务的日子，没有任务就落到 1 号。
@@ -8944,12 +9013,21 @@
       (cbTasksFor(pick).length ? "" : "（当天无任务）"));
   }
 
-  /* 跨午夜对时：停在日历页时每 30 秒比一次「今天」，跨过 0 点自动把红框与倒计时挪到新的一天。 */
+  /* 跨午夜对时：停在日历页时每 30 秒比一次「今天」，跨过 0 点自动把红框与倒计时挪到新的一天。
+     跨年夜（12/31 → 1/1）还要把 CAL/CB 的月份跟着走到新年 1 月：
+     原来选中的是被换掉的旧今天、或正看着旧今天所在的那个月，就直接跳到新的今天（1/1 当天红框）。 */
   setInterval(function () {
     var t = pvTodayKey();
     if (t === CB_LAST_TODAY) return;
+    var prev = CB_LAST_TODAY;
     CB_LAST_TODAY = t;
     if (state.tab === "calendar" && AUTH.unlocked && !document.hidden) {
+      var pp = pvParseKey(prev), tp = pvParseKey(t);
+      var onOldToday = (CAL.sel === prev);
+      var onOldMonth = (CAL.y === pp.y && CAL.m === pp.m && (tp.y !== pp.y || tp.m !== pp.m));
+      if (onOldToday || onOldMonth) {
+        selectDay(t);        /* CAL.sel / CAL.y / CAL.m ＋右侧当天清单一起走到新的今天 */
+      }
       renderCbAll();
       renderCalGrid();      /* 后台那张原月历的今天框也要跟着走 */
     }
