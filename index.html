@@ -1870,6 +1870,59 @@
     .pv-card{padding:13px 12px}
     .ag-grid,.ag-pool-grid{grid-template-columns:1fr}
   }
+
+  /* ---- 💬 I Need 咨询点（第 5 项：输入窗口 + 受控中转页入口，纯前端模拟） ---- */
+  .in-form{display:flex;flex-direction:column;gap:9px}
+  .in-form textarea{width:100%;box-sizing:border-box;min-height:60px;max-height:150px;resize:vertical;
+    font-family:inherit;font-size:12.8px;line-height:1.6;color:var(--text);background:var(--bg2);
+    border:1px solid var(--line2);border-radius:10px;padding:9px 11px}
+  .in-form textarea:focus{outline:none;border-color:var(--accent2)}
+  .in-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .in-list{display:grid;gap:10px;margin-top:14px}
+  .in-card{border:1px solid var(--line);border-radius:13px;background:var(--panel);box-shadow:var(--shadow);
+    padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+  .in-card.done{border-color:rgba(52,211,153,.4)}
+  .in-card .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .in-card .h b{font-size:13.2px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+  .in-st{font-size:10.8px;font-weight:750;padding:1px 8px;border-radius:20px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+  .in-st.wait{color:#eab308;border-color:rgba(234,179,8,.45);background:rgba(234,179,8,.12)}
+  .in-st.run{color:#60a5fa;border-color:rgba(96,165,250,.45);background:rgba(96,165,250,.12)}
+  .in-st.done{color:#34d399;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.12)}
+  .in-card .m{font-size:11.4px;color:var(--muted2)}
+  .in-card .n{font-size:12.2px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+  .in-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
+  .in-prog{display:flex;align-items:center;gap:5px;font-size:10.8px;color:var(--muted2);flex-wrap:wrap}
+  .in-dot{width:7px;height:7px;border-radius:50%;background:var(--panel3);border:1px solid var(--line2);display:inline-block}
+  .in-dot.on{background:#34d399;border-color:transparent}
+  .in-modal{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;
+    background:rgba(8,10,14,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:14px}
+  .in-modal[hidden]{display:none}
+  .in-modal-box{width:min(560px,100%);max-height:84vh;overflow:auto;background:var(--panel);
+    border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 70px -30px rgba(0,0,0,.75);padding:16px 16px 12px}
+  .in-modal-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .in-modal-h b{font-size:14.5px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+  .in-x{border:0;background:transparent;color:var(--muted2);font-size:20px;line-height:1;cursor:pointer;
+    padding:2px 6px;border-radius:8px;flex:0 0 auto}
+  .in-x:hover{color:var(--text);background:var(--panel2)}
+  .in-cover{height:104px;border-radius:12px;border:1px solid var(--line2);display:grid;place-items:center;
+    font-size:34px;margin:0 0 11px;background:linear-gradient(140deg,rgba(79,140,255,.22),rgba(168,85,247,.16))}
+  .in-modal-b h4{margin:0 0 6px;font-size:13.2px}
+  .in-modal-b p{margin:0 0 8px;font-size:12.4px;color:var(--muted);line-height:1.65}
+  .in-bul{display:grid;gap:6px;margin:0 0 10px}
+  .in-bul li{display:flex;gap:7px;font-size:12.2px;color:var(--text);line-height:1.55;list-style:none}
+  .in-bul .i{color:#34d399;flex:0 0 auto}
+  .in-tbl{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 10px}
+  .in-tbl .r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr);gap:8px;
+    padding:7px 10px;font-size:11.8px;border-top:1px solid var(--line)}
+  .in-tbl .r:first-child{border-top:0;background:rgba(255,255,255,.03);color:var(--muted2);font-weight:650}
+  .in-tbl .r span{min-width:0;overflow-wrap:anywhere}
+  .in-modal-f{font-size:11px;color:var(--muted2);border-top:1px solid var(--line);padding-top:9px;margin-top:4px;line-height:1.55}
+  @media (max-width:430px){
+    .in-card{padding:10px 11px}
+    .in-modal-box{max-height:88vh;padding:13px 12px 10px;border-radius:14px}
+    .in-cover{height:84px;font-size:28px}
+    .in-tbl .r{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.7fr);font-size:11px;padding:6px 8px}
+  }
 </style>
 </head>
 <body>
@@ -2590,6 +2643,39 @@
       </div>
       <div class="pv-card cb-day" id="cbDay"></div>
     </section>
+
+    <!-- ================= 💬 I Need 咨询点 + 受控中转页入口（本地模拟预览） ================= -->
+    <section id="view-ineed" hidden>
+      <div class="cnote">
+        <b>💬 I Need 咨询点（本地模拟预览）</b>
+        <span>输入一句话就生成一条「咨询点」卡片（待认领 / 搜寻中 / 已交付），「已交付」可打开受控中转页看图文摘要示例。全部虚构示例，未接后端、未真实派发。</span>
+      </div>
+      <div class="pv-card">
+        <div class="pv-h">
+          <h3>我想要 / 咨询点</h3>
+          <span class="hint" id="inCount">—</span>
+        </div>
+        <div class="in-form">
+          <textarea id="inText" maxlength="120" placeholder="一句话写下想要的东西或疑问，例如：想找一份通用的硬件选购攻略（仅本地模拟）" aria-label="咨询点内容"></textarea>
+          <div class="in-row">
+            <button class="nz-btn pri" type="button" id="inSubmit">提交咨询点</button>
+            <span class="dp-note" id="inMsg">提交只在本页新增一条示例卡片，不会真的派发、搜索或写后端。</span>
+          </div>
+        </div>
+      </div>
+      <div class="in-list" id="inList"></div>
+
+      <div class="in-modal" id="inModal" hidden>
+        <div class="in-modal-box" role="dialog" aria-modal="true" aria-labelledby="inModalTitle">
+          <div class="in-modal-h">
+            <b id="inModalTitle">受控中转页成果（示例）</b>
+            <button class="in-x" id="inModalClose" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="in-modal-b" id="inModalBody"></div>
+          <div class="in-modal-f">⚠️ 仅前端模拟 UI，未接真实后端 / D1 / KV，未真实派发；配图与数据都是本页虚构示例。</div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="gpanel" id="globalPanel" hidden>
@@ -2992,7 +3078,8 @@
               { k: "ideas", label: "💡 灵感集邮" },
               { k: "changelog", label: "📜 公共与变更" }] },
     { g: "reqs",    icon: "📌", label: "📌 需求/功能", sub: "预览",
-      items: [{ k: "reqs", label: "📌 需求与功能" }] },
+      items: [{ k: "reqs", label: "📌 需求与功能" },
+              { k: "ineed", label: "💬 I Need 咨询点" }] },
     { g: "mine",    icon: "🗂", label: "🗂 我的",
       items: [{ k: "tasks", label: "🛰️ 盯梢任务", num: "cTasks" },
               { k: "calendar", label: "📅 日历清单", num: "cCal" },
@@ -7679,6 +7766,7 @@
     if (k === "cal-big") { renderCbCount(); renderCbGrid(); renderCbDay(); }
     if (k === "hotcloud") renderHc();
     if (k === "keywords") renderKw();
+    if (k === "ineed") renderINeed();
     if (k === "accounts-preview") renderAccountsPreview();
     if (k === "assets") {
       renderAssetChips();
@@ -9226,7 +9314,7 @@
   function renderDpList() {
     var box = document.getElementById("dpList");
     if (!box) return;
-    var taNow = box.querySelector("textarea[data-dp-edit]");
+    var taNow = box.querySelector("textarea[data-dp-ta]");
     if (taNow && AG_EDIT) AG_EDIT_TXT = taNow.value;
     box.textContent = "";
     AG_TASKS.forEach(function (t) {
@@ -9246,7 +9334,7 @@
       if (AG_EDIT === t.id) {
         var ed = pvEl("div", "dp-edit");
         var ta = document.createElement("textarea");
-        ta.setAttribute("data-dp-edit", "1");
+        ta.setAttribute("data-dp-ta", "1");
         ta.maxLength = 200;
         ta.value = AG_EDIT_TXT || t.txt;
         ed.appendChild(ta);
@@ -9471,16 +9559,18 @@
     var dpList = document.getElementById("dpList");
     if (dpList) {
       dpList.addEventListener("input", function (e) {
-        var ta = e.target.closest("textarea[data-dp-edit]");
+        var ta = e.target.closest("textarea[data-dp-ta]");
         if (ta) AG_EDIT_TXT = ta.value;
       });
       dpList.addEventListener("click", function (e) {
+        /* 点到编辑框本身（想改字）不能当成「再点一次编辑」，否则会把输入框整块重建 */
+        if (e.target.closest("textarea[data-dp-ta]")) return;
         var ed = e.target.closest("[data-dp-edit]");
         if (ed) {
           AG_EDIT = ed.getAttribute("data-dp-edit");
           AG_EDIT_TXT = "";
           renderDpList();
-          var ta = dpList.querySelector("textarea[data-dp-edit]");
+          var ta = dpList.querySelector("textarea[data-dp-ta]");
           if (ta) { ta.focus(); }
           return;
         }
@@ -9508,6 +9598,149 @@
         }
       });
     }
+
+    /* 💬 I Need 咨询点 */
+    var inList = document.getElementById("inList");
+    if (inList) inList.addEventListener("click", function (e) {
+      var nx = e.target.closest("[data-in-next]");
+      if (nx) {
+        var id = nx.getAttribute("data-in-next");
+        IN_ITEMS.forEach(function (it) {
+          if (it.id === id && it.st < 2) {
+            it.st++;
+            toast("状态已更新为「" + inStatusTxt(it.st) + "」（本地模拟，未同步后端）");
+          }
+        });
+        renderINeed();
+        return;
+      }
+      var op = e.target.closest("[data-in-open]");
+      if (op) openInModal(op.getAttribute("data-in-open"));
+    });
+    var inBtn = document.getElementById("inSubmit");
+    if (inBtn) inBtn.addEventListener("click", inSubmit);
+    var inClose = document.getElementById("inModalClose");
+    if (inClose) inClose.addEventListener("click", closeInModal);
+    var inMask = document.getElementById("inModal");
+    if (inMask) inMask.addEventListener("click", function (e) {
+      if (e.target === inMask) closeInModal();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !(document.getElementById("inModal") || {}).hidden) closeInModal();
+    });
+  }
+
+  /* ---------------- 5. 💬 I Need 咨询点 + 受控中转页（纯前端模拟） ---------------- */
+  var IN_ST = [["wait", "待认领"], ["run", "搜寻中"], ["done", "已交付"]];
+  var IN_ITEMS = [
+    { id: "in0", t: "开源工具对比参考", st: 2, time: "示例 · 今天", note: "想看看几类通用开源工具的差异与取舍（虚构示例）。" },
+    { id: "in1", t: "通用硬件选购攻略", st: 1, time: "示例 · 1 天前", note: "按预算档位整理一份选购思路（虚构示例）。" },
+    { id: "in2", t: "示例：素材整理方法", st: 0, time: "示例 · 2 天前", note: "想把零散素材按主题归档的办法（虚构示例）。" }
+  ];
+  var IN_SEQ = 0;
+
+  function inStatusCls(st) { return (IN_ST[st] || IN_ST[0])[0]; }
+  function inStatusTxt(st) { return (IN_ST[st] || IN_ST[0])[1]; }
+
+  function renderINeed() {
+    var list = document.getElementById("inList");
+    var cnt = document.getElementById("inCount");
+    if (!list) return;
+    list.textContent = "";
+    if (cnt) {
+      var done = IN_ITEMS.filter(function (x) { return x.st === 2; }).length;
+      cnt.textContent = "共 " + IN_ITEMS.length + " 条 · 已交付 " + done + " 条 · " + PV_NOTE;
+    }
+    IN_ITEMS.forEach(function (it) {
+      var card = pvEl("div", "in-card" + (it.st === 2 ? " done" : ""));
+      card.setAttribute("data-in-id", it.id);
+      var h = pvEl("div", "h");
+      h.appendChild(pvEl("b", null, it.t));
+      h.appendChild(pvEl("span", "in-st " + inStatusCls(it.st), inStatusTxt(it.st)));
+      card.appendChild(h);
+      card.appendChild(pvEl("div", "m", it.time + " · 示例咨询点"));
+      card.appendChild(pvEl("div", "n", it.note));
+      var acts = pvEl("div", "in-acts");
+      var prog = pvEl("div", "in-prog");
+      for (var i = 0; i < IN_ST.length; i++) {
+        prog.appendChild(pvEl("i", "in-dot" + (i <= it.st ? " on" : "")));
+        prog.appendChild(document.createTextNode(IN_ST[i][1]));
+        if (i < IN_ST.length - 1) prog.appendChild(document.createTextNode("→"));
+      }
+      acts.appendChild(prog);
+      if (it.st < 2) {
+        var nx = document.createElement("button");
+        nx.type = "button";
+        nx.className = "nz-btn";
+        nx.setAttribute("data-in-next", it.id);
+        nx.textContent = "模拟推进 → " + IN_ST[it.st + 1][1];
+        acts.appendChild(nx);
+      } else {
+        var op = document.createElement("button");
+        op.type = "button";
+        op.className = "nz-btn pri";
+        op.setAttribute("data-in-open", it.id);
+        op.textContent = "📄 查看中转页成果";
+        acts.appendChild(op);
+      }
+      card.appendChild(acts);
+      list.appendChild(card);
+    });
+  }
+
+  function openInModal(id) {
+    var it = null;
+    IN_ITEMS.forEach(function (x) { if (x.id === id) it = x; });
+    var mask = document.getElementById("inModal");
+    var title = document.getElementById("inModalTitle");
+    var body = document.getElementById("inModalBody");
+    if (!mask || !body) return;
+    if (title) title.textContent = "受控中转页成果（示例）：" + (it ? it.t : "示例咨询点");
+    body.textContent = "";
+    var cover = pvEl("div", "in-cover", "🧩");
+    body.appendChild(cover);
+    body.appendChild(pvEl("h4", null, "图文摘要示例（虚构内容）"));
+    body.appendChild(pvEl("p", null, "这是一页受控中转示例：只展示与本条咨询点对应的摘要、要点与对比表，不跳转外部站点、不带任何真实链接或账号信息。"));
+    var ul = pvEl("ul", "in-bul");
+    [
+      "示例要点一：按使用场景分成三类，先看兼容性再看价格。",
+      "示例要点二：同档位里优先选维护活跃、文档齐全的方案。",
+      "示例要点三：预算有限时保留升级空间，别一次买满。"
+    ].forEach(function (t) {
+      var li = document.createElement("li");
+      li.appendChild(pvEl("span", "i", "✔"));
+      li.appendChild(pvEl("span", null, t));
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    var tbl = pvEl("div", "in-tbl");
+    [["示例项", "适用场景", "参考档位"], ["示例方案 A", "日常通用", "入门"], ["示例方案 B", "进阶使用", "中档"], ["示例方案 C", "重度使用", "高档"]].forEach(function (row, idx) {
+      var r = pvEl("div", "r");
+      row.forEach(function (c) { r.appendChild(pvEl("span", null, c)); });
+      tbl.appendChild(r);
+    });
+    body.appendChild(tbl);
+    body.appendChild(pvEl("p", null, "示例结论：先用入门档验证需求，再决定是否升级（虚构示例，不构成任何购买或使用建议）。"));
+    mask.hidden = false;
+    var closeBtn = document.getElementById("inModalClose");
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeInModal() {
+    var mask = document.getElementById("inModal");
+    if (mask) mask.hidden = true;
+  }
+  function inSubmit() {
+    var ta = document.getElementById("inText");
+    var msg = document.getElementById("inMsg");
+    if (!ta) return;
+    var v = (ta.value || "").replace(/\s+/g, " ").trim();
+    if (!v) { toast("先写一句你想要的东西或疑问"); return; }
+    IN_SEQ++;
+    IN_ITEMS.unshift({ id: "in" + (100 + IN_SEQ), t: v, st: 0, time: "刚刚（示例）", note: "本地新增的示例咨询点，未写入后端，也不会真的去查找。" });
+    ta.value = "";
+    if (msg) msg.textContent = "已新增 1 条「咨询点」，状态：待认领（仅本页）";
+    renderINeed();
+    toast("已新增咨询点「" + v + "」（本地模拟，未同步后端）");
   }
 
   pvWire();
