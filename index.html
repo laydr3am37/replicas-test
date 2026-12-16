@@ -8617,9 +8617,16 @@
     return { y: parseInt(p[0], 10), m: parseInt(p[1], 10), d: parseInt(p[2], 10) };
   }
   function pvWd(y, m, d) { return "周" + "日一二三四五六".charAt(new Date(y, m - 1, d).getDay()); }
+  /* 「今天」按看板时区（Asia/Shanghai, UTC+8）判定：数据与所有时间戳都是 +08:00，
+     换到别的时区的浏览器打开，也不会把日期算错一天。 */
+  function pvTodayParts() {
+    var now = new Date();
+    var t = new Date(now.getTime() + 8 * 3600000);   /* UTC+8 的墙上时间 */
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
   function pvTodayKey() {
-    var t = new Date();
-    return pvDateKey(t.getFullYear(), t.getMonth() + 1, t.getDate());
+    var t = pvTodayParts();
+    return pvDateKey(t.y, t.m, t.d);
   }
   function pvDayDiff(aKey, bKey) {
     var a = pvParseKey(aKey), b = pvParseKey(bKey);
@@ -8668,8 +8675,8 @@
     "2027-01-05": [{ id: "cb20", t: "示例：季度计划初稿", s: "待办" }]
   };
   var CB_YM = (function () {
-    var t = new Date();
-    return { y: t.getFullYear(), m: t.getMonth() + 1 };
+    var t = pvTodayParts();
+    return { y: t.y, m: t.m };
   })();
   var CB_SEL = pvTodayKey();
   var CB_TODAY = pvTodayKey();
@@ -8821,8 +8828,8 @@
 
   function cbShiftMonth(delta) {
     if (delta === 0) {
-      var t = new Date();
-      CB_YM = { y: t.getFullYear(), m: t.getMonth() + 1 };
+      var t = pvTodayParts();
+      CB_YM = { y: t.y, m: t.m };
       CB_SEL = pvTodayKey();
     } else {
       var m = CB_YM.m + delta, y = CB_YM.y;
