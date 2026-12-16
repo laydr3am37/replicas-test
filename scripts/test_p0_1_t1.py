@@ -797,8 +797,8 @@ def run(root):
         check("[401] 锁定 UI：一级 3 个分组带锁标",
               pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 3,
               pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length"))
-        check("[401] 锁定 UI：5 个二级页签带锁标",
-              pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 5,
+        check("[401] 锁定 UI：7 个二级页签带锁标",
+              pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 7,
               pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length"))
         check("[401] 锁定 UI：停在私有页签时显示锁占位（不残留内容、不自动弹密码框）",
               pg.eval_on_selector("#view-calendar", "e => e.classList.contains('locked')") is True
@@ -879,9 +879,9 @@ def run(root):
         check("[race] 资讯流没有备注标记 / 备注块（内存里没写回）",
               pg.eval_on_selector_all("#feedList .lr-chip, #feedList .nz-view", "e => e.length") == 0,
               pg.eval_on_selector_all("#feedList .lr-chip, #feedList .nz-view", "e => e.length"))
-        check("[race] 门禁回到锁定态：按钮回「解锁」、5 个二级带锁标",
+        check("[race] 门禁回到锁定态：按钮回「解锁」、7 个二级带锁标",
               pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
-              and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 5)
+              and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 7)
         check("[race] 本机会话已作废", pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
         # 复核报告里的场景：锁定后点开全局便笺 → 只要求解锁，不会把旧值再显示出来
         pg.click("#globalBtn")
@@ -990,8 +990,8 @@ def run(root):
         pg.click('#tabs .tab[data-group="mine"]')
         pg.wait_for_timeout(400)
         rows = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-        check("[mine@mobile] 二级 4 项（3 内置 + 1 extraTabs）", len(rows) == 4, rows)
-        check("[mine@mobile] 二级顺序与文案", [r.split()[0] for r in rows] == ["🛰️", "📅", "💳", "设备与额度"], rows)
+        check("[mine@mobile] 二级 7 项（3 锁 + 3 预览 + 1 extraTabs）", len(rows) == 7, rows)
+        check("[mine@mobile] 二级顺序与文案", [r.split()[0] for r in rows] == ["🛰️", "📅", "💳", "🖥️", "🤖", "🔑", "设备与额度"], rows)
         check("[mine@mobile] 默认落在盯梢任务", pg.eval_on_selector("#view-tasks", "e => !e.hidden") is True)
         row_h = pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.getBoundingClientRect().height")
         check("[mine@mobile] 二级单行（高 < 60）", row_h < 60, row_h)

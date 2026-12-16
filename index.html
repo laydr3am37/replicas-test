@@ -2667,14 +2667,14 @@
     }
     return null;
   }
-  /* 分组里所有页面都上锁，才算整组上锁（目前：演唱会 / 圈子 / 我的） */
+  /* 分组里含有需要解锁的页面，即在一级菜单标锁（目前：演唱会 / 圈子 / 我的） */
   function groupLocked(g) {
     var grp = NAV_BY_G[g];
     if (!grp) return false;
     for (var i = 0; i < grp.items.length; i++) {
-      if (!LOCK_TABS[grp.items[i].k]) return false;
+      if (LOCK_TABS[grp.items[i].k]) return true;
     }
-    return grp.items.length > 0;
+    return false;
   }
   function numSpan(id) {
     var s = document.createElement("span");
@@ -4019,42 +4019,42 @@
   var REQ_FILTER = { kind: "all", st: "all", openHist: {} };
   var REQS_DEMO = [
     {
-      id: "req-demo-a", kind: "req", st: "done", version: "v1.2",
-      title: "示例需求 A · 顶栏紧凑布局与主题切换",
-      desc: "通用布局示例：支持窄屏自适应与状态图标收起展示。",
+      id: "req-demo-a", kind: "req", st: "done", version: "示例 01",
+      title: "样式主题示例 A · 配色与字体对比",
+      desc: "通用布局示例：展示浅色与深色模式下的文本对比度与卡片圆角。",
       updated: "示例日期 Day 2（演示数据）",
       history: [
-        { ver: "v1.2", time: "Day 2", note: "精简窄屏顶栏按钮间距" },
-        { ver: "v1.1", time: "Day 1", note: "初版紧凑模式草案" }
+        { ver: "修订 B", time: "Day 2", note: "调整次级文字对比度参数" },
+        { ver: "修订 A", time: "Day 1", note: "建立基础配色变量占位" }
       ]
     },
     {
-      id: "req-demo-b", kind: "feat", st: "done", version: "v1.0",
-      title: "示例功能 B · 模块筛选与版本回溯",
-      desc: "通用功能示例：支持按类型与状态筛选，并可展开查看版本历史记录。",
+      id: "req-demo-b", kind: "feat", st: "done", version: "示例 02",
+      title: "列表筛选示例 B · 关键词与分类过滤",
+      desc: "通用功能示例：支持按类型与状态筛选本地示例条目，并展开查看变更记录。",
       updated: "示例日期 Day 2（演示数据）",
       history: [
-        { ver: "v1.0", time: "Day 2", note: "独立页签展示筛选与历史记录" },
-        { ver: "v0.9", time: "Day 1", note: "早期合并布局方案（已归档）" }
+        { ver: "修订 B", time: "Day 2", note: "补充空列表占位提示文案" },
+        { ver: "修订 A", time: "Day 1", note: "初始化静态筛选按钮组" }
       ]
     },
     {
-      id: "req-demo-c", kind: "req", st: "todo", version: "v2.0-demo",
-      title: "示例需求 C · 多页签分组与时间轴视图",
-      desc: "通用分组示例：展示分栏列表、时间轴与缺陷追踪表的静态布局。",
+      id: "req-demo-c", kind: "req", st: "todo", version: "示例 03",
+      title: "多栏卡片示例 C · 折叠面板与标签展示",
+      desc: "通用排版示例：展示静态分组容器、标签样式与折叠展开交互。",
       updated: "待定（演示数据）",
       history: [
-        { ver: "v2.0-demo", time: "Day 2", note: "确定三分栏静态原型" },
-        { ver: "v1.0-demo", time: "Day 1", note: "基础双栏版本（演示示例）" }
+        { ver: "修订 B", time: "Day 2", note: "调整网格间距与卡片内边距" },
+        { ver: "修订 A", time: "Day 1", note: "基础卡片结构占位（演示示例）" }
       ]
     },
     {
-      id: "feat-demo-d", kind: "feat", st: "todo", version: "v0.1-demo",
-      title: "示例功能 D · 节点地图、团队卡片与凭证概览",
-      desc: "通用可视化示例：展示点阵地图、三层成员卡片与脱敏凭证统计布局。",
+      id: "feat-demo-d", kind: "feat", st: "todo", version: "示例 04",
+      title: "状态交互示例 D · 本地计数器与切换按钮",
+      desc: "通用交互示例：展示纯前端本地状态切换与即时提示反馈。",
       updated: "待定（演示数据）",
       history: [
-        { ver: "v0.1-demo", time: "Day 1", note: "录入纯前端静态演示框架" }
+        { ver: "修订 A", time: "Day 1", note: "录入纯前端静态演示框架" }
       ]
     }
   ];
@@ -7696,7 +7696,7 @@
     /* 第三阶段本地模拟预览数据（全部为通用虚构示例，仅本地内存演示，不跨模块同步） */
     var CAL_TODO_DEMO = {
       "2026-12-15": [
-        { id: "ct1", title: "示例项目 Alpha 界面布局评审", room: "分类 A · 示例组", status: "进行中" },
+        { id: "ct1", title: "示例项目 Alpha 界面布局评审", room: "分类 A · 示例组", status: "待办" },
         { id: "ct2", title: "示例任务 B 本地样式验证", room: "分类 B · 示例项", status: "已完成" }
       ],
       "2026-12-16": [
