@@ -1436,6 +1436,110 @@
       "tags": [
         "太空算力"
       ]
+    },
+    {
+      "id": "hot-124",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-16",
+      "title": "可灵AI发布视频生成新模型 Kling 4.5 Preview：单次最长45秒直出",
+      "summary": "可灵AI正式发布Kling 4.5 Preview，支持单次最长45秒视频直出，复杂提示词理解、高速运动与角色表演全面升级；新增样片模式可先480p验证创意再出1080p正片，对白语种扩展至法语、泰语等数十种及多种方言口音。",
+      "url": "https://finance.sina.cn/tech/2026-12-16/detail-inkeirqi1880015.d.html",
+      "source": "新浪财经",
+      "tags": [
+        "AI视频"
+      ]
+    },
+    {
+      "id": "hot-125",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-15",
+      "title": "国行Apple智能正式上线：Siri可调用千问",
+      "summary": "Apple智能12月15日起在中国正式上线，符合条件的iPhone、iPad和Mac更新系统即可使用，首批功能含实时翻译、照片消除、视觉智能、通知摘要等；用户可通过Siri调用千问提问照片或文档，复杂任务可跳转千问App继续处理。",
+      "url": "http://finance.sina.com.cn/wm/2026-12-15/doc-inkeermp2619869.shtml",
+      "source": "新浪财经",
+      "tags": [
+        "AI助手"
+      ]
+    },
+    {
+      "id": "hot-126",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-15",
+      "title": "Sakana AI开源编程智能体Sakana Code，编排模型Fugu Max v2同日发布",
+      "summary": "Sakana AI开源编程智能体核心引擎与命令行工具，采用Apache 2.0许可，控制循环、工具集、中间件和界面均可插件化替换，系统提示词可直接修改；Fugu Max v2可把开放、闭源和定制模型编排到同一API后，服务商故障时可在回答中途切换。",
+      "url": "http://mp.weixin.qq.com/s?__biz=MzE5OTAxODc5Mw==&mid=2247489451&idx=1&sn=89b9c071e912180696726adbd14400cc&chksm=97725c10c90a78c87b5eb6fde532ec69399722ee5f9f9df435624f4013b7f43bade91400a28e&scene=27",
+      "source": "微信公众号",
+      "tags": [
+        "开源"
+      ]
+    },
+    {
+      "id": "hot-127",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-15",
+      "title": "QuestMobile盘点：五大新媒体平台AI内容渗透率达50.6%",
+      "summary": "QuestMobile 2026年新媒体生态盘点显示，10月五大平台AI相关内容用户渗透率达50.6%，同比提升7.9个百分点；微博AI智搜、抖音AI搜、小红书点点人均单日使用次数分别达5.7次、3.6次、3.4次，AI搜索正在成为内容平台标配。",
+      "url": "https://www.thepaper.cn/newsDetail_forward_34659039",
+      "source": "澎湃新闻",
+      "tags": [
+        "平台数据"
+      ]
+    },
+    {
+      "id": "hot-128",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-14",
+      "title": "B站、抖音、小红书、虎牙等平台已禁播《GTA6》",
+      "summary": "《GTA6》国内直播热潮仅持续23天后遭遇多平台禁播，主播尝试遮挡画面、实时切镜头等方式规避均未奏效。开放世界游戏直播的合规边界再次收紧，游戏内容创作者需重新评估选题与直播风险。",
+      "url": "http://finance.sina.com.cn/wm/2026-12-14/doc-inkeasuc1767450.shtml",
+      "source": "新浪财经",
+      "tags": [
+        "游戏直播"
+      ]
+    },
+    {
+      "id": "hot-129",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-16",
+      "title": "新浪新闻热浪之夜：视频播客从线上热度走向线下集结",
+      "summary": "2026新浪新闻热浪之夜12月15日在上海举行，孙杨、李诞、刘擎、王濛等体坛巨星、播客主理人与喜剧演员齐聚四场对话，今年爆火的视频播客正集中走向线下商业化，播客赛道热度持续升温。",
+      "url": "https://k.sina.cn/article_7857201856_1d45362c001908xc5y.html",
+      "source": "新浪新闻",
+      "tags": [
+        "播客"
+      ]
+    },
+    {
+      "id": "hot-130",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-16",
+      "title": "车企工厂卷向人形机器人：沃尔沃根特工厂开始试点",
+      "summary": "继只能重复焊接、喷涂等固定工序的传统工业机器人后，能活动、能学新任务的人形机器人开始进驻汽车生产现场，沃尔沃正在比利时根特工厂试点。在电动化、自动驾驶之后，AI驱动的制造革新成为全球车企新竞争焦点。",
+      "url": "https://k.sina.cn/article_7857201856_1d45362c001908xbw5.html",
+      "source": "新浪新闻",
+      "tags": [
+        "机器人"
+      ]
+    },
+    {
+      "id": "hot-131",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-15",
+      "title": "Stack Overflow CEO否认平台消亡：已围绕AI打造专属编程社区",
+      "summary": "面对AI问答冲击下流量下滑的质疑，Stack Overflow CEO公开否认平台正在消亡，称平台已围绕AI打造专属编程社区。程序员内容社区如何在AI时代重构价值，成为开发者生态的焦点话题。",
+      "url": "http://mp.weixin.qq.com/s?__biz=Mzk0NzMzNTMzMQ==&mid=2247484198&idx=1&sn=f9d8547a3f13cfc77a8f54ea5ef4e73d&chksm=c2481d3631c159bf39278285f05187843d6d230b89da683694074b3135c511f0a63ac79f2270&scene=27",
+      "source": "微信公众号",
+      "tags": [
+        "开发者"
+      ]
     }
   ]
 }
