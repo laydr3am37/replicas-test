@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看板 · 活力示意页（今日带 + 任务进度）</title>
+<meta name="description" content="MR.7 的电脑端看板 · 活力示意页：今日带、任务进度与席位状态，纯静态样例数据，不接任何接口。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.88em' font-size='86' font-weight='700' fill='%234f8cff' font-family='sans-serif'%3E7%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#181a20; --bg2:#1d2027;
+    --panel:#1f2229; --panel2:#252a32; --panel3:#2c303a;
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#e8ebf2; --muted:#9aa4b4; --muted2:#7e8899;
+    --accent:#4f8cff; --accent2:#7c5cff;
+    --ok:#10b981; --warn:#eab308; --bad:#ef4444; --off:#6b7280;
+    --shadow:0 18px 40px -24px rgba(0,0,0,.62);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    font-size:14px; line-height:1.62; -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px 56px;overflow-x:clip}
+
+  /* ---------- 两种状态：未解锁只显公开态块，已解锁只显解锁后渲染出来的块 ---------- */
+  body[data-state="locked"] .only-unlocked{display:none !important}
+  body[data-state="unlocked"] .only-locked{display:none !important}
+
+  /* ---------- 顶栏（沿用看板风格） ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:22px 0 12px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+    background:rgba(79,140,255,.16);border:1px solid var(--line2);
+    font-size:21px;font-weight:800;letter-spacing:.5px;color:var(--text);
+  }
+  .brand-text{min-width:0}
+  .brand h1{margin:0;font-size:19px;font-weight:760;letter-spacing:.3px;line-height:1.25}
+  .brand p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+  .demo-badge{
+    font-size:11.5px;color:#cfe0ff;background:rgba(79,140,255,.12);
+    border:1px solid rgba(79,140,255,.30);border-radius:999px;padding:4px 11px;white-space:nowrap;
+  }
+
+  /* ---------- 模拟解锁开关 ---------- */
+  .switchbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px}
+  .switch{display:inline-flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:11px}
+  .sw-btn{
+    font:inherit;font-size:12.5px;line-height:1.5;color:var(--muted);background:transparent;
+    border:1px solid transparent;border-radius:8px;padding:5px 12px;cursor:pointer;white-space:nowrap;
+  }
+  .sw-btn:hover{color:var(--text)}
+  .sw-btn.active{color:var(--text);font-weight:650;background:rgba(79,140,255,.18);box-shadow:inset 0 0 0 1px var(--line2)}
+  .sw-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .switch-hint{font-size:11.5px;color:var(--muted2)}
+
+  /* ---------- 通用小节 ---------- */
+  .sec{margin-top:20px}
+  .sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;margin:0 2px 10px}
+  .sec-h h3{margin:0;font-size:15px;font-weight:640;letter-spacing:.2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sec-h h3::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--accent);display:inline-block}
+  .sec-h .hint{font-size:12px;color:var(--muted2)}
+  .zone-chip{font-size:10.5px;font-weight:620;padding:1px 8px;line-height:18px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+  .zone-public{color:#b7f5e0;background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.28)}
+  .zone-locked{color:#ffe6b0;background:rgba(234,179,8,.13);border-color:rgba(234,179,8,.28)}
+  .mini-tag{font-size:9.5px;line-height:15px;padding:0 5px;border-radius:999px;font-weight:600;white-space:nowrap;border:1px solid transparent;letter-spacing:0}
+  .mini-tag.pub{color:#7ee2c1;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.24)}
+  .mini-tag.lock{color:#ffe6b0;background:rgba(234,179,8,.11);border-color:rgba(234,179,8,.24)}
+
+  /* ---------- 未解锁：极简状态带（仅 北京时间 / 最近巡检 / 今日新增条数） ---------- */
+  .band-mini{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:12px 18px;display:grid;grid-template-columns:1.15fr 1fr .9fr;
+  }
+  .bm-cell{min-width:0;padding:0 16px;border-left:1px solid var(--line)}
+  .bm-cell:first-child{padding-left:0;border-left:0}
+  .bm-cell:last-child{padding-right:0}
+  .bm-v{display:flex;align-items:baseline;gap:5px;font-size:20px;font-weight:680;line-height:1.2;letter-spacing:-.2px;font-variant-numeric:tabular-nums;min-width:0}
+  .bm-v .sec{font-size:11.5px;font-weight:500;color:var(--muted2);letter-spacing:0}
+  .bm-v .unit{font-size:11.5px;font-weight:500;color:var(--muted)}
+  .bm-s{font-size:11.5px;color:var(--muted2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .locked-hint{margin-top:10px;font-size:12px;color:var(--muted2);line-height:1.6}
+
+  /* ---------- 今日带（解锁后完整铺开） ---------- */
+  .today-band{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px 18px;
+    display:grid;grid-template-columns:150px minmax(0,1.65fr) repeat(3,minmax(0,.72fr));
+  }
+  .tb-cell{min-width:0;padding:0 16px;border-left:1px solid var(--line)}
+  .tb-cell:first-child{padding-left:0;border-left:0}
+  .tb-cell:last-child{padding-right:0}
+  .tb-k{font-size:11.5px;color:var(--muted2);letter-spacing:.4px;display:flex;align-items:center;gap:5px;margin-bottom:6px;white-space:nowrap;min-width:0}
+  .tb-k .cnt{font-size:10.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:16px}
+
+  .clock{display:flex;align-items:baseline;gap:3px;font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;letter-spacing:.5px;line-height:1.1}
+  .clock .sec{font-size:13px;font-weight:500;color:var(--muted2);letter-spacing:0}
+  .clock-date{font-size:12.5px;color:var(--muted);margin-top:4px;white-space:nowrap}
+
+  .due-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .due{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:2px 10px;min-width:0}
+  .due-time{display:flex;flex-direction:column;gap:1px;font-size:13px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}
+  .due-time em{font-style:normal;font-size:10px;font-weight:500;color:var(--muted2)}
+  .due-main{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .due-name{font-size:13px;font-weight:560;color:var(--text);min-width:0;overflow-wrap:anywhere}
+  .due-kind{font-size:10px;padding:0 6px;line-height:17px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+  .k-remind{color:#ffe6b0;background:rgba(234,179,8,.13);border-color:rgba(234,179,8,.26)}
+  .k-todo{color:#cfe0ff;background:rgba(79,140,255,.13);border-color:rgba(79,140,255,.26)}
+  .k-open{color:#d9c8ff;background:rgba(168,85,247,.14);border-color:rgba(168,85,247,.28)}
+  .due-cd{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .due.is-past .due-cd{color:var(--muted2)}
+
+  .stat-v{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:680;line-height:1.2;letter-spacing:-.2px;font-variant-numeric:tabular-nums;min-width:0}
+  .stat-v .unit{font-size:12px;font-weight:500;color:var(--muted);margin-left:-2px}
+  .stat-v .spark{margin-left:auto;flex:0 0 auto}
+  .stat-s{font-size:11.5px;color:var(--muted2);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat-s .up{color:var(--ok);font-weight:600}
+  .spark{width:54px;height:19px;display:block}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(16,185,129,.16);flex:0 0 auto;display:inline-block}
+  .bar{height:5px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:7px}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+  /* ---------- 解锁分界 ---------- */
+  .lockbar{
+    margin-top:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:9px 13px;border:1px dashed var(--line2);border-radius:12px;
+    background:rgba(255,255,255,.02);font-size:12px;color:var(--muted);line-height:1.5;
+  }
+  .lockbar .lk{font-size:13px;line-height:1}
+  .lockbar b{color:var(--text);font-weight:620}
+
+  /* ---------- 周进度小结 ---------- */
+  .week-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-bottom:12px;
+  }
+  .week-big{margin:0;font-size:15.5px;font-weight:600}
+  .week-big b{font-size:24px;font-weight:720;margin:0 3px;font-variant-numeric:tabular-nums}
+  .week-sub{margin:3px 0 0;font-size:12px;color:var(--muted)}
+  .week-sub .up{color:var(--ok);font-weight:600}
+  .week-chart{display:flex;align-items:flex-end;gap:10px}
+  .wday{display:flex;flex-direction:column;align-items:center;gap:4px;width:24px}
+  .wnum{font-style:normal;font-size:10px;color:var(--muted2);line-height:1;min-height:10px;font-variant-numeric:tabular-nums}
+  .wbar{width:14px;border-radius:5px 5px 3px 3px;background:rgba(79,140,255,.42);min-height:4px;display:block}
+  .wday.today .wbar{background:var(--accent)}
+  .wday.future .wbar{background:rgba(255,255,255,.09)}
+  .wday span{font-size:10.5px;color:var(--muted2)}
+  .wday.today span{color:var(--text);font-weight:650}
+  .wday.future span{opacity:.7}
+
+  /* ---------- 任务卡 ---------- */
+  .tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .task{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:15px 18px 13px;min-width:0;display:flex;flex-direction:column;gap:10px;
+  }
+  .task.blocked{border-color:rgba(239,68,68,.30)}
+  .task-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .task-title-wrap{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .task-title{margin:0;font-size:15.5px;font-weight:680;line-height:1.35;overflow-wrap:anywhere}
+  .task-prog{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .task-prog-txt{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}
+  .task-prog-txt b{font-size:12px;font-weight:640;white-space:nowrap}
+  .task-prog-txt span{font-size:10.5px;color:var(--muted2);font-variant-numeric:tabular-nums}
+  .ring{width:36px;height:36px;flex:0 0 auto;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:3.2}
+  .ring .trk{stroke:rgba(255,255,255,.09)}
+  .ring .val{stroke:var(--accent);stroke-linecap:round}
+  .ring.green .val{stroke:var(--ok)}
+  .ring.yellow .val{stroke:var(--warn)}
+  .ring.red .val{stroke:var(--bad)}
+
+  .status-tag{font-size:10.5px;font-weight:650;padding:1px 8px;border-radius:999px;line-height:18px;white-space:nowrap;letter-spacing:.2px;border:1px solid transparent}
+  .st-blue{color:#bcd4ff;background:rgba(79,140,255,.15);border-color:rgba(79,140,255,.30)}
+  .st-green{color:#b7f5e0;background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.28)}
+  .st-yellow{color:#ffe6b0;background:rgba(234,179,8,.15);border-color:rgba(234,179,8,.30)}
+  .st-red{color:#ffc9c9;background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.34)}
+
+  .subs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .sub{display:flex;align-items:flex-start;gap:8px;font-size:12.8px;line-height:1.5;color:var(--muted);min-width:0}
+  .sub .ic{flex:0 0 auto;width:16px;height:16px;border-radius:5px;display:grid;place-items:center;font-size:10px;font-weight:700;margin-top:1px;line-height:1}
+  .sub.done{color:var(--muted2)}
+  .sub.done .ic{background:rgba(16,185,129,.15);color:#7ee2c1;border:1px solid rgba(16,185,129,.28)}
+  .sub.open{color:var(--text)}
+  .sub.open .ic{border:1px solid var(--line2);color:transparent}
+  .sub.blocked{color:#ffc9c9}
+  .sub.blocked .ic{background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.34);color:#ffb4b4}
+  .sub-txt{min-width:0;overflow-wrap:anywhere}
+  .sub-note{font-size:10.5px;color:#ffb4b4;white-space:nowrap;margin-left:4px}
+  .task-foot{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;font-size:11px;color:var(--muted2);border-top:1px solid var(--line);padding-top:9px;margin-top:1px}
+
+  /* ---------- 六个席位状态灯 ---------- */
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .lamp{width:9px;height:9px;border-radius:50%;flex:0 0 auto;display:inline-block}
+  .lamp.online{background:var(--ok);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+  .lamp.busy{background:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.18)}
+  .lamp.idle{background:var(--warn);box-shadow:0 0 0 3px rgba(234,179,8,.15)}
+  .lamp.off{background:var(--off);box-shadow:0 0 0 3px rgba(107,114,128,.16)}
+  .seats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  .seat{background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:12px 13px;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .seat-top{display:flex;align-items:center;gap:7px;min-width:0}
+  .seat-name{font-size:13px;font-weight:650;white-space:nowrap}
+  .seat-st{margin-left:auto;font-size:10.5px;font-weight:620;white-space:nowrap}
+  .seat-st.online{color:#7ee2c1}
+  .seat-st.busy{color:#bcd4ff}
+  .seat-st.idle{color:#ffe6b0}
+  .seat-st.off{color:var(--muted2)}
+  .seat-role{font-size:11px;color:var(--muted2)}
+  .seat-act{font-size:11.5px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+
+  /* ---------- 页脚 ---------- */
+  .foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted2);line-height:1.7}
+
+  /* ---------- 很轻的淡入（尊重减少动态偏好） ---------- */
+  @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:rise .38s ease both}
+  .d1{animation-delay:.05s}
+  .d2{animation-delay:.10s}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+  }
+
+  /* ---------- 中等宽度 ---------- */
+  @media (max-width:1080px){
+    .today-band{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;padding:14px 16px}
+    .tb-cell{padding:0;border-left:0}
+    .tb-now{grid-column:span 1}
+    .tb-due{grid-column:span 2}
+    .tb-stat{padding-top:12px;border-top:1px solid var(--line)}
+    .seats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+
+  /* ---------- 手机 390px ---------- */
+  @media (max-width:640px){
+    .wrap{padding:0 16px 40px}
+    .topbar{padding:16px 0 10px;gap:10px}
+    .logo{width:40px;height:40px;font-size:19px}
+    .brand h1{font-size:17px}
+    .brand p{font-size:11.5px}
+    .demo-badge{font-size:11px}
+    .switchbar{margin-bottom:10px;gap:8px}
+    .sw-btn{font-size:12px;padding:5px 10px}
+
+    .band-mini{grid-template-columns:1fr 1fr;padding:12px 14px;gap:12px 0}
+    .bm-cell{padding:0 12px}
+    .bm-clock{grid-column:span 2;padding:0 0 10px;border-left:0;border-bottom:1px solid var(--line)}
+    .bm-stat{padding:0 12px;border-left:1px solid var(--line)}
+    .bm-stat.first{padding-left:0;border-left:0}
+    .bm-v{font-size:19px}
+
+    .today-band{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:14px}
+    .tb-now{grid-column:span 2}
+    .tb-due{grid-column:span 2;padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .tb-stat{padding-top:0;border-top:0}
+    .tb-d1{grid-column:span 2}
+    .clock{font-size:28px}
+    .stat-v{font-size:19px}
+    .spark{width:46px;height:17px}
+
+    .week-card{padding:13px 14px;gap:12px}
+    .week-big{font-size:14.5px}
+    .week-big b{font-size:22px}
+    .week-chart{gap:8px}
+
+    .tasks{grid-template-columns:1fr}
+    .task{padding:13px 14px 12px}
+    .task-title{font-size:15px}
+    .ring{width:32px;height:32px}
+    .task-prog-txt b{font-size:11.5px}
+
+    .seats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .seat{padding:11px 12px}
+  }
+  @media (max-width:359px){
+    .due{grid-template-columns:42px minmax(0,1fr)}
+    .due-cd{grid-column:2}
+    .stat-v{font-size:17px}
+    .seats{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body data-state="locked">
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">7</div>
+      <div class="brand-text">
+        <h1>看板 · 首页</h1>
+        <p>活力示意页 · 今日带 + 任务进度 + 席位灯</p>
+      </div>
+    </div>
+    <span class="demo-badge">示意页 · 样例数据 · 不接接口</span>
+  </header>
+
+  <!-- 模拟解锁开关：只用于对比两种状态 -->
+  <div class="switchbar">
+    <div class="switch" role="group" aria-label="模拟解锁开关（非真实门禁）">
+      <button type="button" class="sw-btn active" data-state="locked" aria-pressed="true">🔒 未解锁</button>
+      <button type="button" class="sw-btn" data-state="unlocked" aria-pressed="false">🔓 已解锁</button>
+    </div>
+    <span class="switch-hint">模拟开关：切换对比公开态 / 解锁态，不是真实门禁</span>
+  </div>
+
+  <!-- ================= 今日带（公开区，打开即渲染，无点击加载） ================= -->
+  <section class="sec anim" style="margin-top:6px" aria-label="今日带">
+    <div class="sec-h">
+      <h3>今日带 <span class="zone-chip zone-public">公开区 · 打开即显示</span></h3>
+      <span class="hint only-locked">未解锁：只露 3 项聚合状态，读不出内容</span>
+      <span class="hint only-unlocked">已解锁：整条今日带完整铺开（自动渲染）</span>
+    </div>
+
+    <!-- 未解锁：极简状态带 -->
+    <div class="band-mini only-locked">
+      <div class="bm-cell bm-clock">
+        <div class="tb-k">北京时间</div>
+        <div class="bm-v"><span data-clock>06:50</span><span class="sec" data-clock-sec>:00</span></div>
+        <div class="bm-s" data-date>12月18日 · 周五</div>
+      </div>
+      <div class="bm-cell bm-stat first">
+        <div class="tb-k">最近巡检</div>
+        <div class="bm-v"><span class="live-dot" aria-hidden="true"></span>3 分钟前</div>
+        <div class="bm-s">06:47</div>
+      </div>
+      <div class="bm-cell bm-stat">
+        <div class="tb-k">今日新增</div>
+        <div class="bm-v"><span data-roll="12">12</span><span class="unit">条</span></div>
+        <div class="bm-s">公开态只显示计数</div>
+      </div>
+    </div>
+    <div class="locked-hint only-locked">🔒 解锁后自动显示：完整今日带（今天到点的事 · D1 用量）· 任务进度 · 席位状态</div>
+  </section>
+
+  <!-- 解锁后由脚本一次性渲染下面全部内容（未解锁时这里为空） -->
+  <div id="unlockedZone"></div>
+
+  <footer class="foot">
+    本页是纯静态示意图：所有数字、任务与席位均为样例，仅用于看效果；不调用任何接口，不读取真实数据，不改动线上看板。
+    <br>未解锁态只显示 3 项聚合状态；已解锁态在页面内直接渲染完整今日带、任务进度与席位状态（顶部开关仅作模拟）。
+    <br>看板活力示意 · vitality-demo.html · 2026-12-18
+  </footer>
+
+</div>
+
+<!-- ================= 解锁区模板：解锁后整块插入 ================= -->
+<template id="unlockedTpl">
+
+  <!-- 完整今日带 -->
+  <div class="today-band" role="region" aria-label="完整今日带">
+    <div class="tb-cell tb-now">
+      <div class="tb-k">现在 · 北京时间 <span class="mini-tag pub">公开</span></div>
+      <div class="clock"><span data-clock>06:50</span><span class="sec" data-clock-sec>:00</span></div>
+      <div class="clock-date" data-date>12月18日 · 周五</div>
+    </div>
+
+    <div class="tb-cell tb-due">
+      <div class="tb-k">今天到点 <span class="cnt">3 件</span><span class="mini-tag lock">解锁</span></div>
+      <ul class="due-list">
+        <li class="due" data-in="140">
+          <span class="due-time"><span class="t-main">09:10</span><em class="t-sub">今天</em></span>
+          <span class="due-main">
+            <span class="due-name">资产续费提醒</span>
+            <span class="due-kind k-remind">提醒</span>
+          </span>
+          <span class="due-cd">还有 2 小时 20 分</span>
+        </li>
+        <li class="due" data-in="420">
+          <span class="due-time"><span class="t-main">13:50</span><em class="t-sub">今天</em></span>
+          <span class="due-main">
+            <span class="due-name">日历待办到点提醒</span>
+            <span class="due-kind k-todo">待办</span>
+          </span>
+          <span class="due-cd">还有 7 小时 0 分</span>
+        </li>
+        <li class="due" data-in="3150">
+          <span class="due-time"><span class="t-main">10:00</span><em class="t-sub">12-20</em></span>
+          <span class="due-main">
+            <span class="due-name">演唱会开票倒计时</span>
+            <span class="due-kind k-open">开票</span>
+          </span>
+          <span class="due-cd">还有 2 天 4 小时</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="tb-cell tb-stat">
+      <div class="tb-k">最近巡检 <span class="mini-tag pub">公开</span></div>
+      <div class="stat-v"><span class="live-dot" aria-hidden="true"></span><span>3 分钟前</span></div>
+      <div class="stat-s">06:47 · 抓取正常</div>
+    </div>
+
+    <div class="tb-cell tb-stat">
+      <div class="tb-k">今日新增 <span class="mini-tag pub">公开</span></div>
+      <div class="stat-v">
+        <span data-roll="12">12</span><span class="unit">条</span>
+        <svg class="spark" viewBox="0 0 64 22" aria-hidden="true">
+          <polyline points="2,19 12,12 22,16.7 32,7.3 42,14.3 52,9.7 62,3" fill="none" stroke="#4f8cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="62" cy="3" r="2.2" fill="#4f8cff"/>
+        </svg>
+      </div>
+      <div class="stat-s">较昨日 <span class="up">+4</span> · 近 7 天 63 条</div>
+    </div>
+
+    <div class="tb-cell tb-stat tb-d1">
+      <div class="tb-k">D1 当日已用行数 <span class="mini-tag lock">解锁</span></div>
+      <div class="stat-v">
+        <span data-roll="3.2" data-decimals="1">3.2</span><span class="unit">%</span>
+        <svg class="spark" viewBox="0 0 64 22" aria-hidden="true">
+          <polyline points="2,19 12,12.5 22,16.2 32,5 42,10.6 52,13.4 62,8.7" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="62" cy="8.7" r="2.2" fill="#10b981"/>
+        </svg>
+      </div>
+      <div class="bar" aria-hidden="true"><i style="width:3.2%"></i></div>
+      <div class="stat-s">3,240 / 100,000 行</div>
+    </div>
+  </div>
+
+  <!-- 解锁分界 -->
+  <div class="lockbar" role="note">
+    <span class="lk" aria-hidden="true">🔓</span>
+    <span><b>已解锁</b> · 以下任务进度与席位状态只在解锁后渲染（示意页里未解锁时这段不进页面；真实看板的公开态同样不下发任务标题、卡点、分支这类内容）。</span>
+  </div>
+
+  <!-- ================= 2. 任务进度（解锁区） ================= -->
+  <section class="sec" aria-label="任务进度">
+    <div class="sec-h">
+      <h3>任务进度 <span class="zone-chip zone-locked">解锁区 · 需访问密码</span></h3>
+      <span class="hint">示意 · 样例任务与进度</span>
+    </div>
+
+    <!-- 周进度小结 -->
+    <div class="week-card">
+      <div>
+        <p class="week-big">这周完成了 <b data-roll="7">7</b> 件</p>
+        <p class="week-sub">上周 5 件 · <span class="up">多 2 件</span> · 今天 +2</p>
+      </div>
+      <div class="week-chart" role="img" aria-label="本周每日完成数：周一 1 件、周二 2 件、周三 1 件、周四 1 件、周五 2 件">
+        <div class="wday"><em class="wnum">1</em><i class="wbar" style="height:22px"></i><span>一</span></div>
+        <div class="wday"><em class="wnum">2</em><i class="wbar" style="height:44px"></i><span>二</span></div>
+        <div class="wday"><em class="wnum">1</em><i class="wbar" style="height:22px"></i><span>三</span></div>
+        <div class="wday"><em class="wnum">1</em><i class="wbar" style="height:22px"></i><span>四</span></div>
+        <div class="wday today"><em class="wnum">2</em><i class="wbar" style="height:44px"></i><span>五</span></div>
+        <div class="wday future"><em class="wnum">&nbsp;</em><i class="wbar" style="height:4px"></i><span>六</span></div>
+        <div class="wday future"><em class="wnum">&nbsp;</em><i class="wbar" style="height:4px"></i><span>日</span></div>
+      </div>
+    </div>
+
+    <!-- 任务卡 -->
+    <div class="tasks">
+
+      <!-- 卡 1 -->
+      <article class="task">
+        <div class="task-head">
+          <div class="task-title-wrap">
+            <span class="status-tag st-blue">进行中</span>
+            <h4 class="task-title">日历大卡整改</h4>
+          </div>
+          <div class="task-prog" aria-label="已完成 3/4，75%">
+            <div class="task-prog-txt"><b>已完成 3/4</b><span>75%</span></div>
+            <svg class="ring" viewBox="0 0 40 40" aria-hidden="true">
+              <circle class="trk" cx="20" cy="20" r="15.915"/>
+              <circle class="val" cx="20" cy="20" r="15.915" stroke-dasharray="75 25"/>
+            </svg>
+          </div>
+        </div>
+        <ul class="subs">
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">周一置首列，1 号前留白</span></li>
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">中西方节假日全表</span></li>
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">倒计时并入卡顶</span></li>
+          <li class="sub open"><span class="ic" aria-hidden="true">·</span><span class="sub-txt">跨午夜自动切月</span></li>
+        </ul>
+        <div class="task-foot"><span>席位 S4 · 更新 06:30</span><span>截止 12-19</span></div>
+      </article>
+
+      <!-- 卡 2 -->
+      <article class="task blocked">
+        <div class="task-head">
+          <div class="task-title-wrap">
+            <span class="status-tag st-red">阻塞</span>
+            <h4 class="task-title">看板 · 体验优化</h4>
+          </div>
+          <div class="task-prog" aria-label="已完成 2/5，40%">
+            <div class="task-prog-txt"><b>已完成 2/5</b><span>40%</span></div>
+            <svg class="ring red" viewBox="0 0 40 40" aria-hidden="true">
+              <circle class="trk" cx="20" cy="20" r="15.915"/>
+              <circle class="val" cx="20" cy="20" r="15.915" stroke-dasharray="40 60"/>
+            </svg>
+          </div>
+        </div>
+        <ul class="subs">
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">设备点阵底图补全</span></li>
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">设备列表加「维护人」列</span></li>
+          <li class="sub blocked"><span class="ic" aria-hidden="true">!</span><span class="sub-txt">时间轴改横向泳道<span class="sub-note">等数据源</span></span></li>
+          <li class="sub open"><span class="ic" aria-hidden="true">·</span><span class="sub-txt">演唱会页滑动回弹</span></li>
+          <li class="sub open"><span class="ic" aria-hidden="true">·</span><span class="sub-txt">行情增加电子产品选择</span></li>
+        </ul>
+        <div class="task-foot"><span>席位 S4 · 更新 05:55</span><span>被阻塞 1 项</span></div>
+      </article>
+
+      <!-- 卡 3 -->
+      <article class="task">
+        <div class="task-head">
+          <div class="task-title-wrap">
+            <span class="status-tag st-yellow">待复核</span>
+            <h4 class="task-title">项目圈子 · 后端迁移</h4>
+          </div>
+          <div class="task-prog" aria-label="已完成 5/6，83%">
+            <div class="task-prog-txt"><b>已完成 5/6</b><span>83%</span></div>
+            <svg class="ring yellow" viewBox="0 0 40 40" aria-hidden="true">
+              <circle class="trk" cx="20" cy="20" r="15.915"/>
+              <circle class="val" cx="20" cy="20" r="15.915" stroke-dasharray="83.3 16.7"/>
+            </svg>
+          </div>
+        </div>
+        <ul class="subs">
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">权限口径定稿</span></li>
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">核心接口与测试</span></li>
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">17 表结构草案</span></li>
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">迁移校验工具</span></li>
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">复核证据整理</span></li>
+          <li class="sub open"><span class="ic" aria-hidden="true">·</span><span class="sub-txt">真实库只读演练</span></li>
+        </ul>
+        <div class="task-foot"><span>席位 S2 · 更新 12-17 22:45</span><span>等确认后执行</span></div>
+      </article>
+
+      <!-- 卡 4 -->
+      <article class="task">
+        <div class="task-head">
+          <div class="task-title-wrap">
+            <span class="status-tag st-green">已完成</span>
+            <h4 class="task-title">热点简报链路</h4>
+          </div>
+          <div class="task-prog" aria-label="已完成 4/4，100%">
+            <div class="task-prog-txt"><b>已完成 4/4</b><span>100%</span></div>
+            <svg class="ring green" viewBox="0 0 40 40" aria-hidden="true">
+              <circle class="trk" cx="20" cy="20" r="15.915"/>
+              <circle class="val" cx="20" cy="20" r="15.915" stroke-dasharray="100 0"/>
+            </svg>
+          </div>
+        </div>
+        <ul class="subs">
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">15 点抓取</span></li>
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">22 点抓取</span></li>
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">去重与屏蔽词</span></li>
+          <li class="sub done"><span class="ic" aria-hidden="true">✓</span><span class="sub-txt">入库与计数</span></li>
+        </ul>
+        <div class="task-foot"><span>席位 S1 · 更新 06:10</span><span>今日两班已跑</span></div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ================= 3. 席位状态灯（解锁区） ================= -->
+  <section class="sec" aria-label="席位状态">
+    <div class="sec-h">
+      <h3>席位状态 <span class="zone-chip zone-locked">解锁区 · 需访问密码</span></h3>
+      <div class="legend" aria-label="状态统计">
+        <span><i class="lamp online"></i>在线 2</span>
+        <span><i class="lamp busy"></i>在忙 2</span>
+        <span><i class="lamp idle"></i>空闲 1</span>
+        <span><i class="lamp off"></i>离线 1</span>
+      </div>
+    </div>
+    <div class="seats">
+      <div class="seat">
+        <div class="seat-top"><i class="lamp online" aria-hidden="true"></i><span class="seat-name">席位 S1</span><span class="seat-st online">在线</span></div>
+        <div class="seat-role">主控 · 统筹</div>
+        <div class="seat-act">待命中，可接新任务</div>
+      </div>
+      <div class="seat">
+        <div class="seat-top"><i class="lamp busy" aria-hidden="true"></i><span class="seat-name">席位 S2</span><span class="seat-st busy">在忙</span></div>
+        <div class="seat-role">助理 · 复核</div>
+        <div class="seat-act">正在做：项目复核</div>
+      </div>
+      <div class="seat">
+        <div class="seat-top"><i class="lamp idle" aria-hidden="true"></i><span class="seat-name">席位 S3</span><span class="seat-st idle">空闲</span></div>
+        <div class="seat-role">助理 · 资料</div>
+        <div class="seat-act">空闲，可派单</div>
+      </div>
+      <div class="seat">
+        <div class="seat-top"><i class="lamp busy" aria-hidden="true"></i><span class="seat-name">席位 S4</span><span class="seat-st busy">在忙</span></div>
+        <div class="seat-role">执行 · 前端</div>
+        <div class="seat-act">正在做：看板体验优化</div>
+      </div>
+      <div class="seat">
+        <div class="seat-top"><i class="lamp off" aria-hidden="true"></i><span class="seat-name">席位 S5</span><span class="seat-st off">离线</span></div>
+        <div class="seat-role">执行 · 数据</div>
+        <div class="seat-act">离线，昨日 23:10 活跃</div>
+      </div>
+      <div class="seat">
+        <div class="seat-top"><i class="lamp online" aria-hidden="true"></i><span class="seat-name">席位 S6</span><span class="seat-st online">在线</span></div>
+        <div class="seat-role">执行 · 巡检</div>
+        <div class="seat-act">在线，等待派单</div>
+      </div>
+    </div>
+  </section>
+
+</template>
+
+<script>
+(function(){
+  var pad = function(n){ return String(n).padStart(2, '0'); };
+  var WEEK = '日一二三四五六';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var zone = document.getElementById('unlockedZone');
+  var tpl = document.getElementById('unlockedTpl');
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.sw-btn'));
+  var dueEls = [];
+
+  // 北京时间（Asia/Shanghai，UTC+8）：无论看的人在哪，都按北京时间显示
+  function beijingNow(){
+    var d = new Date();
+    return new Date(d.getTime() + (d.getTimezoneOffset() + 480) * 60000);
+  }
+
+  function bindDue(root){
+    dueEls = Array.prototype.slice.call(root.querySelectorAll('.due[data-in]'));
+    var now0 = beijingNow();
+    dueEls.forEach(function(li){
+      var off = parseInt(li.getAttribute('data-in'), 10) || 0;
+      var t = new Date(now0.getTime() + off * 60000);
+      li._target = t;
+      var tm = li.querySelector('.t-main');
+      var sub = li.querySelector('.t-sub');
+      if (tm) tm.textContent = pad(t.getHours()) + ':' + pad(t.getMinutes());
+      if (sub) sub.textContent = (t.toDateString() === now0.toDateString()) ? '今天' : pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+    });
+  }
+
+  function fmtCd(ms){
+    if (ms <= 0) return '已过';
+    var m = Math.floor(ms / 60000);
+    var h = Math.floor(m / 60);
+    var d = Math.floor(h / 24);
+    if (d > 0) return '还有 ' + d + ' 天 ' + (h % 24) + ' 小时';
+    if (h > 0) return '还有 ' + h + ' 小时 ' + (m % 60) + ' 分';
+    return '还有 ' + Math.max(1, m) + ' 分钟';
+  }
+
+  function tick(){
+    var now = beijingNow();
+    var hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    var ss = ':' + pad(now.getSeconds());
+    var dateTxt = (now.getMonth() + 1) + '月' + now.getDate() + '日 · 周' + WEEK[now.getDay()];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-clock]'), function(el){ el.textContent = hm; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-clock-sec]'), function(el){ el.textContent = ss; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-date]'), function(el){ el.textContent = dateTxt; });
+    dueEls.forEach(function(li){
+      if (!document.body.contains(li)) return;
+      var cd = li.querySelector('.due-cd');
+      var ms = li._target - now;
+      if (cd) cd.textContent = fmtCd(ms);
+      li.classList.toggle('is-past', ms <= 0);
+    });
+  }
+
+  // 数字轻滚一下（很克制；减少动态偏好下直接显示终值）
+  function runRoll(root){
+    if (reduce) return;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-roll]'), function(el){
+      var target = parseFloat(el.getAttribute('data-roll'));
+      var dec = parseInt(el.getAttribute('data-decimals') || '0', 10);
+      var dur = 560, t0 = null;
+      function step(ts){
+        if (t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur);
+        var e = 1 - Math.pow(1 - k, 3);
+        var v = target * e;
+        el.textContent = dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  function setState(s){
+    document.body.setAttribute('data-state', s);
+    btns.forEach(function(b){
+      var on = b.getAttribute('data-state') === s;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (s === 'unlocked') {
+      zone.innerHTML = '';
+      zone.appendChild(tpl.content.cloneNode(true));
+      bindDue(zone);
+      runRoll(zone);
+    } else {
+      zone.innerHTML = '';
+      dueEls = [];
+    }
+    tick();
+  }
+
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){ setState(b.getAttribute('data-state')); });
+  });
+
+  // 初始：未解锁（公开态）。页面上的极简带直接是 HTML，打开即渲染，不依赖脚本。
+  setState(document.body.getAttribute('data-state') || 'locked');
+  runRoll(document);
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
