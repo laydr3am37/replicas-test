@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>看板 · 活力示意页（今日带 + 任务进度）</title>
-<meta name="description" content="MR.7 的电脑端看板 · 活力示意页：今日带、任务进度与席位状态，纯静态样例数据，不接任何接口。">
+<title>Dashboard · Overview</title>
+<meta name="description" content="Personal dashboard preview: today strip, task progress and seat status, static sample data with no API calls.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.88em' font-size='86' font-weight='700' fill='%234f8cff' font-family='sans-serif'%3E7%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -293,58 +293,61 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">7</div>
       <div class="brand-text">
-        <h1>看板 · 首页</h1>
-        <p>活力示意页 · 今日带 + 任务进度 + 席位灯</p>
+        <h1><span class="only-locked">Dashboard · Overview</span><span class="only-unlocked">看板 · 首页</span></h1>
+        <p><span class="only-locked">Public Telemetry &amp; Status Feed</span><span class="only-unlocked">活力示意页 · 今日带 + 任务进度 + 席位灯</span></p>
       </div>
     </div>
-    <span class="demo-badge">示意页 · 样例数据 · 不接接口</span>
+    <span class="demo-badge"><span class="only-locked">Sample Data · Offline</span><span class="only-unlocked">示意页 · 样例数据 · 不接接口</span></span>
   </header>
 
   <!-- 模拟解锁开关：只用于对比两种状态 -->
   <div class="switchbar">
-    <div class="switch" role="group" aria-label="模拟解锁开关（非真实门禁）">
-      <button type="button" class="sw-btn active" data-state="locked" aria-pressed="true">🔒 未解锁</button>
-      <button type="button" class="sw-btn" data-state="unlocked" aria-pressed="false">🔓 已解锁</button>
+    <div class="switch" role="group" aria-label="Preview toggle (not a real lock)" id="stateSwitch">
+      <button type="button" class="sw-btn active" data-state="locked" aria-pressed="true"><span class="only-locked">🔒 Locked</span><span class="only-unlocked">🔒 未解锁</span></button>
+      <button type="button" class="sw-btn" data-state="unlocked" aria-pressed="false"><span class="only-locked">🔓 Unlocked</span><span class="only-unlocked">🔓 已解锁</span></button>
     </div>
-    <span class="switch-hint">模拟开关：切换对比公开态 / 解锁态，不是真实门禁</span>
+    <span class="switch-hint"><span class="only-locked">Preview toggle: switch between public and unlocked views</span><span class="only-unlocked">模拟开关：切换对比公开态 / 解锁态，不是真实门禁</span></span>
   </div>
 
   <!-- ================= 今日带（公开区，打开即渲染，无点击加载） ================= -->
-  <section class="sec anim" style="margin-top:6px" aria-label="今日带">
+  <section class="sec anim" style="margin-top:6px" aria-label="Today Strip" id="todayStrip">
     <div class="sec-h">
-      <h3>今日带 <span class="zone-chip zone-public">公开区 · 打开即显示</span></h3>
-      <span class="hint only-locked">未解锁：只露 3 项聚合状态，读不出内容</span>
+      <h3><span class="only-locked">Today Strip</span><span class="only-unlocked">今日带</span> <span class="zone-chip zone-public"><span class="only-locked">Public · Always visible</span><span class="only-unlocked">公开区 · 打开即显示</span></span></h3>
+      <span class="hint only-locked">Locked view: aggregate status only</span>
       <span class="hint only-unlocked">已解锁：整条今日带完整铺开（自动渲染）</span>
     </div>
 
     <!-- 未解锁：极简状态带 -->
     <div class="band-mini only-locked">
       <div class="bm-cell bm-clock">
-        <div class="tb-k">北京时间</div>
+        <div class="tb-k">Time (UTC+8)</div>
         <div class="bm-v"><span data-clock>06:50</span><span class="sec" data-clock-sec>:00</span></div>
-        <div class="bm-s" data-date>12月18日 · 周五</div>
+        <div class="bm-s" data-date data-lang="en">Dec 18 · Fri</div>
       </div>
       <div class="bm-cell bm-stat first">
-        <div class="tb-k">最近巡检</div>
-        <div class="bm-v"><span class="live-dot" aria-hidden="true"></span>3 分钟前</div>
+        <div class="tb-k">Last Check</div>
+        <div class="bm-v"><span class="live-dot" aria-hidden="true"></span>3 min ago</div>
         <div class="bm-s">06:47</div>
       </div>
       <div class="bm-cell bm-stat">
-        <div class="tb-k">今日新增</div>
-        <div class="bm-v"><span data-roll="12">12</span><span class="unit">条</span></div>
-        <div class="bm-s">公开态只显示计数</div>
+        <div class="tb-k">Today's Items</div>
+        <div class="bm-v"><span data-roll="12">12</span><span class="unit">items</span></div>
+        <div class="bm-s">Public count only</div>
       </div>
     </div>
-    <div class="locked-hint only-locked">🔒 解锁后自动显示：完整今日带（今天到点的事 · D1 用量）· 任务进度 · 席位状态</div>
+    <div class="locked-hint only-locked">🔒 Unlock to view today's schedule, D1 usage, task progress and seat status.</div>
   </section>
 
   <!-- 解锁后由脚本一次性渲染下面全部内容（未解锁时这里为空） -->
   <div id="unlockedZone"></div>
 
   <footer class="foot">
-    本页是纯静态示意图：所有数字、任务与席位均为样例，仅用于看效果；不调用任何接口，不读取真实数据，不改动线上看板。
+    <span class="only-locked">This page is a static preview: all figures, tasks, and seats are sample data, for visual reference only. It calls no APIs, reads no live data, and does not modify the production dashboard.
+    <br>The locked view shows only three aggregate metrics; the unlocked view renders the full today strip, task progress, and seat status directly on the page (the top toggle is for preview only).
+    <br>Dashboard Vitality Demo · vitality-demo.html · 2026-12-18</span>
+    <span class="only-unlocked">本页是纯静态示意图：所有数字、任务与席位均为样例，仅用于看效果；不调用任何接口，不读取真实数据，不改动线上看板。
     <br>未解锁态只显示 3 项聚合状态；已解锁态在页面内直接渲染完整今日带、任务进度与席位状态（顶部开关仅作模拟）。
-    <br>看板活力示意 · vitality-demo.html · 2026-12-18
+    <br>看板活力示意 · vitality-demo.html · 2026-12-18</span>
   </footer>
 
 </div>
@@ -608,6 +611,9 @@
 (function(){
   var pad = function(n){ return String(n).padStart(2, '0'); };
   var WEEK = '日一二三四五六';
+  var EN_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var EN_WEEK = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var PAGE_TITLE = { locked: 'Dashboard · Overview', unlocked: '看板 · 活力示意页（今日带 + 任务进度）' };
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var zone = document.getElementById('unlockedZone');
   var tpl = document.getElementById('unlockedTpl');
@@ -649,9 +655,12 @@
     var hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
     var ss = ':' + pad(now.getSeconds());
     var dateTxt = (now.getMonth() + 1) + '月' + now.getDate() + '日 · 周' + WEEK[now.getDay()];
+    var dateTxtEn = EN_MONTHS[now.getMonth()] + ' ' + now.getDate() + ' · ' + EN_WEEK[now.getDay()];
     Array.prototype.forEach.call(document.querySelectorAll('[data-clock]'), function(el){ el.textContent = hm; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-clock-sec]'), function(el){ el.textContent = ss; });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-date]'), function(el){ el.textContent = dateTxt; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-date]'), function(el){
+      el.textContent = (el.getAttribute('data-lang') === 'en') ? dateTxtEn : dateTxt;
+    });
     dueEls.forEach(function(li){
       if (!document.body.contains(li)) return;
       var cd = li.querySelector('.due-cd');
@@ -682,6 +691,12 @@
 
   function setState(s){
     document.body.setAttribute('data-state', s);
+    document.documentElement.lang = (s === 'locked') ? 'en' : 'zh-CN';
+    document.title = PAGE_TITLE[s] || PAGE_TITLE.locked;
+    var sw = document.getElementById('stateSwitch');
+    if (sw) sw.setAttribute('aria-label', (s === 'locked') ? 'Preview toggle (not a real lock)' : '模拟解锁开关（非真实门禁）');
+    var strip = document.getElementById('todayStrip');
+    if (strip) strip.setAttribute('aria-label', (s === 'locked') ? 'Today Strip' : '今日带');
     btns.forEach(function(b){
       var on = b.getAttribute('data-state') === s;
       b.classList.toggle('active', on);
