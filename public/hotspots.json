@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T21:05:00+08:00",
+  "generated_at": "2026-12-17T00:00:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -1539,6 +1539,123 @@
       "source": "微信公众号",
       "tags": [
         "开发者"
+      ]
+    },
+    {
+      "id": "hot-132",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-15",
+      "title": "爱诗科技发布PixVerse V7，登顶Artificial Analysis文生/图生视频双榜",
+      "summary": "爱诗科技12月15日发布新一代旗舰视频生成模型PixVerse V7，首次开放最高60秒连续音视频生成Beta模式，支持0.1秒级时间戳编排，480P图生视频生成30秒约百秒完成，发布当天登上Artificial Analysis文生视频、图生视频榜单第一。",
+      "url": "https://tech.ifeng.com/c/8yqK6r3plwJ",
+      "source": "凤凰网科技",
+      "tags": [
+        "AI视频"
+      ]
+    },
+    {
+      "id": "hot-133",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-17",
+      "title": "谷歌推出Gemini Live Duplex 1与Gemini Live 1实时语音模型",
+      "summary": "谷歌发布首个「全双工」实时语音模型Gemini Live Duplex 1与Gemini Live 1，可边看、边听、边说，支持实时打断与多模态交互；同期还发布了网络安全模型Gemini Titanium，在Chrome测试中发现140个此前未知漏洞。",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzY4MjMyNjIyNQ==&mid=2247490159&idx=3&sn=b98c6f44db6e3d1875160bd8bb44b5ec&chksm=f2a4f2cb1bccb0400318e3c3bc7458fd8eb5f088d6b347b60d84bc59b52d5ffa8ddc68b001b2&scene=27",
+      "source": "AI科技日报（微信公众号）",
+      "tags": [
+        "大模型"
+      ]
+    },
+    {
+      "id": "hot-134",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-15",
+      "title": "国行Apple智能正式上线，iPhone、iPad和Mac均可调用千问",
+      "summary": "12月15日苹果在中国正式上线Apple智能，随iOS 27.3、iPadOS 27.3和macOS 27.3更新推送，用户可通过Siri调用千问对照片或文档提问，也可在系统写作工具中使用「千问创作」，复杂任务可跳转千问APP继续处理。",
+      "url": "https://finance.eastmoney.com/a/202612153955156588.html",
+      "source": "东方财富网",
+      "tags": [
+        "苹果"
+      ]
+    },
+    {
+      "id": "hot-135",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-16",
+      "title": "字节火山引擎FORCE大会：Seedance 2.6发布，豆包大模型ARR超500亿元",
+      "summary": "12月16日火山引擎在上海举办FORCE原动力大会，发布视频生成模型Seedance 2.6、Seed 2.2 Turbo及世界模型Seed-World 1.0 Preview，Seedance 3.0预告在途；豆包日均Token调用量达400万亿，大模型业务ARR截至11月底突破500亿元。",
+      "url": "https://tech.ifeng.com/c/8ytzuvvoIez",
+      "source": "凤凰网科技",
+      "tags": [
+        "火山引擎"
+      ]
+    },
+    {
+      "id": "hot-136",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-16",
+      "title": "英伟达暂停向中国供应L20、RTX Pro 5000/5500/6000D等合规AI芯片",
+      "summary": "据路透社报道，英伟达已通知中国客户暂停多款符合美国出口管制要求的AI芯片出货，涉及L20、RTX Pro 5000、RTX Pro 6000D，并取消12月RTX Pro 5500的小批量交付计划；字节、阿里、腾讯此前合计订购逾300万片，标价超350亿美元。",
+      "url": "https://www.163.com/dy/article/LE93K6MP0553TKK8.html",
+      "source": "网易",
+      "tags": [
+        "芯片"
+      ]
+    },
+    {
+      "id": "hot-137",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-17",
+      "title": "微信上线「声音清晰度增强」功能，为听障人群提供助听服务",
+      "summary": "微信12月新版本推出「声音清晰度增强」功能，利用智能算法自动增强听障用户难以听清的频率，在语音消息和音视频通话等场景提供助听服务，此前微信还推出了支持14类方言的「方言转文字」能力。",
+      "url": "https://news.china.com/socialgd/10000169/20261217/50052503.html",
+      "source": "中华网",
+      "tags": [
+        "微信"
+      ]
+    },
+    {
+      "id": "hot-138",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-17",
+      "title": "2026年度十大网络流行语出炉：「夯」「烧心」「手搓」等上榜",
+      "summary": "《语言文字周报》编辑部12月10日发布2026年十大网络流行语：「夯」「烧心/不烧心」「老己」「幸福者退让」「大结果」「严肃XX」「纯过日子」「不吃压力」「奥德赛时期」「手搓」，多个热词出自AI短剧台词，可作年末盘点类选题素材。",
+      "url": "http://mp.weixin.qq.com/s?__biz=MjM5NDI1MDI0MA==&mid=2651351254&idx=5&sn=5224a501d2057a11e7047af13300dd64&chksm=bc6be84d9a950bd6523b08d631964319e96f43fcccf683d28c570295e1e7d3ed53271ce2a1f2&scene=27",
+      "source": "腾讯网（微信公众号）",
+      "tags": [
+        "流行语"
+      ]
+    },
+    {
+      "id": "hot-139",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-16",
+      "title": "12月16日小红书热搜词与热门话题榜单发布",
+      "summary": "本周小红书热词排行与上升榜更新，含全类目热搜词总榜、上升榜及穿搭类目榜单，实操时可将热搜词融入标题、把流量话题添加到正文，是每周选题与标题优化的现成素材库。",
+      "url": "http://mp.weixin.qq.com/s?sn=bd1e350c593ac18f5926374fdcaaf382&mid=2247499245&chksm=c300574ef477de587aac0857743c92ca37b944a2e7b840b44400e6d8f6e6f5697a199fc44990&idx=3&__biz=Mzk0NjY1MTA4NA==&scene=27",
+      "source": "腾讯网（微信公众号）",
+      "tags": [
+        "小红书"
+      ]
+    },
+    {
+      "id": "hot-140",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-15",
+      "title": "小红书把过半流量分给千粉以下素人，抖音算法转向收藏与停留",
+      "summary": "行业观察指出：小红书将超过一半流量分给1000粉以下素人但加大打击同质化内容，抖音和小红书算法转向收藏、停留、评论等深层指标，视频号发力短视频带货并重点评估内容力，做号打法需要跟着平台规则升级。",
+      "url": "https://www.163.com/dy/article/LE6R75AL0511DBV1.html",
+      "source": "网易",
+      "tags": [
+        "平台算法"
       ]
     }
   ]
