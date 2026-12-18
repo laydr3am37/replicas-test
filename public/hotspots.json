@@ -1,5 +1,9 @@
 {
+<<<<<<< Updated upstream
   "generated_at": "2026-12-17T00:00:00+08:00",
+=======
+  "generated_at": "2026-12-18T00:00:00+08:00",
+>>>>>>> Stashed changes
   "source": "dashboard/data.json",
   "items": [
     {
@@ -1347,6 +1351,7 @@
       ]
     },
     {
+<<<<<<< Updated upstream
       "id": "hot-117",
       "cat": "hot",
       "topic": "AI工具",
@@ -1656,6 +1661,122 @@
       "source": "网易",
       "tags": [
         "平台算法"
+=======
+      "id": "hot-141",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-18",
+      "title": "Claude 桌面端上线 Quick Write：在任意软件里说话就出字",
+      "summary": "Anthropic 12月17日面向 Claude 桌面端（Mac/Windows/Linux）上线测试版 Quick Write。用户在几乎任何应用或网页的输入位置按住快捷键口述，文字直接落到光标处，无需复制粘贴，Claude 还会自动整理语序；支持60多种语言，需手动开启，面向 Pro/Max/Ultra 订阅用户。信息差：AI 从对话框搬进了所有软件。",
+      "url": "http://finance.sina.com.cn/stock/zqgd/2026-12-18/doc-inkepnxk3134212.shtml",
+      "source": "新浪财经",
+      "tags": [
+        "效率工具"
+      ]
+    },
+    {
+      "id": "hot-142",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-18",
+      "title": "Mistral 5 Nano/Flash 开放权重：4221亿参数，单卡 H100 能跑",
+      "summary": "Mistral 12月17日发布 Mistral 5 Nano 与 Flash 预览版并公开权重，与英伟达 Nemotron 团队联合预训练。Nano 总参952亿、激活67亿，单张 H100/H200 可跑；Flash 总参4221亿、激活241亿，主打编程与智能体任务；均支持100万词元上下文与图像输入，权重已上线 Hugging Face。信息差：同等智能水平下自建成本再降一档。",
+      "url": "https://www.163.com/dy/article/LEE6IU2M0556FFMO.html",
+      "source": "网易科技",
+      "tags": [
+        "开源模型"
+      ]
+    },
+    {
+      "id": "hot-143",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-17",
+      "title": "腾讯混元 Hy Image 3.5：透明图、组图直出，主打精准编辑",
+      "summary": "12月17日腾讯混元发布 Hy Image 3.5，新增透明图生成、组图生成、视觉指代三项生产级功能，支持最高2K输出、单次最多5张参考图，内部盲测综合能力较9月预览版提升超30%，已上线元宝、WorkBuddy 等入口。可直接用于电商主图、PPT 配图批量出图。",
+      "url": "https://www.ithome.com/1/043/296.htm",
+      "source": "IT之家",
+      "tags": [
+        "生图工具"
+      ]
+    },
+    {
+      "id": "hot-144",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-17",
+      "title": "Meta Muse Video 2 登顶 Arena 三项视频榜，最长30秒带声音",
+      "summary": "当地时间16日 Meta 发布 Muse Video 2 与 Muse Image 2：视频支持4至30秒 720p，并同步生成对白、音效，Arena 三项视频榜全部第一，Artificial Analysis 六项中拿下五项；已通过 Meta Model API 开放，视频按每秒0.08美元计费，并将接入 Instagram、WhatsApp、Meta AI。",
+      "url": "https://www.ithome.com/1/043/500.htm",
+      "source": "IT之家",
+      "tags": [
+        "视频生成"
+      ]
+    },
+    {
+      "id": "hot-145",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-18",
+      "title": "一桶碎纸20分钟被 AI 拼回，“碎纸机还有用吗”刷屏",
+      "summary": "海外开发者 Thijs 把4份文件送进 P-4 级交叉切割碎纸机，只给 GPT-6.3 Astra 一张纸屑俯拍图，约20分钟被拼回，相关视频播放超2400万，12月18日仍在中文社媒持续发酵。可切角度：办公室文件销毁流程、打码与遮挡是否还安全、企业保密制度要不要改。",
+      "url": "https://k.sina.cn/article_7857201856_1d45362c001908xgvi.html",
+      "source": "新浪科技",
+      "tags": [
+        "隐私焦虑"
+      ]
+    },
+    {
+      "id": "hot-146",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-18",
+      "title": "2027 春晚吉祥物“三只吉羊”亮相，生肖营销进入倒计时",
+      "summary": "12月17日中央广播电视总台发布 2027 春晚吉祥物“美绵绵”“祥绵绵”“善绵绵”，取“美、祥、善”三字呼应“三阳开泰”，其中“善绵绵”首次与潮玩 IP 合作。可切角度：羊年文创与生肖联名、品牌借势节点、春节档内容提前40天备货。",
+      "url": "https://www.jfdaily.com/sgh/detail?id=4114480",
+      "source": "上观新闻",
+      "tags": [
+        "节庆营销"
+      ]
+    },
+    {
+      "id": "hot-147",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-17",
+      "title": "TikTok 被欧盟罚 19.1 亿欧元，约合137亿元",
+      "summary": "12月17日欧盟委员会依据《数字服务法》认定 TikTok 的成瘾性设计与算法未充分评估未成年人风险，开出19.1亿欧元（约137亿元）罚单，为 DSA 生效以来最高金额；TikTok 称决定基于“政治原因而非客观证据”，将向欧盟法院上诉。可切角度：出海内容合规、未成年人模式、算法透明度。",
+      "url": "https://www.163.com/dy/article/LECHQDG2051481US.html",
+      "source": "网易",
+      "tags": [
+        "平台规则"
+      ]
+    },
+    {
+      "id": "hot-148",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-18",
+      "title": "海南入境免签国家增至108个，12月18日起实施",
+      "summary": "国家移民管理局12月17日发布6项支持海南自贸港措施，12月18日起新增摩尔多瓦、老挝等20国公民免签入境海南，海南政策适用国增至81个，叠加全国性免签共108国。可切角度：元旦春节海南入境游、免税与酒店预订、小语种导游缺口。",
+      "url": "https://www.xinhuanet.com/politics/20261217/d7e4fe79b98d4d559966371d760b6bc3/c.html",
+      "source": "新华网",
+      "tags": [
+        "出行政策"
+      ]
+    },
+    {
+      "id": "hot-149",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-17",
+      "title": "无问芯穹开源 EvoInf，让 Agent 自己优化国产芯片",
+      "summary": "12月17日无问芯穹发起 EvoInf 开源社区，首批开源 EvoKernel、EvoInfer、EvoEngine 三个 Agent 项目，覆盖底层算子优化、端到端推理优化与专属推理引擎，并同步完成昇腾、沐曦、海光、摩尔线程四大国产平台 Day0 适配，走“国模优化国芯”路线。",
+      "url": "https://www.cnr.cn/tech/techgd/20261217/t20261217_527907579.shtml",
+      "source": "央广网",
+      "tags": [
+        "软硬协同"
+>>>>>>> Stashed changes
       ]
     }
   ]
