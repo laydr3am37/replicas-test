@@ -1,9 +1,5 @@
 {
-<<<<<<< Updated upstream
-  "generated_at": "2026-12-17T00:00:00+08:00",
-=======
-  "generated_at": "2026-12-18T00:00:00+08:00",
->>>>>>> Stashed changes
+  "generated_at": "2026-12-18T22:30:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -1351,7 +1347,6 @@
       ]
     },
     {
-<<<<<<< Updated upstream
       "id": "hot-117",
       "cat": "hot",
       "topic": "AI工具",
@@ -1661,7 +1656,9 @@
       "source": "网易",
       "tags": [
         "平台算法"
-=======
+      ]
+    },
+    {
       "id": "hot-141",
       "cat": "hot",
       "topic": "AI工具",
@@ -1776,7 +1773,6 @@
       "source": "央广网",
       "tags": [
         "软硬协同"
->>>>>>> Stashed changes
       ]
     }
   ]
