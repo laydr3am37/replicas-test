@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>需求任务板 · 示意预览（解锁后可见）</title>
-<meta name="description" content="任务板模块示意：公开部分只有解锁入口，真实任务数据在解锁区，由看板 PIN 解锁后从 KV 私有接口读取。">
+<title>Task Board · Preview (unlocked view)</title>
+<meta name="description" content="Task board module preview: the public view only shows an unlock gate; real task data lives in the unlocked area and is read from the private KV API after unlocking with the dashboard PIN.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📋</text></svg>">
 <style>
   :root{
@@ -263,6 +263,9 @@
 
   /* ---------- 解锁门 / 示意数据提示 ---------- */
   [hidden]{display:none !important}
+  /* 默认锁定态英文界面：未解锁显示英文，点示例预览 / 解锁后整页切回中文 */
+  body.is-locked .only-unlocked{display:none !important}
+  body:not(.is-locked) .only-locked{display:none !important}
   .lock-gate{
     margin:22px auto 8px;max-width:560px;padding:30px 22px 26px;text-align:center;
     background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
@@ -373,7 +376,7 @@
 
   <header class="topbar" id="topbar">
     <div class="brand">
-      <div class="logo" aria-label="看板 LOGO">
+      <div class="logo" aria-label="Dashboard logo" id="brandLogo">
         <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="mr7g" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
@@ -388,8 +391,8 @@
         </svg>
       </div>
       <div class="brand-text">
-        <h1>需求任务板</h1>
-        <p>拖拽排优先级 · 示意数据 · 接真实数据需解锁</p>
+        <h1><span class="only-locked">Task Board</span><span class="only-unlocked">需求任务板</span></h1>
+        <p><span class="only-locked">Drag to prioritize · Sample data · Unlock for real data</span><span class="only-unlocked">拖拽排优先级 · 示意数据 · 接真实数据需解锁</span></p>
       </div>
     </div>
     <div class="top-actions" id="topActions" hidden>
@@ -404,13 +407,13 @@
     <span class="tag">示意数据</span>以下卡片<b>全部是示例占位</b>，仅用于演示拖拽排序、推荐与外援评估；<b>真实任务数据在解锁区</b>（接真实数据需解锁），本页不含也不展示任何真实任务。
   </div>
 
-  <section class="lock-gate" id="lockGate" aria-label="解锁入口">
+  <section class="lock-gate" id="lockGate" aria-label="Unlock gate">
     <div class="lock-ico" aria-hidden="true">🔒</div>
-    <h2>🔒 解锁后查看任务板</h2>
-    <p>这里是任务板的解锁入口。公开状态下不渲染任何卡片正文；你在看板用 PIN 解锁后，才会从私有接口读取真实任务与优先级排序。</p>
-    <div class="lock-note">示意数据 · 接真实数据需解锁</div><br>
-    <button class="btn primary" id="demoUnlockBtn" type="button">查看界面示意（示例数据）</button>
-    <p class="lock-tip">点上面的按钮只会打开本页内置的示例卡片，不会请求或展示任何真实数据。</p>
+    <h2><span class="only-locked">🔒 Unlock to view the task board</span><span class="only-unlocked">🔒 解锁后查看任务板</span></h2>
+    <p><span class="only-locked">This is the task board's unlock gate. No card content is rendered in the public view; after you unlock with the dashboard PIN, real tasks and priority order are read from the private API.</span><span class="only-unlocked">这里是任务板的解锁入口。公开状态下不渲染任何卡片正文；你在看板用 PIN 解锁后，才会从私有接口读取真实任务与优先级排序。</span></p>
+    <div class="lock-note"><span class="only-locked">Sample data · Unlock for real data</span><span class="only-unlocked">示意数据 · 接真实数据需解锁</span></div><br>
+    <button class="btn primary" id="demoUnlockBtn" type="button"><span class="only-locked">View UI preview (sample data)</span><span class="only-unlocked">查看界面示意（示例数据）</span></button>
+    <p class="lock-tip"><span class="only-locked">The button above only opens the built-in sample cards on this page — no real data is requested or shown.</span><span class="only-unlocked">点上面的按钮只会打开本页内置的示例卡片，不会请求或展示任何真实数据。</span></p>
   </section>
 
   <section class="hintbar" id="hintbar" aria-label="排序说明" hidden>
@@ -421,9 +424,11 @@
   <main id="board" aria-label="需求任务列表" hidden></main>
 
   <footer class="foot">
-    示意数据截至 <span id="dataDate">2026-12-18</span> · 本页为独立静态示意页（<code>tasks.html</code> + <code>tasks.json</code>，全部为示例占位），不读写服务器 ·
+    <span class="only-locked">Sample data as of <span id="dataDateEn">2026-12-18</span> · This is a standalone static preview page (<code>tasks.html</code> + <code>tasks.json</code>, all sample placeholders); it reads from and writes to no server ·
+    Real tasks, ordering results and blockers will later be read and written via the private KV API after unlocking with the dashboard PIN, and are never committed to the public repo ·
+    This page provides no access to any real data</span><span class="only-unlocked">示意数据截至 <span id="dataDate">2026-12-18</span> · 本页为独立静态示意页（<code>tasks.html</code> + <code>tasks.json</code>，全部为示例占位），不读写服务器 ·
     真实任务、排序结果与卡点将来由看板 PIN 解锁后从 KV 私有接口读取与写回，不会提交进公开仓 ·
-    本页不提供任何真实数据入口
+    本页不提供任何真实数据入口</span>
   </footer>
 </div>
 
@@ -1154,9 +1159,22 @@
      2) 解锁后从 KV 私有接口（看板 PIN 会话 token）读取真实任务 tasks / order / edits / cares；
      3) 排序、状态、卡点与外援选择写回 KV 私有接口，localStorage 只做本机缓存；
      4) 排序结果不提交进公开仓。 */
+  var TITLE_ZH = '需求任务板 · 示意预览（解锁后可见）';
+  var TITLE_EN = 'Task Board · Preview (unlocked view)';
+  var DESC_ZH = '任务板模块示意：公开部分只有解锁入口，真实任务数据在解锁区，由看板 PIN 解锁后从 KV 私有接口读取。';
+  var DESC_EN = 'Task board module preview: the public view only shows an unlock gate; real task data lives in the unlocked area and is read from the private KV API after unlocking with the dashboard PIN.';
+
   function setLocked(locked){
     state.unlocked = !locked;
     document.body.classList.toggle('is-locked', locked);
+    /* 默认锁定态 = 英文界面；点示例预览 / 解锁后整页切回中文 */
+    document.documentElement.lang = locked ? 'en' : 'zh-CN';
+    document.title = locked ? TITLE_EN : TITLE_ZH;
+    var md = document.querySelector('meta[name="description"]');
+    if(md) md.setAttribute('content', locked ? DESC_EN : DESC_ZH);
+    var lg = $('lockGate'); if(lg) lg.setAttribute('aria-label', locked ? 'Unlock gate' : '解锁入口');
+    var bl = $('brandLogo'); if(bl) bl.setAttribute('aria-label', locked ? 'Dashboard logo' : '看板 LOGO');
+    var de = $('dataDateEn'); if(de && $('dataDate')) de.textContent = $('dataDate').textContent;
     $('lockGate').hidden = !locked;
     $('demoBanner').hidden = locked;
     $('hintbar').hidden = locked;
@@ -1189,7 +1207,7 @@
     $('lockBtn').addEventListener('click', function(){
       setLocked(true);
       window.scrollTo(0, 0);
-      toast('🔒 已锁定');
+      toast('🔒 Locked');
     });
     $('copyBtn').addEventListener('click', openCopy);
     $('copyAgain').addEventListener('click', function(){
