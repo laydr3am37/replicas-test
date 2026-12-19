@@ -1,0 +1,195 @@
+{
+  "schema": "mr7-task-board-demo/v1",
+  "mode": "demo",
+  "updated": "2026-12-18",
+  "note": "示意数据（示例占位卡片），不含任何真实任务内容。真实任务数据在解锁区，由看板 PIN 解锁后从 KV 私有接口读取。",
+  "tasks": [
+    {
+      "id": "sample-ui-proto",
+      "title": "示例：协作模式界面原型",
+      "goal": "把聊天室的协作模式、任务卡与逐项确认做成可点的界面示意。",
+      "status": "已完成",
+      "owner": "示例负责人 A",
+      "updated": "2026-12-18",
+      "blocker": "示例卡点：界面示意已确认；真实接口与权限未接。",
+      "recommend": {
+        "target": "不需要外援",
+        "why": "纯界面示意已确认，无需再评估。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": null,
+      "preview_note": "示意占位 · 真实预览解锁后显示"
+    },
+    {
+      "id": "sample-chat",
+      "title": "示例：聊天对话框与私聊",
+      "goal": "页面聊天改用新版对话框，并演示私聊入口与额度提示。",
+      "status": "进行中",
+      "owner": "示例负责人 B",
+      "updated": "2026-12-18",
+      "blocker": "示例卡点：界面已完成，真实后端与额度状态未开工。",
+      "recommend": {
+        "target": "Claude",
+        "why": "涉及前后端与查询口径，需要先把方案边界审清。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": "tasks-thumbs/sample-chat.svg",
+      "preview_note": ""
+    },
+    {
+      "id": "sample-calendar",
+      "title": "示例：日历节假日显示修复",
+      "goal": "修掉大卡日历的两个假想问题：节假日条目显示不全、跨天后不自动切月。",
+      "status": "进行中",
+      "owner": "示例负责人 A",
+      "updated": "2026-12-18",
+      "blocker": "示例卡点：修复说明已交接，改完等独立复测。",
+      "recommend": {
+        "target": "不需要外援",
+        "why": "修复范围与验收点已写明，直接改完复测即可。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": "tasks-thumbs/sample-calendar.svg",
+      "preview_note": ""
+    },
+    {
+      "id": "sample-ux5",
+      "title": "示例：五项页面体验优化",
+      "goal": "设备点阵弹框、维护人列、时间轴、页面回弹、行情物品选择共 5 项。",
+      "status": "待开始",
+      "owner": "示例负责人 A",
+      "updated": "2026-12-17",
+      "blocker": "示例卡点：排在日历修复之后。",
+      "recommend": {
+        "target": "不需要外援",
+        "why": "5 项现象已明确，直接实现即可。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": null,
+      "preview_note": "示意占位 · 真实预览解锁后显示"
+    },
+    {
+      "id": "sample-release",
+      "title": "示例：预览分支合入并上线",
+      "goal": "把新版页面确认后合入主干并上线，需负责人本人确认。",
+      "status": "待你确认",
+      "owner": "示例负责人 C",
+      "updated": "2026-12-18",
+      "blocker": "示例卡点：先过独立复核，再由负责人本人确认。",
+      "recommend": {
+        "target": "不需要外援",
+        "why": "纯流程与授权确认。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": null,
+      "preview_note": "示意占位 · 真实预览解锁后显示"
+    },
+    {
+      "id": "sample-p1",
+      "title": "示例：工单流程三件套（置顶卡 / 建单自检 / 证据链接）",
+      "goal": "工单置顶显示验收条件；建单缺项提示；工单挂证据链接。",
+      "status": "待开始",
+      "owner": "示例负责人 B + C",
+      "updated": "2026-12-18",
+      "blocker": "示例卡点：方案已回报，等评估排期。",
+      "recommend": {
+        "target": "Claude",
+        "why": "需要把三件事拆成可落地的字段与验收口径。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": null,
+      "preview_note": ""
+    },
+    {
+      "id": "sample-p2",
+      "title": "示例：工单流程两项（停滞清单 / 直挂文件）",
+      "goal": "只读汇总超 24 小时未更新工单；工单内直接挂文件。",
+      "status": "暂缓",
+      "owner": "示例负责人 B + C",
+      "updated": "2026-12-18",
+      "blocker": "示例卡点：依赖前序数据结构与写入权限就绪。",
+      "recommend": {
+        "target": "不需要外援",
+        "why": "依赖前序就绪，暂缓。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": null,
+      "preview_note": ""
+    },
+    {
+      "id": "sample-source",
+      "title": "示例：来源登记库（账号级线索 + 两层黑名单）",
+      "goal": "按平台 / 分类 / 账号 / 用途 / 贡献人登记来源，屏蔽规则回写形成黑名单。",
+      "status": "待开始",
+      "owner": "待定",
+      "updated": "2026-12-18",
+      "blocker": "示例卡点：待定牵头人与库结构。",
+      "recommend": {
+        "target": "ChatGPT",
+        "why": "需要先摸清各平台账号级信源与抓取口径，检索与多方案比较更合适。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": null,
+      "preview_note": ""
+    },
+    {
+      "id": "sample-settings",
+      "title": "示例：聊天室管理设置页",
+      "goal": "可设条数上限、单轮上限、额度预警线，并一键暂停 / 恢复。",
+      "status": "待开始",
+      "owner": "待定",
+      "updated": "2026-12-18",
+      "blocker": "示例卡点：依赖后端接口落地后接入。",
+      "recommend": {
+        "target": "不需要外援",
+        "why": "设置项与阈值已明确。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": null,
+      "preview_note": ""
+    },
+    {
+      "id": "sample-notes",
+      "title": "示例：项目内更新说明",
+      "goal": "每次版本更新，把更新内容和功能说明同步放进对应项目内。",
+      "status": "待开始",
+      "owner": "待定",
+      "updated": "2026-12-18",
+      "blocker": "示例卡点：需定更新记录模板与写入人。",
+      "recommend": {
+        "target": "不需要外援",
+        "why": "纯内部流程。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": null,
+      "preview_note": ""
+    },
+    {
+      "id": "sample-egress",
+      "title": "示例：采集节点与备用机方案",
+      "goal": "采集任务改走境内云电脑为主力、备用机兜底；记录成功率避开高峰。",
+      "status": "进行中",
+      "owner": "示例负责人 C",
+      "updated": "2026-12-18",
+      "blocker": "示例卡点：试跑采集探针中，看耗时与成功率。",
+      "recommend": {
+        "target": "不需要外援",
+        "why": "先实跑攒台账，看数据再定。"
+      },
+      "preview_url": null,
+      "preview_label": "",
+      "thumb": null,
+      "preview_note": ""
+    }
+  ]
+}

@@ -42,34 +42,78 @@
     min-height:100vh;
   }
   a{color:inherit;text-decoration:none}
-  .app{max-width:1320px;margin:0 auto;padding:0 28px 64px}
+  .app{max-width:1320px;margin:0 auto;padding:0 28px 64px;overflow-x:clip}
 
   /* ---------- top bar ---------- */
   .topbar{
-    position:sticky;top:0;z-index:40;
-    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
     padding:16px 0 14px;margin-bottom:6px;
     background:var(--header-bg);
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     box-shadow:0 1px 0 var(--line);
+    transition:padding .18s ease, gap .18s ease;
   }
-  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 auto}
   .logo{
-    width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;
-    background:linear-gradient(145deg,rgba(79,140,255,.28),rgba(168,85,247,.22));
-    border:1px solid var(--line2); box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(145deg,rgba(79,140,255,.30),rgba(168,85,247,.26));
+    border:1px solid var(--line2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 4px 14px rgba(79,140,255,.16);
+    flex-shrink:0;transition:width .18s ease,height .18s ease,border-radius .18s ease;
   }
-  .brand h1{font-size:19px;margin:0;letter-spacing:.2px;font-weight:650}
-  .brand p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
-  .top-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .logo svg{width:28px;height:28px;display:block;transition:width .18s ease,height .18s ease}
+  .brand-text{min-width:0}
+  .brand h1{font-size:21px;margin:0;letter-spacing:.3px;font-weight:780;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand p{margin:2px 0 0;font-size:12.8px;color:var(--muted);font-weight:500}
+  .mini-tabs{display:none;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line);background:var(--panel);border-radius:11px;overflow-x:auto;max-width:100%}
+  .mtab{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    min-width:34px;height:32px;padding:0 8px;border:0;border-radius:8px;
+    background:transparent;color:var(--muted);font-size:15px;cursor:pointer;transition:.15s;flex-shrink:0;
+  }
+  .mtab:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .mtab.active{background:linear-gradient(145deg,rgba(79,140,255,.26),rgba(124,92,255,.20));color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+  .top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
   .stamp{font-size:12.5px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:7px}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--deal);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
   .icon-btn{
-    width:38px;height:38px;border-radius:11px;cursor:pointer;font-size:16px;
+    width:38px;height:38px;border-radius:11px;cursor:pointer;font-size:16px;font-weight:650;
     background:var(--panel);border:1px solid var(--line);color:var(--text);
     transition:.18s;
   }
   .icon-btn:hover{border-color:var(--line2);transform:translateY(-1px)}
+  /* 下滑冻结态：首行冻结，仅留数字7+AI LOGO + 缩小的一级图标菜单 + 最右侧锁定与黑白切换（不留“看板”字样） */
+  body.is-scrolled .topbar{padding:9px 0;gap:12px}
+  body.is-scrolled .logo{width:36px;height:36px;border-radius:10px}
+  body.is-scrolled .logo svg{width:22px;height:22px}
+  body.is-scrolled .brand{flex:0 0 auto}
+  body.is-scrolled .brand-text{display:none}
+  body.is-scrolled .mini-tabs{display:flex;flex:1;min-width:0;max-width:640px;justify-content:space-between;gap:4px}
+  body.is-scrolled .mtab{flex:1;min-width:0;padding:0 6px}
+  body.is-scrolled .stamp,
+  body.is-scrolled #globalBtn{display:none}
+  body.is-scrolled .navwrap .tabs{display:none}
+  body.is-scrolled .navwrap{margin:4px 0 14px}
+  @media (max-width:640px){
+    .app{padding:0 12px 48px}
+    .topbar{gap:8px;padding:12px 0 10px}
+    .brand{gap:9px}
+    .logo{width:36px;height:36px;border-radius:10px}
+    .logo svg{width:21px;height:21px}
+    .brand h1{font-size:16px}
+    .top-actions{gap:6px}
+    #lockBtn{height:34px;padding:0 9px;font-size:12.5px;border-radius:9px}
+    .icon-btn{width:34px;height:34px;font-size:15px;border-radius:9px}
+    body.is-scrolled .topbar{gap:6px;padding:8px 0}
+    body.is-scrolled .logo{width:32px;height:32px;border-radius:9px}
+    body.is-scrolled .logo svg{width:20px;height:20px}
+    body.is-scrolled .mini-tabs{flex:1;max-width:none;gap:2px;padding:3px;border-radius:10px}
+    body.is-scrolled .mtab{height:30px;font-size:14px;padding:0 2px;border-radius:7px}
+    body.is-scrolled .top-actions{gap:6px}
+    body.is-scrolled #lockBtn{height:32px;padding:0 9px;font-size:12px;border-radius:9px}
+    body.is-scrolled #themeBtn{width:32px;height:32px;font-size:14px;border-radius:9px}
+  }
 
   /* ---------- tabs ---------- */
   /* ---------- 顶部菜单：一级分组 + 二级页签（P0-1 菜单缩减，2026-12-14） ---------- */
@@ -91,10 +135,10 @@
   html[data-theme="light"] .tab .num.tag{background:rgba(124,92,255,.14);color:#6d4aff}
   .tab{
     display:flex;align-items:center;gap:8px;cursor:pointer;border:0;background:transparent;color:var(--muted);
-    padding:9px 16px;border-radius:9px;font-size:13.5px;font-weight:550;font-family:inherit;transition:.16s;
+    padding:9px 16px;border-radius:9px;font-size:14px;font-weight:640;font-family:inherit;transition:.16s;
   }
   .tab:hover{color:var(--text)}
-  .tab.active{background:linear-gradient(145deg,rgba(79,140,255,.22),rgba(124,92,255,.16));color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+  .tab.active{background:linear-gradient(145deg,rgba(79,140,255,.24),rgba(124,92,255,.18));color:var(--text);font-weight:720;box-shadow:inset 0 0 0 1px var(--line2)}
   .tab .num{font-size:11.5px;padding:1px 7px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--muted)}
   html[data-theme="light"] .tab .num{background:rgba(16,32,56,.07)}
   .tab.active .num{color:var(--text)}
@@ -1007,7 +1051,12 @@
     .cal-mtitle{font-size:15px}
     .cal-legend{gap:10px;font-size:11px}
     .cal-sync{margin-left:0;width:100%}
-    .cal-ops{width:100%;justify-content:flex-start;margin-left:31px}
+    /* 任务行在窄屏必须能换行：勾选框 + 标题一行、操作按钮第二行；
+       以前只给 .cal-ops 设了 width:100% 但 .cal-item 不换行，
+       结果按钮把标题挤成 0 宽（390px 下正文一个字一行、还横向溢出 37px）。 */
+    .cal-item{flex-wrap:wrap}
+    .cal-body{flex:1 1 calc(100% - 33px)}
+    .cal-ops{width:calc(100% - 31px);justify-content:flex-start;margin-left:31px}
     .cal-dayhead h3{font-size:15px}
   }
   @media (max-width:720px){
@@ -1019,7 +1068,9 @@
     .cal-editor input[type=date]{flex:1 1 130px}
     .cal-editor input[type=time]{flex:0 0 96px}
     .cal-danger .cal-spacer{display:none}
-    .cal-ops{width:100%;justify-content:flex-start;margin-left:31px}
+    .cal-item{flex-wrap:wrap}
+    .cal-body{flex:1 1 calc(100% - 33px)}
+    .cal-ops{width:calc(100% - 31px);justify-content:flex-start;margin-left:31px}
   }
 
   /* ================= 🔒 密码门禁 ================= */
@@ -1483,19 +1534,515 @@
   /* 次要文字统一提到 --muted：浅色下 --muted2 只有 ~3.3:1，小字号读不清 */
   .cvb-tip, .cthint, .tblk h4 .hint, .trole-b .tk, .trole-d, .tload-n, .tt-id,
   .tt-m .tk, .tt-d .k, .tskill .pc, .tseat-r, .trec-k, .trec-v, .tout-m{color:var(--muted)}
+
+  /* ---------- 字体层次增强 & 📌 需求/功能模块 ---------- */
+  .card h3,.xcard-nm{font-size:15.5px;font-weight:720;letter-spacing:.1px}
+  .btn,.fbt,.stab,.lockbtn{font-weight:640}
+  .req-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 16px}
+  .req-segs{display:flex;gap:8px;flex-wrap:wrap}
+  .req-seg{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:13px;font-weight:640;
+    cursor:pointer;font-family:inherit;transition:.16s;
+  }
+  .req-seg:hover{color:var(--text);border-color:var(--line2)}
+  .req-seg.active{background:linear-gradient(145deg,rgba(79,140,255,.24),rgba(124,92,255,.18));color:var(--text);border-color:var(--line2)}
+  .req-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media (max-width:860px){.req-grid{grid-template-columns:1fr}}
+  .req-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;
+  }
+  .req-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--req-tone,var(--accent))}
+  .req-card[data-st="done"]{--req-tone:#10b981}
+  .req-card[data-st="todo"]{--req-tone:#f59e0b}
+  .req-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .req-title{margin:0;font-size:15.5px;font-weight:730;line-height:1.4}
+  .req-badges{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+  .req-badge{font-size:11.5px;font-weight:680;padding:2px 9px;border-radius:20px;border:1px solid var(--line)}
+  .req-badge.kind{background:rgba(79,140,255,.14);color:#93c5fd;border-color:rgba(79,140,255,.3)}
+  .req-badge.done{background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.32)}
+  .req-badge.todo{background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(245,158,11,.32)}
+  html[data-theme="light"] .req-badge.kind{color:#1d4ed8}
+  html[data-theme="light"] .req-badge.done{color:#047857}
+  html[data-theme="light"] .req-badge.todo{color:#b45309}
+  .req-desc{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+  .req-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+  .req-hist-btn{
+    padding:5px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);
+    color:var(--text);font-size:12px;font-weight:640;cursor:pointer;font-family:inherit;
+  }
+  .req-hist-btn:hover{border-color:var(--accent)}
+  .req-hist{
+    margin-top:4px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);
+    border:1px dashed var(--line2);display:flex;flex-direction:column;gap:8px;font-size:12.2px;
+  }
+  html[data-theme="light"] .req-hist{background:rgba(16,32,56,.03)}
+  .req-hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .req-rb-btn{
+    padding:3px 9px;border-radius:7px;border:1px solid rgba(239,68,68,.38);background:rgba(239,68,68,.1);
+    color:#fca5a5;font-size:11.5px;font-weight:650;cursor:pointer;font-family:inherit;
+  }
+  html[data-theme="light"] .req-rb-btn{color:#b91c1c}
+  .req-toast{margin-top:6px;padding:8px 12px;border-radius:9px;background:rgba(79,140,255,.14);border:1px solid rgba(79,140,255,.32);font-size:12.2px;color:var(--text)}
+
+  /* ---------- 圈子二期：项目时间轴 / 产品需求管理(PRD+BUG) / 灵感集邮 ---------- */
+  .csec-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+  .csec-tab{
+    padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+    color:var(--muted);font-size:13px;font-weight:650;cursor:pointer;font-family:inherit;transition:.15s;
+  }
+  .csec-tab:hover{color:var(--text);border-color:var(--line2)}
+  .csec-tab.active{background:linear-gradient(145deg,rgba(79,140,255,.24),rgba(124,92,255,.18));color:var(--text);border-color:var(--line2)}
+  .tl-wrap{display:flex;flex-direction:column;gap:12px}
+  .tl-item{
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 16px;
+    display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;
+  }
+  @media (max-width:700px){.tl-item{grid-template-columns:1fr;gap:6px}}
+  .tl-role{font-size:12px;font-weight:700;padding:4px 10px;border-radius:9px;background:rgba(79,140,255,.15);color:#93c5fd;width:fit-content}
+  html[data-theme="light"] .tl-role{color:#1d4ed8}
+  .tl-body b{font-size:14.2px;display:block;margin-bottom:3px}
+  .tl-body span{font-size:12.4px;color:var(--muted)}
+  .tl-time{font-size:12px;color:var(--muted);white-space:nowrap}
+  .bug-sev{font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px}
+  .bug-sev.high{background:rgba(239,68,68,.18);color:#fca5a5}
+  .bug-sev.mid{background:rgba(245,158,11,.18);color:#fcd34d}
+  .bug-sev.low{background:rgba(16,185,129,.16);color:#6ee7b7}
+  html[data-theme="light"] .bug-sev.high{color:#b91c1c}
+  html[data-theme="light"] .bug-sev.mid{color:#b45309}
+  html[data-theme="light"] .bug-sev.low{color:#047857}
+  .idea-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media (max-width:860px){.idea-grid{grid-template-columns:1fr}}
+  .idea-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px;display:flex;flex-direction:column;gap:8px}
+  .idea-card h4{margin:0;font-size:15px;font-weight:720}
+  .idea-card p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.6}
+  .idea-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.8px;color:var(--muted)}
+  /* 第三阶段预览：点阵地图 / AI Agent / 账号管理 / 日历联动 */
+  .dot-map-card{background:#0b1220;color:#e2e8f0;border:1px solid #1e293b;border-radius:14px;padding:14px 16px;margin-bottom:14px;position:relative;overflow:hidden}
+  .dot-map-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .dot-map-head b{font-size:14.5px;color:#f8fafc}
+  .dot-hb{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,.14);color:#34d399;border:1px solid rgba(52,211,153,.35)}
+  .dot-hb i{width:7px;height:7px;border-radius:50%;background:#34d399;display:inline-block;animation:dpulse 1.8s infinite}
+  @keyframes dpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.35)}}
+  .dot-map-svg{width:100%;height:auto;max-height:240px;display:block;border-radius:10px;background:radial-gradient(circle at 50% 45%,#111c33 0%,#080d18 100%)}
+  .dot-node{cursor:pointer;transition:transform .15s}
+  .dot-node:hover{transform:scale(1.25)}
+  .dot-info{margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(15,23,42,.85);border:1px solid #334155;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px}
+  .dev-st{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent}
+  .dev-st.busy{background:rgba(37,99,235,.12);color:#2563eb;border-color:rgba(37,99,235,.3)}
+  .dev-st.idle{background:rgba(16,185,129,.12);color:#059669;border-color:rgba(16,185,129,.3)}
+  .dev-st.renew{background:rgba(245,158,11,.14);color:#d97706;border-color:rgba(245,158,11,.35)}
+  .dev-st.off{background:rgba(100,116,139,.14);color:#64748b;border-color:rgba(100,116,139,.3)}
+  .agent-sec{margin-top:16px}
+  .agent-sec h3{margin:0 0 10px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+  .agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px}
+  .agent-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+  .agent-top{display:flex;align-items:center;gap:10px}
+  .agent-logo{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:var(--chip);border:1px solid var(--line)}
+  .agent-tags{display:flex;flex-wrap:wrap;gap:5px}
+  .agent-tag{font-size:11.5px;padding:2px 7px;border-radius:7px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+  .acc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
+  .acc-stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;box-shadow:var(--shadow)}
+  .acc-stat .k{font-size:12px;color:var(--muted)}
+  .acc-stat .v{font-size:22px;font-weight:800;margin-top:3px}
+  .acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .acc-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow)}
+  .cal-todo-card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .cal-mini-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 12px}
+  .cal-mday{padding:7px 4px;border-radius:9px;border:1px solid var(--line);background:var(--chip);text-align:center;font-size:12px;cursor:pointer;font-weight:700}
+  .cal-mday.active{border-color:var(--accent);background:var(--accent);color:#fff}
+  .cal-mday .cdot{display:block;font-size:10px;opacity:.85;margin-top:2px}
+  .cal-todo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-top:8px;font-size:13px}
+  .cal-act-btns{display:flex;gap:5px;flex-wrap:wrap}
+  .cal-act-btn{padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:11.5px;cursor:pointer;font-weight:600}
+  .cal-act-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  .cal-legacy{display:none}
+  /* 大卡日历住进日历清单的月历图位置：列宽、卡宽都不动（仍是 .cal-wrap 左列），
+     倒计时条已并进卡顶部紧凑条；当天详情用右侧原有的真实清单。 */
+  .cal-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .cal-big-wrap{min-width:0}
+  .cal-big-wrap .cb-grid{grid-auto-rows:minmax(78px,auto)}
+  .cal-big-wrap .pv-legend{margin:10px 2px 0;font-size:11px}
+  @media (max-width:900px){ .cal-big-wrap .cb-grid{grid-auto-rows:minmax(64px,auto)} }
+
+  /* ================= 🗓️ 新版前端预览 2026-12-17：节假日大卡 / 关键词 / 热词云 / Agent 详情 =================
+     四个模块全部为本地模拟：只读写本页内存与 DOM，不发请求、不写后端、不碰权限。 */
+  .pv-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;min-width:0}
+  .pv-h{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 12px}
+  .pv-h h3{margin:0;font-size:15px;font-weight:650}
+  .pv-h .hint{font-size:11.8px;color:var(--muted2)}
+
+  /* ---- 🗓️ 节假日大卡日历 ---- */
+  /* 顶部倒计时已并入 .card.cal-month 顶部当紧凑条：一行「下一个节假日 · 还有 N 天」＋一排 chip，
+     手机端 chip 只留 3 个（可横滑），卡外不再单独占一条高度。 */
+  .cb-count{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;
+    background:linear-gradient(145deg,rgba(79,140,255,.17),rgba(168,85,247,.12));
+    border:1px solid var(--line2);border-radius:12px;padding:5px 11px;margin:0 0 7px;min-width:0}
+  .cb-count .ic{font-size:15px;line-height:1;flex:0 0 auto}
+  .cb-count .t{font-size:12px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+  .cb-count .t b{color:var(--text);font-size:12.8px;font-weight:700}
+  .cb-count .d{margin-left:auto;font-size:11.8px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cb-count .d b{font-size:15px;font-weight:800;color:var(--text);letter-spacing:-.5px;margin:0 2px;line-height:1.1}
+  .cb-ups{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;flex:1 1 0;min-width:0;justify-content:flex-start;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),rgba(0,0,0,.2));
+    mask-image:linear-gradient(to right,#000 calc(100% - 16px),rgba(0,0,0,.2))}
+  .cb-ups::-webkit-scrollbar{display:none}
+  .cb-up{font-family:inherit;font-size:11.4px;line-height:1.3;padding:2px 9px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);white-space:nowrap;cursor:pointer}
+  .cb-up:hover{border-color:var(--line2);background:rgba(255,255,255,.09)}
+  .cb-up:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+  .cb-up b{color:var(--text);font-weight:650}
+  .cb-up-more{color:var(--accent);border-color:rgba(79,140,255,.45);background:rgba(79,140,255,.10);font-weight:650}
+  html[data-theme="light"] .cb-up-more{color:#1d4ed8}
+  .cb-up.now{border-color:rgba(239,68,68,.5);color:#fca5a5;background:rgba(239,68,68,.12)}
+  html[data-theme="light"] .cb-up.now{color:#b91c1c}
+  .cb-month{padding:16px 16px 18px}
+  .cb-mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+  .cb-mtitle{font-size:16px;font-weight:700;letter-spacing:.2px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .cb-mmeta{font-size:11.8px;color:var(--muted2);font-weight:500}
+  .cb-mnav{display:flex;gap:6px;flex-wrap:wrap}
+  .cb-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(66px,auto);gap:6px}
+  .cb-cell{position:relative;font-family:inherit;text-align:left;min-width:0;overflow:hidden;cursor:pointer;color:var(--text);
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 7px;
+    display:flex;flex-direction:column;gap:3px;transition:.14s}
+  .cb-cell:hover{border-color:var(--line2);background:var(--panel3)}
+  .cb-cell.sel{border-color:var(--accent2);box-shadow:inset 0 0 0 1px var(--accent2)}
+  .cb-cell.today{border-color:#ef4444;box-shadow:inset 0 0 0 1px rgba(239,68,68,.9)}
+  .cb-cell.today.sel{border-color:#ef4444;box-shadow:inset 0 0 0 1px #ef4444,0 0 0 2px rgba(239,68,68,.22)}
+  .cb-top{display:flex;align-items:center;flex-wrap:wrap;gap:5px;row-gap:2px;min-width:0;padding-right:18px}
+  .cb-num{font-size:13.5px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.1}
+  .cb-wd{font-size:10.4px;color:var(--muted2);white-space:nowrap}
+  .cb-wd.now{color:#ef4444;font-weight:750}
+  html[data-theme="light"] .cb-wd.now{color:#dc2626}
+  .cb-today-tag{font-size:9.4px;font-weight:750;color:#ef4444;border:1px solid rgba(239,68,68,.5);border-radius:6px;padding:0 4px;white-space:nowrap}
+  html[data-theme="light"] .cb-today-tag{color:#dc2626;border-color:rgba(220,38,38,.55)}
+  .cb-cnt{position:absolute;top:4px;right:4px;margin-left:0;min-width:17px;height:17px;padding:0 4px;border-radius:999px;flex:0 0 auto;
+    background:#ef4444;color:#fff;font-size:10.4px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;
+    font-variant-numeric:tabular-nums}
+  .cb-task{font-size:10.7px;line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 原旧月历里的已知档期 / 大促窗口（DATA.calendar_promo + 演唱会日期）同步进新网格 */
+  .cb-fixed{font-size:10.2px;line-height:1.35;color:#f0b34a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html[data-theme="light"] .cb-fixed{color:#a16207}
+  .cb-cell.hol{grid-column:span 2;grid-row:span 2;gap:4px;padding:9px 10px;border-color:rgba(239,68,68,.34);
+    background:linear-gradient(150deg,rgba(239,68,68,.13),rgba(168,85,247,.10))}
+  .cb-cell.hol:hover{background:linear-gradient(150deg,rgba(239,68,68,.19),rgba(168,85,247,.14))}
+  .cb-cell.hol.today{box-shadow:inset 0 0 0 1.4px #ef4444}
+  .cb-hd{display:flex;align-items:center;gap:6px;min-width:0;padding-right:20px}
+  .cb-cell.hol .cb-cnt{top:7px;right:8px}
+  .cb-hd .ico{font-size:17px;line-height:1;flex:0 0 auto}
+  .cb-hd .nm{font-size:13px;font-weight:750;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cb-hdate{font-size:10.4px;color:var(--muted2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cb-htask{font-size:11.1px;line-height:1.4;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cb-more{font-size:10.8px;font-weight:750;color:var(--accent);margin-top:auto}
+  html[data-theme="light"] .cb-more{color:#2563eb}
+  .pv-legend{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:11.4px;color:var(--muted2);margin:12px 2px 0}
+  .cb-empty{font-size:12.2px;color:var(--muted2);padding:6px 2px}
+  /* 月份 1 号前的留白占位（周一做第一天）：只有淡虚框，无数字、不可点、不占事件 */
+  .cb-pad{min-width:0;border:1px dashed var(--line);border-radius:10px;background:transparent;pointer-events:none;opacity:.55}
+  /* 📅 全年节假日清单：默认折叠；展开后 2026 / 2027 各一组，25 项全部在 DOM 里（点任一项跳月选日） */
+  .cb-roster{margin:0 2px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02);padding:0 10px;min-width:0}
+  .cb-roster>summary{cursor:pointer;list-style:none;font-size:11.6px;color:var(--muted);padding:7px 0;display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap}
+  .cb-roster>summary::-webkit-details-marker{display:none}
+  .cb-roster>summary b{color:var(--text);font-size:12.4px;font-weight:750}
+  .cb-roster>summary .cb-rs-hint{color:var(--muted2);font-size:10.8px}
+  .cb-roster>summary .cb-rs-arrow{font-size:10px;color:var(--muted2);transition:transform .16s}
+  .cb-roster[open]>summary .cb-rs-arrow{transform:rotate(90deg)}
+  .cb-roster-g{padding:0 0 8px}
+  .cb-rs-year{font-size:10.8px;font-weight:750;color:var(--muted2);margin:6px 0 4px}
+  .cb-rs-list{display:flex;flex-wrap:wrap;gap:5px}
+  .cb-rs{font-family:inherit;font-size:11.2px;line-height:1.3;padding:3px 8px;border-radius:16px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  .cb-rs b{color:var(--text);font-weight:650}
+  .cb-rs .cb-rs-d{color:var(--muted2);font-variant-numeric:tabular-nums}
+  .cb-rs.past{opacity:.55}
+  .cb-rs.now{border-color:rgba(239,68,68,.5);color:#fca5a5;background:rgba(239,68,68,.12)}
+  html[data-theme="light"] .cb-rs.now{color:#b91c1c}
+  .cb-rs:hover{border-color:var(--line2);background:var(--panel3)}
+  .cb-rs:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+
+  /* ---- 🔤 可编辑关键词面板 ---- */
+  .kw-add{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .kw-add input{flex:1 1 210px;min-width:0;height:36px;padding:0 11px;border-radius:10px;font-family:inherit;
+    border:1px solid var(--line2);background:var(--bg2);color:var(--text);font-size:12.8px}
+  .kw-add input:focus{outline:none;border-color:var(--accent2)}
+  .kw-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .kw-chip{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:12.2px;font-weight:600;
+    padding:4px 5px 4px 10px;border-radius:20px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text)}
+  .kw-chip .lb{cursor:pointer;background:transparent;border:0;color:inherit;font:inherit;padding:0;white-space:nowrap}
+  .kw-chip .ed{border:0;background:transparent;font-size:11.8px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:50%}
+  .kw-chip .ed:hover{color:var(--accent);background:rgba(124,92,255,.2)}
+  .kw-chip.edit{flex:1 1 100%;min-width:0;max-width:100%;gap:6px;padding:4px 6px 4px 10px;border-style:dashed;border-color:var(--accent2)}
+  .kw-chip.edit input{flex:1 1 60px;min-width:0;max-width:100%;height:28px;padding:0 8px;border-radius:8px;font-family:inherit;font-size:12.4px;
+    border:1px solid var(--line2);background:var(--bg2);color:var(--text)}
+  .kw-chip.edit input:focus{outline:none;border-color:var(--accent2)}
+  .kw-chip.edit .ed-ok,.kw-chip.edit .ed-no{font-family:inherit;font-size:11.8px;font-weight:650;padding:4px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .kw-chip.edit .ed-ok{border:1px solid var(--accent2);background:rgba(124,92,255,.26);color:var(--text)}
+  .kw-chip.edit .ed-no{border:1px solid var(--line);background:transparent;color:var(--muted)}
+  .kw-chip .x{border:0;background:transparent;color:var(--muted2);font-size:14px;line-height:1;cursor:pointer;padding:1px 5px;border-radius:50%}
+  .kw-chip .x:hover{color:#ef4444;background:rgba(239,68,68,.16)}
+  .kw-chip.off{opacity:.45;text-decoration:line-through}
+  .kw-chip.c1{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.12)}
+  .kw-chip.c2{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12)}
+  .kw-chip.c3{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.12)}
+  .kw-chip.c4{border-color:rgba(79,140,255,.45);background:rgba(79,140,255,.12)}
+  .kw-chip.c5{border-color:rgba(168,85,247,.45);background:rgba(168,85,247,.12)}
+  .kw-foot{font-size:11.4px;color:var(--muted2);line-height:1.6;margin:12px 0 0}
+  .kw-hits{display:grid;gap:8px}
+  .kw-hit{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    border:1px solid var(--line);border-radius:11px;padding:8px 11px;font-size:12.4px;min-width:0}
+  .kw-hit .l{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+  .kw-hit .n{font-size:11.4px;color:var(--muted2);white-space:nowrap}
+  .kw-hit .c{font-size:11.6px;font-weight:750;color:var(--accent);white-space:nowrap}
+  html[data-theme="light"] .kw-hit .c{color:#2563eb}
+  .kw-hit.off{opacity:.5}
+
+  /* ---- 🌐 全网热词云 ---- */
+  .hc-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .hc-segs{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2)}
+  .hc-seg{font-family:inherit;font-size:12.8px;font-weight:600;padding:7px 16px;border:0;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;transition:.14s}
+  .hc-seg + .hc-seg{border-left:1px solid var(--line)}
+  .hc-seg:hover{color:var(--text)}
+  .hc-seg.active{background:linear-gradient(145deg,rgba(79,140,255,.26),rgba(124,92,255,.2));color:var(--text)}
+  .hc-src{display:flex;gap:6px;flex-wrap:wrap;font-size:11.3px;color:var(--muted2)}
+  .hc-src span{padding:2px 8px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+  .hc-cloud{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;padding:20px 10px;min-height:220px;
+    border:1px solid var(--line);border-radius:14px;
+    background:radial-gradient(620px 220px at 50% 0%,rgba(79,140,255,.10),transparent 72%)}
+  .hc-w{font-family:inherit;font-weight:800;letter-spacing:-.3px;cursor:pointer;border:0;background:transparent;
+    padding:2px 4px;border-radius:9px;line-height:1.15;transition:.14s}
+  .hc-w:hover{transform:translateY(-1px);filter:brightness(1.14)}
+  .hc-w.sel{outline:2px solid var(--accent2);outline-offset:2px;background:rgba(124,92,255,.14)}
+  .hc-w .n{font-size:10.4px;font-weight:600;color:var(--muted2);margin-left:4px;vertical-align:super}
+  .hc-t5{font-size:clamp(22px,4.4vw,40px);color:#f0736a}
+  .hc-t4{font-size:clamp(19px,3.5vw,30px);color:#f5b942}
+  .hc-t3{font-size:clamp(16px,2.8vw,23px);color:#6ea8ff}
+  .hc-t2{font-size:clamp(14px,2.3vw,18.5px);color:#34d399}
+  .hc-t1{font-size:clamp(12.6px,2vw,15.5px);color:var(--muted)}
+  .hc-legend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:11.3px;color:var(--muted2);margin-top:12px}
+  .hc-lg{display:inline-flex;align-items:center;gap:5px}
+  .hc-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
+  .hc-list{display:grid;gap:8px;margin-top:4px}
+  .hc-li{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:4px;min-width:0}
+  .hc-li b{font-size:12.7px;font-weight:650;overflow-wrap:anywhere}
+  .hc-li .m{font-size:11.1px;color:var(--muted2);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .hc-li .tw{font-size:10.6px;padding:0 7px;border-radius:20px;border:1px solid var(--line2);color:var(--muted)}
+  .hc-clear{font-family:inherit;font-size:11.4px;font-weight:650;padding:3px 9px;border-radius:7px;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel2);color:var(--muted);white-space:nowrap}
+  .hc-clear:hover{color:var(--text);border-color:var(--line2)}
+
+  /* ---- 🤖 Agent 详情 / 技能包 / 任务挂载 ---- */
+  .ag-sec-h{margin:20px 0 10px;font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ag-sec-h .hint{font-size:11.5px;color:var(--muted2);font-weight:500}
+  .ag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px}
+  .ag-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+    display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow);cursor:pointer;min-width:0;transition:.15s}
+  .ag-card:hover{border-color:var(--line2)}
+  .ag-card.sel{border-color:var(--accent2);box-shadow:inset 0 0 0 1px var(--accent2)}
+  .ag-top{display:flex;align-items:center;gap:9px;min-width:0}
+  .ag-logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+    font-size:12px;font-weight:800;background:rgba(79,140,255,.14);border:1px solid var(--line2)}
+  .ag-nm{font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ag-row{font-size:11.7px;color:var(--muted);line-height:1.5;display:flex;gap:6px;min-width:0}
+  .ag-row .k{color:var(--muted2);flex:0 0 auto;white-space:nowrap}
+  .ag-row .v{color:var(--text);min-width:0;overflow-wrap:anywhere}
+  .ag-check{font-size:11.4px;font-weight:650;color:#f0b429;border:1px solid rgba(240,180,41,.36);
+    background:rgba(240,180,41,.1);border-radius:9px;padding:5px 9px;line-height:1.4}
+  .ag-sk-h{font-size:11.3px;color:var(--muted2);font-weight:650;letter-spacing:.2px;margin-top:2px}
+  .ag-sk{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.9px;
+    border:1px solid rgba(79,140,255,.28);background:rgba(79,140,255,.10);border-radius:9px;padding:5px 8px;min-width:0}
+  .ag-sk .nm{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ag-sk .doti{width:7px;height:7px;border-radius:50%;background:#4f8cff;flex:0 0 auto}
+  .ag-mini{font-family:inherit;font-size:10.8px;font-weight:650;border:1px solid var(--line);background:var(--panel2);
+    color:var(--muted);border-radius:7px;padding:2px 7px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .ag-mini:hover{color:var(--text);border-color:var(--line2)}
+  .ag-mini.on{color:#34d399;border-color:rgba(52,211,153,.42);background:rgba(52,211,153,.1)}
+  .ag-pool{margin-top:14px}
+  .ag-cat{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .ag-cat button{font-family:inherit;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+  .ag-cat button.on{color:var(--text);border-color:var(--accent2);background:rgba(124,92,255,.18)}
+  .ag-pool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px}
+  .ag-p{padding:11px 12px;border-radius:12px;background:rgba(79,140,255,.07);border:1px solid rgba(79,140,255,.2);
+    display:flex;flex-direction:column;gap:6px;min-width:0}
+  .ag-p .t{font-size:12.6px;font-weight:700;overflow-wrap:anywhere}
+  .ag-p .m{font-size:11.3px;color:var(--muted);line-height:1.5}
+  .ag-p .f{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .ag-ptag{font-size:10.6px;padding:1px 7px;border-radius:20px;border:1px solid var(--line2);color:var(--muted2);white-space:nowrap}
+  .dp-form{display:flex;flex-direction:column;gap:9px}
+  .dp-form textarea,.dp-edit textarea{width:100%;box-sizing:border-box;min-height:64px;max-height:170px;resize:vertical;
+    font-family:inherit;font-size:12.7px;line-height:1.6;color:var(--text);background:var(--bg2);
+    border:1px solid var(--line2);border-radius:10px;padding:9px 11px}
+  .dp-form textarea:focus,.dp-edit textarea:focus{outline:none;border-color:var(--accent2)}
+  .dp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .dp-row select{font-family:inherit;font-size:12.5px;height:34px;padding:0 8px;border-radius:9px;
+    border:1px solid var(--line2);background:var(--bg2);color:var(--text);max-width:100%}
+  .dp-note{font-size:11.3px;color:var(--muted2);line-height:1.6;min-width:0}
+  .dp-list{display:grid;gap:9px;margin-top:12px}
+  .dp-t{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;
+    background:rgba(255,255,255,.02);min-width:0}
+  .dp-t.bad{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.07)}
+  .dp-t .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .dp-t .h b{font-size:12.7px;font-weight:650;min-width:0;overflow-wrap:anywhere}
+  .dp-st{font-size:10.7px;font-weight:750;padding:1px 8px;border-radius:20px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+  .dp-st.wait{color:#eab308;border-color:rgba(234,179,8,.45);background:rgba(234,179,8,.12)}
+  .dp-st.run{color:#60a5fa;border-color:rgba(96,165,250,.45);background:rgba(96,165,250,.12)}
+  .dp-st.done{color:#34d399;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.12)}
+  .dp-st.bad{color:#f87171;border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.14)}
+  .dp-st.re{color:#c4a6ff;border-color:rgba(196,166,255,.5);background:rgba(196,166,255,.14)}
+  .dp-t .msg{font-size:11.5px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+  .dp-t .msg.bad{color:#fca5a5}
+  html[data-theme="light"] .dp-t .msg.bad{color:#b91c1c}
+  .dp-t .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .dp-edit{display:flex;flex-direction:column;gap:7px}
+
+  @media (max-width:900px){ .cb-grid{grid-template-columns:repeat(6,minmax(0,1fr))} }
+  @media (max-width:620px){
+    .cb-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(62px,auto)}
+    .cb-count .d{margin-left:0}
+    .hc-cloud{gap:7px 13px;min-height:180px;padding:16px 8px}
+  }
+  /* 手机端（≤620px / ≤430px）：大卡日历压回原月历图的尺寸（390/320 卡高 ≈546px）。
+     日期阅读顺序不变（4 列流式，1→31）；普通小格一行「日 + 周几」、有任务加一条极简任务行
+     与右上角红圈总数；节假日大卡仍占 2x2，高度＝两行普通格；行高固定后 2x2 卡片不会把整张卡撑高。 */
+  @media (max-width:620px){
+    .card.cal-month{padding:9px 9px 8px}
+    .cal-big-wrap .cb-grid{grid-auto-rows:38px}
+    .cb-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+    .cb-mhead{margin:0 0 7px;gap:6px}
+    .cb-mtitle{font-size:13px;gap:6px}
+    .cb-mmeta{display:none}
+    .cal-big-wrap .cb-mnav .nz-btn{font-size:10.8px;padding:2px 8px;border-radius:7px}
+    .cb-cell{padding:3px 4px;gap:0;border-radius:8px}
+    .cb-pad{border-radius:8px}
+    .cb-top{flex-wrap:wrap;row-gap:0;gap:3px;padding-right:15px;align-items:baseline}
+    .cb-num{font-size:11.8px}
+    .cb-wd{font-size:8.8px}
+    .cb-today-tag{font-size:8.6px;padding:0 3px;border-radius:4px}
+    .cb-cnt{min-width:14px;height:14px;font-size:9px;top:2px;right:2px;padding:0 3px}
+    .cb-task{font-size:8.8px;line-height:1.25}
+    .cb-fixed{font-size:8.8px;line-height:1.2}
+    .cb-cell .cb-fixed ~ .cb-task{display:none}   /* 手机端一行只留档期，任务数看右上红圈 */
+    .cb-cell .cb-fixed ~ .cb-fixed{display:none}  /* 手机端最多 1 条档期 */
+    .cb-cell.today .cb-task{display:none}   /* 今天格第二行留给「今天」徽标 */
+    .cb-cell.hol{padding:5px 6px;gap:1px}
+    .cb-cell.hol .cb-cnt{top:4px;right:5px}
+    .cb-hd{gap:3px;padding-right:16px}
+    .cb-hd .ico{font-size:12px}
+    .cb-hd .nm{font-size:10.6px}
+    .cb-hdate{font-size:8.8px}
+    .cb-htask{font-size:9px;line-height:1.3}
+    .cb-more{font-size:8.8px;line-height:1.2}
+    .cal-big-wrap .pv-legend{margin:6px 0 0;gap:2px 10px;font-size:9.4px;line-height:1.35}
+    .cb-count{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 6px;padding:5px 8px;border-radius:9px;margin:0 0 6px}
+    .cb-count .ic{font-size:12px}
+    .cb-count .t{font-size:10px;flex:none;line-height:1.3}
+    .cb-count .t b{font-size:10.6px}
+    .cb-count .d{font-size:9.8px;margin-left:0;line-height:1.2}
+    .cb-count .d b{font-size:11.6px;margin:0 1px;letter-spacing:0}
+    .cb-ups{grid-column:1/-1;width:100%;justify-content:flex-start;gap:4px;padding-bottom:1px;
+      -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 20px),rgba(0,0,0,.12));
+      mask-image:linear-gradient(to right,#000 calc(100% - 20px),rgba(0,0,0,.12))}
+    .cb-up{font-size:9.8px;padding:1px 7px}
+    /* 手机端不再用 :nth-child(n+4) 隐藏第 4 个以后的 chip：条本身可横滑，隐藏会让
+       「+N 项 · 全年 25 项」尾巴也跟着消失，用户就再也看不到完整节日表。 */
+    .cb-roster{margin:6px 0 0;padding:0 8px;border-radius:9px}
+    .cb-roster>summary{font-size:9.8px;padding:5px 0;gap:2px 4px}
+    .cb-roster>summary b{font-size:10.4px}
+    .cb-roster>summary .cb-rs-hint{display:none}
+    .cb-rs-year{font-size:9.4px;margin:4px 0 3px}
+    .cb-rs-list{gap:3px}
+    .cb-rs{font-size:9.4px;padding:2px 6px;border-radius:12px;gap:2px}
+  }
+  @media (max-width:380px){
+    /* 320px 这种特窄屏：格行再压 1px，抵掉图例/倒计时多折行的十几 px，让卡高继续贴近 546 */
+    .cal-big-wrap .cb-grid{grid-auto-rows:37px}
+  }
+  @media (max-width:430px){
+    .hc-seg{padding:7px 11px;font-size:12.2px}
+    .pv-card{padding:13px 12px}
+    .ag-grid,.ag-pool-grid{grid-template-columns:1fr}
+  }
+
+  /* ---- 💬 I Need 咨询点（第 5 项：输入窗口 + 受控中转页入口，纯前端模拟） ---- */
+  .in-form{display:flex;flex-direction:column;gap:9px}
+  .in-form textarea{width:100%;box-sizing:border-box;min-height:60px;max-height:150px;resize:vertical;
+    font-family:inherit;font-size:12.8px;line-height:1.6;color:var(--text);background:var(--bg2);
+    border:1px solid var(--line2);border-radius:10px;padding:9px 11px}
+  .in-form textarea:focus{outline:none;border-color:var(--accent2)}
+  .in-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .in-list{display:grid;gap:10px;margin-top:14px}
+  .in-card{border:1px solid var(--line);border-radius:13px;background:var(--panel);box-shadow:var(--shadow);
+    padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+  .in-card.done{border-color:rgba(52,211,153,.4)}
+  .in-card .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .in-card .h b{font-size:13.2px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+  .in-st{font-size:10.8px;font-weight:750;padding:1px 8px;border-radius:20px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+  .in-st.wait{color:#eab308;border-color:rgba(234,179,8,.45);background:rgba(234,179,8,.12)}
+  .in-st.run{color:#60a5fa;border-color:rgba(96,165,250,.45);background:rgba(96,165,250,.12)}
+  .in-st.done{color:#34d399;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.12)}
+  .in-card .m{font-size:11.4px;color:var(--muted2)}
+  .in-card .n{font-size:12.2px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+  .in-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
+  .in-prog{display:flex;align-items:center;gap:5px;font-size:10.8px;color:var(--muted2);flex-wrap:wrap}
+  .in-dot{width:7px;height:7px;border-radius:50%;background:var(--panel3);border:1px solid var(--line2);display:inline-block}
+  .in-dot.on{background:#34d399;border-color:transparent}
+  .in-modal{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;
+    background:rgba(8,10,14,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:14px}
+  .in-modal[hidden]{display:none}
+  .in-modal-box{width:min(560px,100%);max-height:84vh;overflow:auto;background:var(--panel);
+    border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 70px -30px rgba(0,0,0,.75);padding:16px 16px 12px}
+  .in-modal-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .in-modal-h b{font-size:14.5px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+  .in-x{border:0;background:transparent;color:var(--muted2);font-size:20px;line-height:1;cursor:pointer;
+    padding:2px 6px;border-radius:8px;flex:0 0 auto}
+  .in-x:hover{color:var(--text);background:var(--panel2)}
+  .in-cover{height:104px;border-radius:12px;border:1px solid var(--line2);display:grid;place-items:center;
+    font-size:34px;margin:0 0 11px;background:linear-gradient(140deg,rgba(79,140,255,.22),rgba(168,85,247,.16))}
+  .in-modal-b h4{margin:0 0 6px;font-size:13.2px}
+  .in-modal-b p{margin:0 0 8px;font-size:12.4px;color:var(--muted);line-height:1.65}
+  .in-bul{display:grid;gap:6px;margin:0 0 10px}
+  .in-bul li{display:flex;gap:7px;font-size:12.2px;color:var(--text);line-height:1.55;list-style:none}
+  .in-bul .i{color:#34d399;flex:0 0 auto}
+  .in-tbl{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 10px}
+  .in-tbl .r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr);gap:8px;
+    padding:7px 10px;font-size:11.8px;border-top:1px solid var(--line)}
+  .in-tbl .r:first-child{border-top:0;background:rgba(255,255,255,.03);color:var(--muted2);font-weight:650}
+  .in-tbl .r span{min-width:0;overflow-wrap:anywhere}
+  .in-modal-f{font-size:11px;color:var(--muted2);border-top:1px solid var(--line);padding-top:9px;margin-top:4px;line-height:1.55}
+  @media (max-width:430px){
+    .in-card{padding:10px 11px}
+    .in-modal-box{max-height:88vh;padding:13px 12px 10px;border-radius:14px}
+    .in-cover{height:84px;font-size:28px}
+    .in-tbl .r{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.7fr);font-size:11px;padding:6px 8px}
+  }
 </style>
 </head>
 <body>
 <div class="app">
 
-  <header class="topbar">
+  <header class="topbar" id="topbar">
     <div class="brand">
-      <div class="logo">📊</div>
-      <div>
+      <div class="logo" aria-label="MR.7 AI 看板 LOGO">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="mr7g" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="55%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#34d399"/>
+            </linearGradient>
+          </defs>
+          <path d="M8.5 10.5H23.5L14.2 27.5" stroke="url(#mr7g)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27.5 7.5L28.5 10.5L31.5 11.5L28.5 12.5L27.5 15.5L26.5 12.5L23.5 11.5L26.5 10.5Z" fill="#60a5fa"/>
+          <circle cx="26.5" cy="24.5" r="2.2" fill="#34d399"/>
+        </svg>
+      </div>
+      <div class="brand-text">
         <h1 id="pageTitle">MR.7 数据看板</h1>
         <p id="pageSub">全网热点 · 演唱会动态 · 数码价格走势</p>
       </div>
     </div>
+    <nav class="mini-tabs" id="miniTabs" aria-label="紧凑主导航"></nav>
     <div class="top-actions">
       <div class="stamp"><span class="dot"></span><span id="stamp">数据加载中…</span></div>
       <button class="lockbtn" id="lockBtn" title="用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度 / 圈子）"><span class="lki" id="lockIco">🔓</span><span id="lockTxt">解锁</span></button>
@@ -1656,7 +2203,7 @@
     <section id="view-tasks" hidden>
       <div class="card twrap" style="margin-bottom:14px">
         <table>
-          <thead><tr><th>任务</th><th>状态</th><th>排程</th><th>最近运行</th><th>下次运行</th><th>最近结果</th><th>收录</th></tr></thead>
+          <thead><tr><th>任务</th><th>来源</th><th>负责人</th><th>状态</th><th>排程</th><th>最近运行</th><th>下次运行</th><th>最近结果</th><th>收录</th></tr></thead>
           <tbody id="taskRows"></tbody>
         </table>
       </div>
@@ -1745,23 +2292,58 @@
 
       <div class="cal-pane" id="calPaneMonth">
         <div class="cal-wrap">
+          <div class="cal-col">
           <div class="card cal-month">
-            <div class="cal-mhead">
-              <div class="cal-mtitle"><span id="calMonthLabel">—</span><span class="cal-mmeta" id="calMonthMeta"></span></div>
-              <div class="cal-mnav">
-                <button class="nz-btn" data-cal-nav="-1" aria-label="上个月">‹ 上月</button>
-                <button class="nz-btn" data-cal-nav="0" aria-label="回到今天">今天</button>
-                <button class="nz-btn" data-cal-nav="1" aria-label="下个月">下月 ›</button>
+            <!-- 顶部倒计时条：已并入卡顶部当紧凑条（一行倒计时＋一排 chip），不再单独占竖直空间 -->
+            <div class="cb-count" id="cbCount"></div>
+            <!-- 旧紧凑月历图：保留在 DOM 里给日历清单的真实数据逻辑用（月计数、当天清单、清单/历史视图），
+                 视觉上已由下方「节假日 2x2 大卡日历」接管（同一张卡、同一个列宽）。 -->
+            <div class="cal-legacy" id="calLegacyMonth" hidden>
+              <div class="cal-mhead">
+                <div class="cal-mtitle"><span id="calMonthLabel">—</span><span class="cal-mmeta" id="calMonthMeta"></span></div>
+                <div class="cal-mnav">
+                  <button class="nz-btn" data-cal-nav="-1" aria-label="上个月">‹ 上月</button>
+                  <button class="nz-btn" data-cal-nav="0" aria-label="回到今天">今天</button>
+                  <button class="nz-btn" data-cal-nav="1" aria-label="下个月">下月 ›</button>
+                </div>
+              </div>
+              <div class="cal-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
+              <div class="cal-grid" id="calGrid"></div>
+              <div class="cal-legend">
+                <span><i class="lg lg-p7"></i>P7 跟进</span>
+                <span><i class="lg lg-done"></i>已完成</span>
+                <span><i class="lg lg-fixed"></i>已知档期 / 大促窗口</span>
+                <span>项目用彩色任务条区分 · 红点＝当天有未完成</span>
               </div>
             </div>
-            <div class="cal-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
-            <div class="cal-grid" id="calGrid"></div>
-            <div class="cal-legend">
-              <span><i class="lg lg-p7"></i>P7 跟进</span>
-              <span><i class="lg lg-done"></i>已完成</span>
-              <span><i class="lg lg-fixed"></i>已知档期 / 大促窗口</span>
-              <span>项目用彩色任务条区分 · 红点＝当天有未完成</span>
+
+            <!-- 🗓️ 节假日 2x2 大卡日历（本地模拟预览）：占的就是原月历图的位置与列宽 -->
+            <div class="cal-big-wrap">
+              <div class="cb-mhead">
+                <div class="cb-mtitle"><span id="cbMonthLabel">—</span><span class="cb-mmeta" id="cbMonthMeta"></span></div>
+                <div class="cb-mnav">
+                  <button class="nz-btn" type="button" data-cb-nav="-1" aria-label="上个月">‹ 上月</button>
+                  <button class="nz-btn" type="button" data-cb-nav="0" aria-label="回到今天">今天</button>
+                  <button class="nz-btn" type="button" data-cb-nav="1" aria-label="下个月">下月 ›</button>
+                </div>
+              </div>
+              <div class="cb-grid" id="cbGrid"></div>
+              <div class="pv-legend">
+                <span>🗓 节假日大卡＝2x2</span>
+                <span>▢ 普通日小格 · 📌 已知档期／大促</span>
+                <span style="color:#ef4444">▢ 红框＝今天</span>
+                <span>🔴 红圈＝当天任务总数</span>
+                <span>点日期＝右侧当天清单切到该日</span>
+              </div>
             </div>
+          </div>
+          <!-- 📅 全年节假日清单：放在卡外、与卡同列，2026/2027 共 25 项全量渲染。
+               放卡外是为了 390px 下「倒数条 + 日历卡」高度一点不涨（≤570），
+               默认折叠只占一行，展开后才把 25 项铺开。 -->
+          <details class="cb-roster" id="cbRoster">
+            <summary><span class="cb-rs-arrow" aria-hidden="true">▸</span>📅 2026–2027 全年节假日 <b id="cbRosterN">25</b> 项<span class="cb-rs-hint">（点任一项跳到当天）</span></summary>
+            <div class="cb-roster-g" id="cbRosterList"></div>
+          </details>
           </div>
 
           <div class="cal-side">
@@ -1888,9 +2470,16 @@
     <!-- ================= 👥 圈子 / 项目墙（纯前端示例预览，全部渲染自内存 mock 数据） ================= -->
     <section id="view-circle" hidden>
       <div class="cviewbar" id="circleViewBar">
-        <span class="cvb-tip">圈子预览：项目墙为主视图；研发团队是独立布局预览。</span>
+        <span class="cvb-tip">项目组（开发）：支持项目墙、多角色时间轴、产品需求管理（PRD/BUG）与研发团队预览。</span>
         <button class="cvb-go" type="button" data-cview="team">🧑‍💻 研发团队 · 布局预览 →</button>
       </div>
+      <div class="csec-tabs" id="circleSecTabs">
+        <button type="button" class="csec-tab active" data-csec="wall">🧱 项目墙</button>
+        <button type="button" class="csec-tab" data-csec="timeline">🕒 多角色项目时间轴</button>
+        <button type="button" class="csec-tab" data-csec="prd">📄 产品需求管理（PRD / BUG）</button>
+      </div>
+      <div id="circleTimeline" hidden></div>
+      <div id="circlePrd" hidden></div>
       <div class="cnote" id="circleWallNote">
         <b>🧱 圈子 / 项目墙 · 纯前端预览</b>
         <span>项目、成员、留言都是<b>虚构示例数据</b>（成员 A / B / C、示例项目 Alpha…），<b>没接任何后端接口</b>。新数据接入前不上线：列表、详情、留言都必须在服务端校验身份与角色，未授权项目服务端不返回（前端隐藏不算数）。</span>
@@ -1943,6 +2532,15 @@
       </div>
     </section>
 
+    <!-- ================= 💡 灵感集邮（圈子二级菜单 · 本地预览示例） ================= -->
+    <section id="view-ideas" hidden>
+      <div class="cnote">
+        <b>💡 灵感集邮 · 纯前端预览</b>
+        <span>收集自全网热点与日常对话的选题、工具与信息差灵感（本地预览示例数据，未接真实 D1/KV）。</span>
+      </div>
+      <div class="idea-grid" id="ideasGrid"></div>
+    </section>
+
     <!-- ================= 📜 公告 / 规则 / 功能变更记录（纯前端示例数据） ================= -->
     <section id="view-changelog" hidden>
       <div class="cnote">
@@ -1950,6 +2548,233 @@
         <span>按《示例公告 001》第四条：功能变更逐项记<b>版本 / 改动 / 影响 / 验收 / 回退点</b>。本页内容是虚构的示例记录，用于演示字段与排版，不对应任何真实项目或公告。</span>
       </div>
       <div id="changelogList"></div>
+    </section>
+
+    <!-- ================= 📌 需求 / 功能模块（独立一级菜单 · 预览示例） ================= -->
+    <section id="view-reqs" hidden>
+      <div class="cnote">
+        <b>📌 看板需求与功能模块</b>
+        <span>本地预览示例数据（未接真实 D1/KV）：支持切换「需求模块 / 功能模块」与完成状态，点击「📜 历史与回滚」可查看版本记录与模拟回滚预览。</span>
+      </div>
+      <div class="req-bar">
+        <div class="req-segs" id="reqKindSegs">
+          <button type="button" class="req-seg active" data-kind="all">全部</button>
+          <button type="button" class="req-seg" data-kind="req">需求模块</button>
+          <button type="button" class="req-seg" data-kind="feat">功能模块</button>
+        </div>
+        <div class="req-segs" id="reqStatSegs">
+          <button type="button" class="req-seg active" data-st="all">全部状态</button>
+          <button type="button" class="req-seg" data-st="done">✅ 已完成</button>
+          <button type="button" class="req-seg" data-st="todo">⏳ 待完成</button>
+        </div>
+      </div>
+      <div class="req-grid" id="reqsGrid"></div>
+      <div class="cal-todo-card" id="calTodoPreviewBox">
+        <div class="req-head" style="margin-bottom:6px">
+          <b>📅 本地模拟待办状态（仅本地内存预览，不跨模块同步）</b>
+          <span class="badge" style="background:var(--chip);border:1px solid var(--line);color:var(--muted)">点击日期切换 · 刷新后恢复初始示例</span>
+        </div>
+        <div class="cal-mini-days" id="calPreviewDays"></div>
+        <div id="calPreviewList"></div>
+      </div>
+    </section>
+
+    <!-- ================= 🖥️ 设备点阵地图与状态（本地模拟预览） ================= -->
+    <section id="view-devices-preview" hidden>
+      <div class="dot-map-card">
+        <div class="dot-map-head">
+          <div>
+            <b>🛰️ 节点点阵地图与设备状态（本地模拟预览）</b>
+            <div style="font-size:12px;color:#94a3b8;margin-top:2px">全部为通用虚构示例数据，未接真实设备或实时心跳</div>
+          </div>
+          <span class="dot-hb"><i></i>演示样本 · 离线占位（未接实时心跳）</span>
+        </div>
+        <svg class="dot-map-svg" viewBox="0 0 800 320" id="dotMapSvg" aria-label="全球节点点阵地图"></svg>
+        <div class="dot-info" id="dotMapInfo">点击上方点阵节点查看详情…</div>
+      </div>
+      <div class="req-toolbar">
+        <div class="req-segs" id="devPreviewSegs">
+          <button type="button" class="req-seg active" data-st="all">全部设备</button>
+          <button type="button" class="req-seg" data-st="忙碌">忙碌</button>
+          <button type="button" class="req-seg" data-st="闲置">闲置</button>
+          <button type="button" class="req-seg" data-st="待续费">待续费</button>
+          <button type="button" class="req-seg" data-st="关停">关停</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>设备 / 节点</th>
+              <th>状态</th>
+              <th>使用情况</th>
+              <th>能力</th>
+              <th>用途</th>
+              <th>续费期限</th>
+              <th>注意事项</th>
+            </tr>
+          </thead>
+          <tbody id="devPreviewBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= 🤖 AI Agent 团队卡片（本地模拟预览） ================= -->
+    <section id="view-ai-agents" hidden>
+      <div class="cnote">
+        <b>🤖 AI Agent 团队矩阵（本地模拟预览）</b>
+        <span>全部为通用虚构成员示例，用于展示三层分组、厂商标识与关联项目布局（未接真实后端）。</span>
+      </div>
+      <div id="aiAgentsRoot"></div>
+
+      <!-- 详情卡 + 技能包挂载 -->
+      <div class="ag-sec-h">🧩 Agent 详情与已挂载技能包
+        <span class="hint">本地模拟预览：点卡片切换，技能包挂载 / 卸载只改本页内存</span>
+      </div>
+      <div class="ag-grid" id="agCards"></div>
+      <div class="pv-card ag-pool">
+        <div class="pv-h">
+          <h3>灵感库 &amp; 技能包池</h3>
+          <span class="hint" id="agPoolHint">—</span>
+        </div>
+        <div class="ag-cat" id="agCats"></div>
+        <div class="ag-pool-grid" id="agPool"></div>
+      </div>
+
+      <!-- 任务挂载流程 -->
+      <div class="ag-sec-h">🚀 任务挂载流程
+        <span class="hint">仅前端模拟 UI，未实际运行或写入后端</span>
+      </div>
+      <div class="pv-card">
+        <div class="dp-form">
+          <textarea id="dpText" maxlength="200" placeholder="把需求写成一句话任务单，例如：整理近 7 天示例热词并按渠道归类（仅本地模拟）" aria-label="任务内容"></textarea>
+          <div class="dp-row">
+            <span class="dp-note">派发给</span>
+            <select id="dpAgent" aria-label="目标 Agent">
+              <option value="a">主控助理 A</option>
+              <option value="b">执行助理 B</option>
+              <option value="c">外围抓取 C</option>
+            </select>
+            <button class="nz-btn pri" type="button" id="dpBtn">模拟派发</button>
+            <span class="dp-note" id="dpMsg">状态流转：待确认 → 运行中 → 已完成 / 失败不可达</span>
+          </div>
+        </div>
+        <div class="dp-list" id="dpList"></div>
+        <div class="dp-note" style="margin-top:10px">⚠️ 派发、状态流转与「修改后重提」全部是本页模拟：没有调用任何接口，没有写入后端或真实任务队列，也不会真的安排任何执行。</div>
+      </div>
+        </section>
+
+    <!-- ================= 🔑 账号与号码管理（本地模拟预览） ================= -->
+    <section id="view-accounts-preview" hidden>
+      <div class="cnote">
+        <b>🔑 账号与 eSIM/SIM 号码管理（本地模拟预览 · 虚构脱敏数据）</b>
+        <span>全部为通用虚构示例条目，仅展示卡片统计与状态筛选布局（不涉及任何真实账号或号码）。</span>
+      </div>
+      <div class="acc-stats" id="accPreviewStats"></div>
+      <div class="req-toolbar">
+        <div class="req-segs" id="accPreviewSegs">
+          <button type="button" class="req-seg active" data-f="all">全部</button>
+          <button type="button" class="req-seg" data-f="net">网络账号</button>
+          <button type="button" class="req-seg" data-f="sim">eSIM / SIM 号码</button>
+          <button type="button" class="req-seg" data-f="expiring">即将到期</button>
+          <button type="button" class="req-seg" data-f="expired">已过期</button>
+        </div>
+      </div>
+      <div class="acc-grid" id="accPreviewGrid"></div>
+    </section>
+
+    <!-- ================= 🌐 全网中英文热词云（本地模拟预览） ================= -->
+    <section id="view-hotcloud" hidden>
+      <div class="cnote">
+        <b>🌐 全网中英文热词云（本地模拟预览）</b>
+        <span>7 天 / 月度 / 年度三个维度都是本页虚构示例数据，没有接任何抓取源、搜索接口或后端；点热词只过滤下方示例词条。</span>
+      </div>
+      <div class="hc-bar">
+        <div class="hc-segs" id="hcSegs" role="group" aria-label="时间维度">
+          <button type="button" class="hc-seg active" data-hc="week">7天</button>
+          <button type="button" class="hc-seg" data-hc="month">月度</button>
+          <button type="button" class="hc-seg" data-hc="year">年度</button>
+        </div>
+        <div class="hc-src" id="hcSrcs"></div>
+      </div>
+      <div class="pv-card">
+        <div class="pv-h">
+          <h3 id="hcTitle">7 天热词</h3>
+          <span class="hint" id="hcHint">—</span>
+        </div>
+        <div class="hc-cloud" id="hcCloud"></div>
+        <div class="hc-legend" id="hcLegend"></div>
+      </div>
+      <div class="pv-card" style="margin-top:14px">
+        <div class="pv-h">
+          <h3>示例词条</h3>
+          <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="hint" id="hcFilterHint">全部示例词条</span>
+            <button type="button" class="hc-clear" id="hcClear" hidden>清空筛选</button>
+          </span>
+        </div>
+        <div class="hc-list" id="hcList"></div>
+      </div>
+    </section>
+
+    <!-- ================= 🔤 可编辑关键词面板（本地模拟预览） ================= -->
+    <section id="view-keywords" hidden>
+      <div class="cnote">
+        <b>🔤 可编辑关键词面板（本地模拟预览）</b>
+        <span>新增、编辑、删除、启用/停用只改本页内存，刷新即还原；没有同步后端，也不会影响真实盯梢任务。</span>
+      </div>
+      <div class="pv-card">
+        <div class="pv-h">
+          <h3>盯梢关键词</h3>
+          <span class="hint" id="kwStat">—</span>
+        </div>
+        <div class="kw-add">
+          <input id="kwInput" type="text" maxlength="24" placeholder="输入关键词后回车或点添加，例如：本地模型" autocomplete="off" aria-label="新增关键词">
+          <button class="nz-btn pri" type="button" id="kwAddBtn">+ 添加关键词</button>
+        </div>
+        <div class="kw-chips" id="kwChips"></div>
+        <div class="kw-foot">点词本身＝启用 / 停用切换，点 ✏️ ＝行内改词（回车保存、Esc 取消），点 × ＝从本页删除。停用的词不参与本地示例匹配；所有改动只在这次预览里生效。</div>
+      </div>
+      <div class="pv-card" style="margin-top:14px">
+        <div class="pv-h">
+          <h3>关键词 → 示例命中</h3>
+          <span class="hint" id="kwHitHint">—</span>
+        </div>
+        <div class="kw-hits" id="kwHits"></div>
+      </div>
+    </section>
+
+    <!-- ================= 💬 I Need 咨询点 + 受控中转页入口（本地模拟预览） ================= -->
+    <section id="view-ineed" hidden>
+      <div class="cnote">
+        <b>💬 I Need 咨询点（本地模拟预览）</b>
+        <span>输入一句话就生成一条「咨询点」卡片（待认领 / 搜寻中 / 已交付），「已交付」可打开受控中转页看图文摘要示例。全部虚构示例，未接后端、未真实派发。</span>
+      </div>
+      <div class="pv-card">
+        <div class="pv-h">
+          <h3>我想要 / 咨询点</h3>
+          <span class="hint" id="inCount">—</span>
+        </div>
+        <div class="in-form">
+          <textarea id="inText" maxlength="120" placeholder="一句话写下想要的东西或疑问，例如：想找一份通用的硬件选购攻略（仅本地模拟）" aria-label="咨询点内容"></textarea>
+          <div class="in-row">
+            <button class="nz-btn pri" type="button" id="inSubmit">提交咨询点</button>
+            <span class="dp-note" id="inMsg">提交只在本页新增一条示例卡片，不会真的派发、搜索或写后端。</span>
+          </div>
+        </div>
+      </div>
+      <div class="in-list" id="inList"></div>
+
+      <div class="in-modal" id="inModal" hidden>
+        <div class="in-modal-box" role="dialog" aria-modal="true" aria-labelledby="inModalTitle">
+          <div class="in-modal-h">
+            <b id="inModalTitle">受控中转页成果（示例）</b>
+            <button class="in-x" id="inModalClose" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="in-modal-b" id="inModalBody"></div>
+          <div class="in-modal-f">⚠️ 仅前端模拟 UI，未接真实后端 / D1 / KV，未真实派发；配图与数据都是本页虚构示例。</div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -2339,20 +3164,29 @@
      state.tab 仍是原来那套 key（feed / price / macro / concert / tasks / calendar / assets / x0…），
      所有既有渲染、解锁、筛选逻辑不变，只是入口收拢成两层。 */
   var NAV = [
-    { g: "news",    label: "📋 资讯流", num: "cFeed",
-      items: [{ k: "feed", label: "📋 资讯流" }] },
-    { g: "market",  label: "📈 行情",
+    { g: "news",    icon: "📋", label: "📋 资讯流", num: "cFeed",
+      items: [{ k: "feed", label: "📋 资讯流" },
+              { k: "hotcloud", label: "🌐 热词云" },
+              { k: "keywords", label: "🔤 关键词面板" }] },
+    { g: "market",  icon: "📈", label: "📈 行情",
       items: [{ k: "price", label: "📈 价格走势", num: "cPrice" },
               { k: "macro", label: "🌍 宏观趋势", num: "cMacro" }] },
-    { g: "concert", label: "🎤 演唱会", num: "cConcert",
+    { g: "concert", icon: "🎤", label: "🎤 演唱会", num: "cConcert",
       items: [{ k: "concert", label: "🎤 演唱会动态" }] },
-    { g: "circle",  label: "👥 圈子", sub: "原型",
-      items: [{ k: "circle", label: "🧱 项目墙" },
-              { k: "changelog", label: "📜 公告与变更" }] },
-    { g: "mine",    label: "🗂 我的",
+    { g: "circle",  icon: "👥", label: "👥 圈子", sub: "预览",
+      items: [{ k: "circle", label: "🧩 项目组（开发）" },
+              { k: "ideas", label: "💡 灵感集邮" },
+              { k: "changelog", label: "📜 公共与变更" }] },
+    { g: "reqs",    icon: "📌", label: "📌 需求/功能", sub: "预览",
+      items: [{ k: "reqs", label: "📌 需求与功能" },
+              { k: "ineed", label: "💬 I Need 咨询点" }] },
+    { g: "mine",    icon: "🗂", label: "🗂 我的",
       items: [{ k: "tasks", label: "🛰️ 盯梢任务", num: "cTasks" },
               { k: "calendar", label: "📅 日历清单", num: "cCal" },
-              { k: "assets", label: "💳 资产与价格", num: "cAssets" }] }
+              { k: "assets", label: "💳 资产与价格", num: "cAssets" },
+              { k: "devices-preview", label: "🖥️ 设备点阵", sub: "预览" },
+              { k: "ai-agents", label: "🤖 AI Agent", sub: "预览" },
+              { k: "accounts-preview", label: "🔑 账号管理", sub: "预览" }] }
   ];
   var NAV_BY_G = {};
   NAV.forEach(function (grp) { NAV_BY_G[grp.g] = grp; });
@@ -2367,14 +3201,14 @@
     }
     return null;
   }
-  /* 分组里所有页面都上锁，才算整组上锁（目前：演唱会 / 圈子 / 我的） */
+  /* 分组里含有需要解锁的页面，即在一级菜单标锁（目前：演唱会 / 圈子 / 我的） */
   function groupLocked(g) {
     var grp = NAV_BY_G[g];
     if (!grp) return false;
     for (var i = 0; i < grp.items.length; i++) {
-      if (!LOCK_TABS[grp.items[i].k]) return false;
+      if (LOCK_TABS[grp.items[i].k]) return true;
     }
-    return grp.items.length > 0;
+    return false;
   }
   function numSpan(id) {
     var s = document.createElement("span");
@@ -2383,9 +3217,11 @@
   }
   function renderNav() {
     var nav = document.getElementById("tabs");
+    var mini = document.getElementById("miniTabs");
     var box = document.getElementById("subtabs");
     if (!nav || !box) return;
     nav.textContent = "";
+    if (mini) mini.textContent = "";
     box.textContent = "";
     NAV.forEach(function (grp) {
       var b = document.createElement("button");
@@ -2399,6 +3235,16 @@
       }
       if (grp.num) b.appendChild(numSpan(grp.num));
       nav.appendChild(b);
+
+      if (mini) {
+        var mb = document.createElement("button");
+        mb.type = "button"; mb.className = "mtab";
+        mb.setAttribute("data-group", grp.g);
+        mb.title = grp.label;
+        mb.setAttribute("aria-label", grp.label);
+        mb.textContent = grp.icon || grp.label.slice(0, 2);
+        mini.appendChild(mb);
+      }
 
       if (grp.items.length > 1) {
         var row = document.createElement("div");
@@ -2432,7 +3278,7 @@
   }
   function paintNav() {
     var g = groupOf(state.tab) || "news";
-    Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab"), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab, #miniTabs .mtab"), function (b) {
       b.classList.toggle("active", b.getAttribute("data-group") === g);
     });
     Array.prototype.forEach.call(document.querySelectorAll("#subtabs .stab"), function (b) {
@@ -2453,13 +3299,14 @@
     });
   }
 
-  var LOCK_TABS = { concert: 1, tasks: 1, calendar: 1, assets: 1, circle: 1, changelog: 1 };
+  var LOCK_TABS = { concert: 1, tasks: 1, calendar: 1, assets: 1, circle: 1, ideas: 1, changelog: 1 };
   var LOCK_TITLE = { concert: "🎤 演唱会动态", tasks: "🛰️ 盯梢任务", calendar: "📅 日历清单", assets: "💳 资产与价格",
-                     circle: "🧱 圈子 / 项目墙", changelog: "📜 公告与变更" };
+                     circle: "🧩 项目组（开发）", ideas: "💡 灵感集邮", changelog: "📜 公共与变更" };
   /* 锁弹占位页的说明文案：圈子是团队区，不放进公开页 */
   var LOCK_SUB = {
-    circle: "圈子是团队区（项目墙 / 留言 / 公告 / 研发团队），按项目切权限；公开打开不加载、不展示任何项目名。",
-    changelog: "公告、规则与功能变更记录属于团队区；公开打开不加载，输入密码后可见。"
+    circle: "项目组（开发）包含项目墙、多角色时间轴、产品需求管理与研发团队；公开打开不加载。",
+    ideas: "灵感集邮记录选题、工具与信息差灵感；公开打开不加载，输入密码后可见。",
+    changelog: "公共与变更包含公告、规则与功能变更记录；公开打开不加载，输入密码后可见。"
   };
 
   function authLoad() {
@@ -2787,7 +3634,7 @@
     }
   }
   function viewIdOf() {
-    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets", "circle", "changelog"];
+    var base = ["feed", "price", "macro", "concert", "tasks", "calendar", "assets", "circle", "ideas", "changelog", "reqs", "devices-preview", "ai-agents", "accounts-preview"];
     Array.prototype.forEach.call(document.querySelectorAll("section[id^='view-']"), function (s) {
       var n = s.id.slice(5);
       if (base.indexOf(n) < 0) base.push(n);
@@ -3495,23 +4342,147 @@
     teamOpen = !!on;
     var t = document.getElementById("circleTeam");
     var vb = document.getElementById("circleViewBar");
+    var st = document.getElementById("circleSecTabs");
     if (!teamOpen) {
       if (t) t.hidden = true;
       if (vb) vb.hidden = false;
-      renderCircle();                 /* 回项目墙：沿用原来的重绘（筛选 / 卡片 / 计数） */
+      if (st) st.hidden = false;
+      circleShowSec(CIRCLE_SEC);
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    ["circleWallNote", "circleBar", "circleGrid", "circleRule"].forEach(function (id) {
+    ["circleWallNote", "circleBar", "circleGrid", "circleRule", "circleTimeline", "circlePrd"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.hidden = true;
     });
+    if (st) st.hidden = true;
     var det = document.getElementById("circleDetail");
     if (det) { det.hidden = true; det.textContent = ""; }
     if (vb) vb.hidden = true;
     if (t) t.hidden = false;
     renderTeam();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  var CIRCLE_SEC = "wall";
+  function circleShowSec(sec) {
+    CIRCLE_SEC = sec || "wall";
+    var st = document.getElementById("circleSecTabs");
+    if (st) Array.prototype.forEach.call(st.querySelectorAll(".csec-tab"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-csec") === CIRCLE_SEC);
+    });
+    var isWall = (CIRCLE_SEC === "wall");
+    ["circleWallNote", "circleBar", "circleGrid", "circleRule"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.hidden = !isWall;
+    });
+    var det = document.getElementById("circleDetail");
+    if (det && !isWall) det.hidden = true;
+    var tl = document.getElementById("circleTimeline");
+    var prd = document.getElementById("circlePrd");
+    if (tl) tl.hidden = (CIRCLE_SEC !== "timeline");
+    if (prd) prd.hidden = (CIRCLE_SEC !== "prd");
+    if (isWall) renderCircle();
+    else if (CIRCLE_SEC === "timeline") renderCircleTimeline();
+    else if (CIRCLE_SEC === "prd") renderCirclePrd();
+  }
+
+  function renderCircleTimeline() {
+    var box = document.getElementById("circleTimeline");
+    if (!box) return;
+    box.textContent = "";
+    var note = document.createElement("div");
+    note.className = "cnote";
+    note.textContent = "🕒 多角色项目时间轴（示例数据）：按角色追踪项目需求定稿、原型开发、独立复核与验收上线节点。";
+    box.appendChild(note);
+    var wrap = document.createElement("div");
+    wrap.className = "tl-wrap";
+    [
+      { role: "拍板人 · 角色 A", title: "示例项目 Alpha · 确定三二级菜单与前端预览", desc: "在讨论组确认前端布局方向并优先输出本地模拟预览。", time: "第 1 天", st: "✅ 已完成" },
+      { role: "主开发 · 成员 B", title: "第一阶段前端预览（LOGO / 冻结顶栏 / 需求菜单）", desc: "完成基础交互并在多尺寸视口验证布局。", time: "第 1 天", st: "✅ 已完成" },
+      { role: "主开发 · 成员 B", title: "第二阶段前端预览（圈子三菜单 / 时间轴 / PRD+BUG）", desc: "正在本地模拟分支中联调页面展示效果。", time: "第 2 天", st: "🧩 预览中" },
+      { role: "复核人 · 成员 C", title: "结构与安全基线独立复核", desc: "核验脱敏边界、响应式宽度与交互细节。", time: "待复核", st: "⏳ 进行中" }
+    ].forEach(function (it) {
+      var row = document.createElement("div");
+      row.className = "tl-item";
+      var r = document.createElement("span"); r.className = "tl-role"; r.textContent = it.role;
+      var bd = document.createElement("div"); bd.className = "tl-body";
+      var b = document.createElement("b"); b.textContent = it.title + " · " + it.st;
+      var sp = document.createElement("span"); sp.textContent = it.desc;
+      bd.appendChild(b); bd.appendChild(sp);
+      var tm = document.createElement("span"); tm.className = "tl-time"; tm.textContent = it.time;
+      row.appendChild(r); row.appendChild(bd); row.appendChild(tm);
+      wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  }
+
+  var PRD_TAB = "prd";
+  function renderCirclePrd() {
+    var box = document.getElementById("circlePrd");
+    if (!box) return;
+    box.textContent = "";
+    var segs = document.createElement("div");
+    segs.className = "req-segs"; segs.style.marginBottom = "12px";
+    [{ k: "prd", t: "📄 项目需求文档（PRD）" }, { k: "bug", t: "🐛 BUG 缺陷表" }].forEach(function (x) {
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "req-seg" + (PRD_TAB === x.k ? " active" : "");
+      btn.textContent = x.t;
+      btn.addEventListener("click", function () { PRD_TAB = x.k; renderCirclePrd(); });
+      segs.appendChild(btn);
+    });
+    box.appendChild(segs);
+
+    if (PRD_TAB === "prd") {
+      var grid = document.createElement("div");
+      grid.className = "req-grid";
+      [
+        { t: "PRD-01 · 通用顶栏滚动紧凑规范", v: "v1.2 · 示例稿", d: "通用排版示例：支持窄屏自适应缩放、图标化导航与深浅色主题切换。" },
+        { t: "PRD-02 · 多页签分组与时间轴视图", v: "v2.0 · 示例稿", d: "通用框架示例：支持三分栏列表、多角色时间轴与静态需求追踪表展示。" }
+      ].forEach(function (p) {
+        var c = document.createElement("article"); c.className = "req-card"; c.setAttribute("data-st", "done");
+        var h = document.createElement("h3"); h.className = "req-title"; h.textContent = p.t;
+        var m = document.createElement("div"); m.className = "req-meta"; m.textContent = p.v + "（本地预览示例）";
+        var d = document.createElement("p"); d.className = "req-desc"; d.textContent = p.d;
+        c.appendChild(h); c.appendChild(m); c.appendChild(d);
+        grid.appendChild(c);
+      });
+      box.appendChild(grid);
+    } else {
+      var card = document.createElement("div");
+      card.className = "card twrap";
+      var tbl = document.createElement("table");
+      tbl.innerHTML = '<thead><tr><th>编号</th><th>缺陷描述</th><th>严重度</th><th>负责人</th><th>状态</th></tr></thead><tbody>' +
+        '<tr><td class="num">BUG-101</td><td>窄屏下滑顶栏按钮未横向铺满</td><td><span class="bug-sev high">高</span></td><td>成员 B</td><td>✅ 已修复（模拟）</td></tr>' +
+        '<tr><td class="num">BUG-102</td><td>资产明细表初次渲染核验</td><td><span class="bug-sev mid">中</span></td><td>成员 B</td><td>⏳ 待联调后复核</td></tr>' +
+        '<tr><td class="num">BUG-103</td><td>迁移脚本全库校验覆盖补充</td><td><span class="bug-sev low">低</span></td><td>成员 B / 成员 C</td><td>⏳ 复核中</td></tr>' +
+        '</tbody>';
+      card.appendChild(tbl);
+      box.appendChild(card);
+    }
+  }
+
+  function renderIdeas() {
+    var grid = document.getElementById("ideasGrid");
+    if (!grid) return;
+    grid.textContent = "";
+    [
+      { tag: "AI 视频 · 爆款", title: "双发套路：成品 + AI 幕后工作流拆解", desc: "同题材发两条，幕后拆解评论区收藏率高出 2.4 倍，适合做工具引流。", src: "来自热点简报 · 示例" },
+      { tag: "效率工具 · 信息差", title: "轻量 Agent 框架降本 40%–70% 路由实测", desc: "按任务复杂度自动分流模型，对比不同执行器耗时与成本。", src: "来自开源社区 · 示例" },
+      { tag: "产品灵感 · 看板", title: "设备点阵地图 + 状态联动", desc: "把节点地理分布与在线状态做成点阵卡片，一目了然。", src: "来自需求脑暴 · 示例" }
+    ].forEach(function (it) {
+      var c = document.createElement("article"); c.className = "idea-card";
+      var b = document.createElement("span"); b.className = "req-badge kind"; b.style.width = "fit-content"; b.textContent = it.tag;
+      var h = document.createElement("h4"); h.textContent = it.title;
+      var p = document.createElement("p"); p.textContent = it.desc;
+      var f = document.createElement("div"); f.className = "idea-foot";
+      var s = document.createElement("span"); s.textContent = it.src;
+      var btn = document.createElement("button"); btn.type = "button"; btn.className = "req-hist-btn"; btn.textContent = "转入需求草稿";
+      btn.addEventListener("click", function () { toast("本地预览：已模拟加入需求草稿（未写线上）"); });
+      f.appendChild(s); f.appendChild(btn);
+      c.appendChild(b); c.appendChild(h); c.appendChild(p); c.appendChild(f);
+      grid.appendChild(c);
+    });
   }
   /* 研发团队的筛选 / 展开项回到初始（锁定与重新解锁用） */
   function teamReset() {
@@ -3576,6 +4547,132 @@
         (c.summary ? '<div class="clog-row" style="margin-bottom:6px"><span>' + renderStatusTags(c.summary) + "</span></div>" : "") +
         cl("改动", c.change) + cl("影响", c.impact) + cl("验收", c.accept) + cl("回退", c.rollback) + "</div>";
     }).join("");
+  }
+
+  /* ================= 📌 需求 / 功能模块（通用虚构演示数据） ================= */
+  var REQ_FILTER = { kind: "all", st: "all", openHist: {} };
+  var REQS_DEMO = [
+    {
+      id: "req-demo-a", kind: "req", st: "done", version: "示例 01",
+      title: "样式主题示例 A · 配色与字体对比",
+      desc: "通用布局示例：展示浅色与深色模式下的文本对比度与卡片圆角。",
+      updated: "示例日期 Day 2（演示数据）",
+      history: [
+        { ver: "修订 B", time: "Day 2", note: "调整次级文字对比度参数" },
+        { ver: "修订 A", time: "Day 1", note: "建立基础配色变量占位" }
+      ]
+    },
+    {
+      id: "req-demo-b", kind: "feat", st: "done", version: "示例 02",
+      title: "列表筛选示例 B · 关键词与分类过滤",
+      desc: "通用功能示例：支持按类型与状态筛选本地示例条目，并展开查看变更记录。",
+      updated: "示例日期 Day 2（演示数据）",
+      history: [
+        { ver: "修订 B", time: "Day 2", note: "补充空列表占位提示文案" },
+        { ver: "修订 A", time: "Day 1", note: "初始化静态筛选按钮组" }
+      ]
+    },
+    {
+      id: "req-demo-c", kind: "req", st: "todo", version: "示例 03",
+      title: "多栏卡片示例 C · 折叠面板与标签展示",
+      desc: "通用排版示例：展示静态分组容器、标签样式与折叠展开交互。",
+      updated: "待定（演示数据）",
+      history: [
+        { ver: "修订 B", time: "Day 2", note: "调整网格间距与卡片内边距" },
+        { ver: "修订 A", time: "Day 1", note: "基础卡片结构占位（演示示例）" }
+      ]
+    },
+    {
+      id: "feat-demo-d", kind: "feat", st: "todo", version: "示例 04",
+      title: "状态交互示例 D · 本地计数器与切换按钮",
+      desc: "通用交互示例：展示纯前端本地状态切换与即时提示反馈。",
+      updated: "待定（演示数据）",
+      history: [
+        { ver: "修订 A", time: "Day 1", note: "录入纯前端静态演示框架" }
+      ]
+    }
+  ];
+  function renderReqs() {
+    var grid = document.getElementById("reqsGrid");
+    if (!grid) return;
+    grid.textContent = "";
+    var list = REQS_DEMO.filter(function (it) {
+      if (REQ_FILTER.kind !== "all" && it.kind !== REQ_FILTER.kind) return false;
+      if (REQ_FILTER.st !== "all" && it.st !== REQ_FILTER.st) return false;
+      return true;
+    });
+    if (!list.length) {
+      var emp = document.createElement("div");
+      emp.className = "cnote";
+      emp.textContent = "当前筛选下暂无需求或功能条目。";
+      grid.appendChild(emp);
+      return;
+    }
+    list.forEach(function (it) {
+      var card = document.createElement("article");
+      card.className = "req-card";
+      card.setAttribute("data-st", it.st);
+
+      var top = document.createElement("div");
+      top.className = "req-top";
+      var h3 = document.createElement("h3");
+      h3.className = "req-title";
+      h3.textContent = it.title;
+      var badges = document.createElement("div");
+      badges.className = "req-badges";
+      var bk = document.createElement("span");
+      bk.className = "req-badge kind";
+      bk.textContent = it.kind === "req" ? "需求模块" : "功能模块";
+      var bs = document.createElement("span");
+      bs.className = "req-badge " + it.st;
+      bs.textContent = it.st === "done" ? "✅ 已完成" : "⏳ 待完成";
+      badges.appendChild(bk); badges.appendChild(bs);
+      top.appendChild(h3); top.appendChild(badges);
+
+      var p = document.createElement("p");
+      p.className = "req-desc";
+      p.textContent = it.desc;
+
+      var meta = document.createElement("div");
+      meta.className = "req-meta";
+      var sp = document.createElement("span");
+      sp.textContent = "版本 " + it.version + " · " + it.updated;
+      var hbtn = document.createElement("button");
+      hbtn.type = "button"; hbtn.className = "req-hist-btn";
+      var isOpen = !!REQ_FILTER.openHist[it.id];
+      hbtn.textContent = isOpen ? "收起历史 ▲" : "📜 历史与回滚 (" + it.history.length + ")";
+      hbtn.addEventListener("click", function () {
+        REQ_FILTER.openHist[it.id] = !REQ_FILTER.openHist[it.id];
+        renderReqs();
+      });
+      meta.appendChild(sp); meta.appendChild(hbtn);
+
+      card.appendChild(top); card.appendChild(p); card.appendChild(meta);
+
+      if (isOpen) {
+        var hbox = document.createElement("div");
+        hbox.className = "req-hist";
+        it.history.forEach(function (h, idx) {
+          var row = document.createElement("div");
+          row.className = "req-hrow";
+          var txt = document.createElement("span");
+          txt.textContent = h.ver + " · " + h.time + " — " + h.note;
+          row.appendChild(txt);
+          if (idx > 0) {
+            var rb = document.createElement("button");
+            rb.type = "button"; rb.className = "req-rb-btn";
+            rb.textContent = "预览回滚到此版";
+            rb.addEventListener("click", function () {
+              toast("本地预览：模拟切回 " + h.ver + "（真实回滚需线上授权）");
+            });
+            row.appendChild(rb);
+          }
+          hbox.appendChild(row);
+        });
+        card.appendChild(hbox);
+      }
+      grid.appendChild(card);
+    });
   }
 
   function renderAll() {
@@ -3966,7 +5063,7 @@
     renderChips();
     if (state.tab === "feed") renderFeed();
     if (state.tab === "concert") renderConcert();
-    if (state.tab === "calendar") renderCalendar();
+    if (state.tab === "calendar") { renderCalendar(); renderCbAll(); }
     if (state.tab === "assets") renderAssets();
     updateGlobalBtn();
     if (state.detailId) renderDetail();
@@ -5040,12 +6137,16 @@
   /* ---------------- 任务表 ---------------- */
   function renderTaskTable() {
     document.getElementById("taskRows").innerHTML = (DATA.tasks || []).map(function (t) {
+      var src = t.source || (String(t.name || "").indexOf("热点") >= 0 ? "TeleAgent + GitHub" : "全网信源 + 本地巡检");
+      var owner = t.owner || (String(t.name || "").indexOf("热点") >= 0 ? "TeleAgent → P7" : "P7");
       return "<tr><td><div class=\"nm\">" + esc(t.emoji + " " + t.name) + "</div><div class=\"sc\">" + esc(t.note || "") + "</div></td>" +
+        '<td class="sc">' + esc(src) + "</td>" +
+        '<td class="sc"><span class="pill">' + esc(owner) + "</span></td>" +
         '<td><span class="pill">' + esc(t.status_text) + "</span><div class=\"sc\" style=\"color:var(--muted2)\">" + esc(t.health) + "</div></td>" +
         '<td class="sc">' + esc(t.schedule) + "</td>" +
         '<td class="num">' + esc(stamp(t.last_run)) + "</td>" +
         '<td class="num">' + esc(stamp(t.next_run)) + "</td>" +
-        '<td class="sc" style="max-width:280px">' + esc(t.last_result) + "</td>" +
+        '<td class="sc" style="max-width:260px">' + esc(t.last_result) + "</td>" +
         '<td class="num">' + t.count + " " + esc(t.count_unit) + "</td></tr>";
     }).join("");
   }
@@ -5393,6 +6494,8 @@
     renderCalGrid(); renderCalDay(); renderCalUpcoming();
     renderCalList(); renderCalHistory();
     updateCalBadge(); calSyncLabel();
+    /* 大卡日历与真实清单同源：数据一变（勾选/编辑/新建/删除）就把网格上的条数与选中态一起重画 */
+    if (typeof renderCbAll === "function") renderCbAll();
   }
 
   function selectDay(k) {
@@ -6755,14 +7858,27 @@
     if (k === "concert") renderConcert();
     if (k === "tasks") renderTaskTable();
     if (k === "circle") renderCircle();
+    if (k === "ideas") renderIdeas();
     if (k === "changelog") renderChangelog();
+    if (k === "reqs") { renderReqs(); renderCalTodoPreview(); }
+    if (k === "devices-preview") renderDevicesPreview();
+    if (k === "ai-agents") renderAiAgents();
+    if (k === "ai-agents") renderAgentStudio();
+    if (k === "hotcloud") renderHc();
+    if (k === "keywords") renderKw();
+    if (k === "ineed") renderINeed();
+    if (k === "accounts-preview") renderAccountsPreview();
     if (k === "assets") {
       renderAssetChips();
       renderAssets();
       if (AUTH.unlocked) { loadAssets(); if (NOTES_STATE !== "loading") loadNotes(); }
     }
     if (k === "calendar") {
+      /* 切回日历页签：强制对一次「今天」（force=true 不信任旧标记），跨午夜/跨年夜时把
+         月份、选中日与红框带过来；之后照旧 renderCalendar + renderCbAll 完整重画。 */
+      cbSyncToday(true);
       renderCalendar();
+      renderCbAll();
       if (AUTH.unlocked && NOTES_STATE !== "loading") loadNotes();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -7076,10 +8192,332 @@
       var b = e.target.closest(".tab"); if (!b) return;
       showGroup(b.getAttribute("data-group"));
     });
+    var miniWrap = document.getElementById("miniTabs");
+    if (miniWrap) miniWrap.addEventListener("click", function (e) {
+      var b = e.target.closest(".mtab"); if (!b) return;
+      showGroup(b.getAttribute("data-group"));
+    });
     var subWrap = document.getElementById("subtabs");
     if (subWrap) subWrap.addEventListener("click", function (e) {
       var b = e.target.closest(".stab"); if (!b) return;
       showTab(b.getAttribute("data-tab"));
+    });
+
+    /* 下滑冻结首行：仅留数字7+AI LOGO + 缩小一级菜单图标 + 最右侧锁定/黑白切换 */
+    function syncTopbarScroll() {
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      document.body.classList.toggle("is-scrolled", y > 48);
+    }
+    window.addEventListener("scroll", syncTopbarScroll, { passive: true });
+    syncTopbarScroll();
+
+    var csecWrap = document.getElementById("circleSecTabs");
+    if (csecWrap) csecWrap.addEventListener("click", function (e) {
+      var b = e.target.closest(".csec-tab"); if (!b) return;
+      circleShowSec(b.getAttribute("data-csec"));
+    });
+
+    /* 📌 需求/功能模块筛选与历史回滚交互 */
+    var reqK = document.getElementById("reqKindSegs");
+    if (reqK) reqK.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-kind]"); if (!b) return;
+      REQ_FILTER.kind = b.getAttribute("data-kind");
+      Array.prototype.forEach.call(reqK.querySelectorAll(".req-seg"), function (x) {
+        x.classList.toggle("active", x === b);
+      });
+      renderReqs();
+    });
+    var reqS = document.getElementById("reqStatSegs");
+    if (reqS) reqS.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-st]"); if (!b) return;
+      REQ_FILTER.st = b.getAttribute("data-st");
+      Array.prototype.forEach.call(reqS.querySelectorAll(".req-seg"), function (x) {
+        x.classList.toggle("active", x === b);
+      });
+      renderReqs();
+    });
+
+    /* 第三阶段本地模拟预览数据（全部为通用虚构示例，仅本地内存演示，不跨模块同步） */
+    var CAL_TODO_DEMO = {
+      "2026-12-15": [
+        { id: "ct1", title: "示例项目 Alpha 界面布局评审", room: "分类 A · 示例组", status: "待办" },
+        { id: "ct2", title: "示例任务 B 本地样式验证", room: "分类 B · 示例项", status: "已完成" }
+      ],
+      "2026-12-16": [
+        { id: "ct3", title: "示例数据源定时抓取检查", room: "分类 C · 示例项", status: "待办" },
+        { id: "ct4", title: "示例共享目录访问权限确认", room: "分类 D · 示例项", status: "延迟" }
+      ],
+      "2026-12-17": [
+        { id: "ct5", title: "示例域名 example.com 续费核验", room: "分类 E · 示例项", status: "待办" }
+      ],
+      "2026-12-18": [],
+      "2026-12-19": [{ id: "ct6", title: "示例演出活动开票时间提醒", room: "分类 F · 示例项", status: "待办" }],
+      "2026-12-20": [{ id: "ct7", title: "周度演示配额复盘", room: "分类 A · 示例组", status: "待办" }],
+      "2026-12-21": []
+    };
+    var CAL_TODO_DAY = "2026-12-15";
+    function renderCalTodoPreview() {
+      var daysEl = document.getElementById("calPreviewDays");
+      var listEl = document.getElementById("calPreviewList");
+      if (!daysEl || !listEl) return;
+      daysEl.textContent = "";
+      Object.keys(CAL_TODO_DEMO).forEach(function (d) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "cal-mday" + (d === CAL_TODO_DAY ? " active" : "");
+        b.textContent = d.slice(5);
+        var dot = document.createElement("span");
+        dot.className = "cdot";
+        var arr = CAL_TODO_DEMO[d] || [];
+        dot.textContent = arr.length ? (arr.length + " 项") : "空闲";
+        b.appendChild(dot);
+        b.addEventListener("click", function () { CAL_TODO_DAY = d; renderCalTodoPreview(); });
+        daysEl.appendChild(b);
+      });
+      listEl.textContent = "";
+      var items = CAL_TODO_DEMO[CAL_TODO_DAY] || [];
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.style.cssText = "font-size:12.5px;color:var(--muted);padding:6px 2px";
+        empty.textContent = CAL_TODO_DAY + " 暂无关联待办。";
+        listEl.appendChild(empty);
+        return;
+      }
+      items.forEach(function (it) {
+        var row = document.createElement("div");
+        row.className = "cal-todo-row";
+        var left = document.createElement("div");
+        var b = document.createElement("b"); b.textContent = it.title + " ";
+        var sp = document.createElement("span"); sp.style.cssText = "font-size:11.5px;color:var(--muted)"; sp.textContent = "· " + it.room;
+        left.appendChild(b); left.appendChild(sp);
+        var acts = document.createElement("div"); acts.className = "cal-act-btns";
+        ["已完成", "取消", "放弃", "延迟", "待办"].forEach(function (st) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cal-act-btn" + (it.status === st ? " on" : "");
+          btn.textContent = st;
+          btn.addEventListener("click", function () {
+            it.status = st;
+            renderCalTodoPreview();
+            toast("本地模拟状态已更新为「" + st + "」（未同步后端）");
+          });
+          acts.appendChild(btn);
+        });
+        row.appendChild(left); row.appendChild(acts);
+        listEl.appendChild(row);
+      });
+    }
+    window.renderCalTodoPreview = renderCalTodoPreview;
+
+    var DEV_PREVIEW_DATA = [
+      { id: "d1", name: "🇺🇸 美西节点 · node-us-01", x: 165, y: 122, st: "忙碌", hb: "模拟示例 · 离线占位", usage: "CPU 35% · 内存 1.0/2G", cap: "常规网页采集 / 24h 示例任务", purpose: "示例测试节点 A", renew: "2027-01-01", note: "示例备注：仅本地模拟展示" },
+      { id: "d2", name: "🇩🇪 欧洲节点 · node-eu-01", x: 418, y: 98, st: "闲置", hb: "模拟示例 · 离线占位", usage: "流量 10% · 示例节点", cap: "常规网络探测", purpose: "示例测试节点 B", renew: "示例免费", note: "示例备注：未接真实心跳" },
+      { id: "d3", name: "🇭🇰 亚太节点 · node-ap-01", x: 632, y: 158, st: "忙碌", hb: "模拟示例 · 离线占位", usage: "CPU 20% · 带宽 10Mbps", cap: "低延迟中转示例", purpose: "示例区域代理", renew: "2026-12-30", note: "示例备注：演示续费提醒" },
+      { id: "d4", name: "🇨🇳 华南节点 · node-cn-01", x: 615, y: 132, st: "忙碌", hb: "模拟示例 · 离线占位", usage: "示例服务运行中", cap: "通用 Web 示例后端", purpose: "示例业务容器", renew: "2027-06-01", note: "示例备注：生产变更需授权" },
+      { id: "d5", name: "📱 移动测试机 · device-demo-01", x: 622, y: 146, st: "闲置", hb: "模拟示例 · 离线占位", usage: "电量 80% · 演示终端", cap: "移动端响应式测试", purpose: "示例移动端测试", renew: "自有演示机", note: "示例备注：纯虚构数据" },
+      { id: "d6", name: "🇯🇵 东京节点 · node-jp-01", x: 678, y: 126, st: "待续费", hb: "模拟示例 · 离线占位", usage: "快照占位", cap: "1C1G · 轻量示例", purpose: "示例备用节点", renew: "2026-12-20", note: "示例备注：演示待续费状态" }
+    ];
+    var DEV_PREVIEW_ST = "all";
+    var DEV_SELECTED_ID = "d1";
+    function renderDevicesPreview() {
+      var svg = document.getElementById("dotMapSvg");
+      var info = document.getElementById("dotMapInfo");
+      var tbody = document.getElementById("devPreviewBody");
+      if (!svg || !tbody) return;
+      svg.textContent = "";
+      var ns = "http://www.w3.org/2000/svg";
+      for (var gx = 30; gx < 780; gx += 18) {
+        for (var gy = 26; gy < 296; gy += 18) {
+          if ((gx > 90 && gx < 260 && gy > 60 && gy < 230) || (gx > 350 && gx < 710 && gy > 50 && gy < 245)) {
+            var c = document.createElementNS(ns, "circle");
+            c.setAttribute("cx", String(gx)); c.setAttribute("cy", String(gy));
+            c.setAttribute("r", "1.4"); c.setAttribute("fill", "#1e293b");
+            svg.appendChild(c);
+          }
+        }
+      }
+      DEV_PREVIEW_DATA.forEach(function (d) {
+        var g = document.createElementNS(ns, "g");
+        g.setAttribute("class", "dot-node");
+        var color = d.st === "忙碌" ? "#3b82f6" : (d.st === "待续费" ? "#f59e0b" : (d.st === "关停" ? "#64748b" : "#10b981"));
+        var halo = document.createElementNS(ns, "circle");
+        halo.setAttribute("cx", String(d.x)); halo.setAttribute("cy", String(d.y));
+        halo.setAttribute("r", d.id === DEV_SELECTED_ID ? "14" : "9");
+        halo.setAttribute("fill", color); halo.setAttribute("opacity", "0.24");
+        var core = document.createElementNS(ns, "circle");
+        core.setAttribute("cx", String(d.x)); core.setAttribute("cy", String(d.y));
+        core.setAttribute("r", d.id === DEV_SELECTED_ID ? "6" : "4.5");
+        core.setAttribute("fill", color); core.setAttribute("stroke", "#fff"); core.setAttribute("stroke-width", "1.5");
+        var lbl = document.createElementNS(ns, "text");
+        lbl.setAttribute("x", String(d.x + 9)); lbl.setAttribute("y", String(d.y + 4));
+        lbl.setAttribute("font-size", "11"); lbl.setAttribute("fill", "#cbd5e1");
+        lbl.textContent = d.name.split("·")[0].trim();
+        g.appendChild(halo); g.appendChild(core); g.appendChild(lbl);
+        g.addEventListener("click", function () { DEV_SELECTED_ID = d.id; renderDevicesPreview(); });
+        svg.appendChild(g);
+      });
+      var sel = DEV_PREVIEW_DATA.filter(function (x) { return x.id === DEV_SELECTED_ID; })[0] || DEV_PREVIEW_DATA[0];
+      if (info && sel) {
+        info.textContent = "";
+        var lb = document.createElement("div");
+        var b = document.createElement("b"); b.textContent = sel.name + "  ";
+        var s = document.createElement("span"); s.style.color = "#94a3b8"; s.textContent = sel.hb + " · " + sel.usage + " · 用途：" + sel.purpose;
+        lb.appendChild(b); lb.appendChild(s);
+        var rb = document.createElement("span");
+        rb.style.cssText = "color:#34d399;font-weight:700";
+        rb.textContent = "续费：" + sel.renew;
+        info.appendChild(lb); info.appendChild(rb);
+      }
+      tbody.textContent = "";
+      DEV_PREVIEW_DATA.filter(function (d) { return DEV_PREVIEW_ST === "all" || d.st === DEV_PREVIEW_ST; }).forEach(function (d) {
+        var tr = document.createElement("tr");
+        var stCls = d.st === "忙碌" ? "busy" : (d.st === "闲置" ? "idle" : (d.st === "待续费" ? "renew" : "off"));
+        var vals = [d.name, d.st, d.usage, d.cap, d.purpose, d.renew, d.note];
+        vals.forEach(function (v, idx) {
+          var td = document.createElement("td");
+          if (idx === 1) {
+            var sp = document.createElement("span"); sp.className = "dev-st " + stCls; sp.textContent = v;
+            td.appendChild(sp);
+          } else {
+            td.textContent = v;
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+    window.renderDevicesPreview = renderDevicesPreview;
+    var devSegs = document.getElementById("devPreviewSegs");
+    if (devSegs) devSegs.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-st]"); if (!b) return;
+      DEV_PREVIEW_ST = b.getAttribute("data-st");
+      Array.prototype.forEach.call(devSegs.querySelectorAll(".req-seg"), function (x) { x.classList.toggle("active", x === b); });
+      renderDevicesPreview();
+    });
+
+    var AI_AGENTS_DEMO = [
+      {
+        group: "核心成员（演示分组）",
+        items: [
+          { name: "Agent-Alpha", vendor: "Core-A", color: "#10b981", role: "主控协调 / 日常巡检（示例）", status: "忙碌", projects: ["demo-web", "demo-feed"] },
+          { name: "Agent-Beta", vendor: "Core-B", color: "#6366f1", role: "需求梳理 / 文档统筹（示例）", status: "在线", projects: ["demo-prd", "demo-sync"] },
+          { name: "Agent-Gamma", vendor: "Core-C", color: "#f59e0b", role: "独立复核 / 安全审计（示例）", status: "在线", projects: ["demo-review", "demo-audit"] }
+        ]
+      },
+      {
+        group: "普通成员（二级席位 · 演示分组）",
+        items: [
+          { name: "Helper-01", vendor: "Sub-A", color: "#14b8a6", role: "轻量检索 / 脚本执行（示例）", status: "待命", projects: ["demo-script"] },
+          { name: "Helper-02", vendor: "Sub-B", color: "#818cf8", role: "前端辅助 / 草稿整理（示例）", status: "待命", projects: ["demo-ui"] },
+          { name: "Helper-03", vendor: "Sub-C", color: "#fbbf24", role: "测试构造 / 边界核对（示例）", status: "待命", projects: ["demo-test"] }
+        ]
+      },
+      {
+        group: "外部顾问（演示分组）",
+        items: [
+          { name: "Advisor-One", vendor: "Vendor-X", color: "#d97706", role: "架构审查 / 方案评估（示例）", status: "待命", projects: ["demo-arch"] },
+          { name: "Advisor-Two", vendor: "Vendor-Y", color: "#10a37f", role: "工程规范 / 重构建议（示例）", status: "待命", projects: ["demo-spec"] },
+          { name: "Advisor-Three", vendor: "Vendor-Z", color: "#4285f4", role: "一致性核查 / 验证（示例）", status: "待命", projects: ["demo-check"] },
+          { name: "Worker-Bot", vendor: "Ext-Bot", color: "#ec4899", role: "定时抓取 / 签到示例", status: "待排查", projects: ["demo-crawler"] }
+        ]
+      }
+    ];
+    function renderAiAgents() {
+      var root = document.getElementById("aiAgentsRoot");
+      if (!root) return;
+      root.textContent = "";
+      AI_AGENTS_DEMO.forEach(function (sec) {
+        var box = document.createElement("div"); box.className = "agent-sec";
+        var h3 = document.createElement("h3"); h3.textContent = sec.group;
+        var grid = document.createElement("div"); grid.className = "agent-grid";
+        sec.items.forEach(function (ag) {
+          var card = document.createElement("div"); card.className = "agent-card";
+          var top = document.createElement("div"); top.className = "agent-top";
+          var logo = document.createElement("div"); logo.className = "agent-logo";
+          logo.style.color = ag.color; logo.style.fontWeight = "800"; logo.style.fontSize = "13px";
+          logo.textContent = ag.vendor.slice(0, 2).toUpperCase();
+          var meta = document.createElement("div"); meta.style.flex = "1";
+          var nm = document.createElement("b"); nm.textContent = ag.name; nm.style.fontSize = "14px";
+          var vd = document.createElement("div"); vd.style.cssText = "font-size:11.5px;color:var(--muted)"; vd.textContent = ag.vendor + " · " + ag.role;
+          meta.appendChild(nm); meta.appendChild(vd);
+          var st = document.createElement("span");
+          st.className = "dev-st " + (ag.status === "忙碌" ? "busy" : (ag.status === "待排查" ? "renew" : "idle"));
+          st.textContent = ag.status;
+          top.appendChild(logo); top.appendChild(meta); top.appendChild(st);
+          var tags = document.createElement("div"); tags.className = "agent-tags";
+          ag.projects.forEach(function (pj) {
+            var tg = document.createElement("span"); tg.className = "agent-tag"; tg.textContent = "📎 " + pj;
+            tags.appendChild(tg);
+          });
+          card.appendChild(top); card.appendChild(tags);
+          grid.appendChild(card);
+        });
+        box.appendChild(h3); box.appendChild(grid);
+        root.appendChild(box);
+      });
+    }
+    window.renderAiAgents = renderAiAgents;
+
+    var ACC_PREVIEW_DEMO = [
+      { id: "a1", type: "net", title: "示例代码托管账号", mask: "demo-git@example.invalid", usage: "示例项目代码仓", expiry: "长期有效", state: "正常" },
+      { id: "a2", type: "net", title: "示例云盘沙箱账号", mask: "demo-drive@example.invalid", usage: "示例脱敏交接目录", expiry: "长期有效", state: "正常" },
+      { id: "a3", type: "net", title: "示例自动化平台账号", mask: "demo-bot-user", usage: "示例定时采集与签到", expiry: "积分制", state: "正常" },
+      { id: "a4", type: "net", title: "示例边缘计算账号", mask: "demo-edge@example.invalid", usage: "示例静态页面与接口", expiry: "免费额度", state: "正常" },
+      { id: "a5", type: "sim", title: "演示主号 (SIM)", mask: "+000 00** **01", usage: "示例绑定联络号码", expiry: "2026-12-26", state: "即将到期" },
+      { id: "a6", type: "sim", title: "演示备线 (SIM)", mask: "+000 00** **02", usage: "示例备用联络号码", expiry: "长期有效", state: "正常" },
+      { id: "a7", type: "sim", title: "演示漫游卡 (eSIM)", mask: "ICCID **** 0003", usage: "示例海外测试流量卡", expiry: "2026-12-10", state: "已过期" },
+      { id: "a8", type: "net", title: "示例域名账号 (example.com)", mask: "domain-admin@example.invalid", usage: "示例待续费域名条目", expiry: "2026-12-17", state: "即将到期" }
+    ];
+    var ACC_PREVIEW_FILTER = "all";
+    function renderAccountsPreview() {
+      var statsEl = document.getElementById("accPreviewStats");
+      var gridEl = document.getElementById("accPreviewGrid");
+      if (!statsEl || !gridEl) return;
+      var totalNet = ACC_PREVIEW_DEMO.filter(function (x) { return x.type === "net"; }).length;
+      var totalSim = ACC_PREVIEW_DEMO.filter(function (x) { return x.type === "sim"; }).length;
+      var expiring = ACC_PREVIEW_DEMO.filter(function (x) { return x.state === "即将到期"; }).length;
+      var expired = ACC_PREVIEW_DEMO.filter(function (x) { return x.state === "已过期"; }).length;
+      statsEl.textContent = "";
+      [
+        ["网络账号总数", totalNet, "var(--accent)"],
+        ["eSIM / SIM 手机号", totalSim, "#10b981"],
+        ["即将到期", expiring, "#f59e0b"],
+        ["已过期", expired, "#ef4444"]
+      ].forEach(function (pair) {
+        var box = document.createElement("div"); box.className = "acc-stat";
+        var k = document.createElement("div"); k.className = "k"; k.textContent = pair[0];
+        var v = document.createElement("div"); v.className = "v"; v.style.color = pair[2]; v.textContent = String(pair[1]);
+        box.appendChild(k); box.appendChild(v); statsEl.appendChild(box);
+      });
+      gridEl.textContent = "";
+      ACC_PREVIEW_DEMO.filter(function (x) {
+        if (ACC_PREVIEW_FILTER === "all") return true;
+        if (ACC_PREVIEW_FILTER === "net" || ACC_PREVIEW_FILTER === "sim") return x.type === ACC_PREVIEW_FILTER;
+        if (ACC_PREVIEW_FILTER === "expiring") return x.state === "即将到期";
+        if (ACC_PREVIEW_FILTER === "expired") return x.state === "已过期";
+        return true;
+      }).forEach(function (x) {
+        var card = document.createElement("div"); card.className = "acc-card";
+        var top = document.createElement("div"); top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px";
+        var b = document.createElement("b"); b.textContent = x.title; b.style.fontSize = "14px";
+        var st = document.createElement("span");
+        st.className = "dev-st " + (x.state === "已过期" ? "off" : (x.state === "即将到期" ? "renew" : "idle"));
+        st.textContent = x.state;
+        top.appendChild(b); top.appendChild(st);
+        var mk = document.createElement("div"); mk.style.cssText = "font-family:monospace;font-size:12.5px;color:var(--muted)"; mk.textContent = "标识：" + x.mask;
+        var us = document.createElement("div"); us.style.cssText = "font-size:12.5px"; us.textContent = "用途：" + x.usage;
+        var ex = document.createElement("div"); ex.style.cssText = "font-size:12px;color:var(--muted)"; ex.textContent = "到期：" + x.expiry;
+        card.appendChild(top); card.appendChild(mk); card.appendChild(us); card.appendChild(ex);
+        gridEl.appendChild(card);
+      });
+    }
+    window.renderAccountsPreview = renderAccountsPreview;
+    var accSegs = document.getElementById("accPreviewSegs");
+    if (accSegs) accSegs.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-f]"); if (!b) return;
+      ACC_PREVIEW_FILTER = b.getAttribute("data-f");
+      Array.prototype.forEach.call(accSegs.querySelectorAll(".req-seg"), function (x) { x.classList.toggle("active", x === b); });
+      renderAccountsPreview();
     });
 
     /* 分类（多选） */
@@ -7346,6 +8784,1280 @@
       if (!document.hidden && state.tab === "calendar" && NOTES_STATE !== "loading") loadNotes();
     });
   }
+
+
+  /* =====================================================================================
+     🗓️🔤🌐🤖 2026-12-17 新版前端预览（1 项接真实数据，其余纯前端模拟）
+       1. 节假日大卡日历（2x2 大卡 / 小格 / 当天红框 / 倒计时 / 折叠 +N 条 / 红圈总数）
+          —— 已接「日历清单」真实任务（NOTES → calItems），选日走原 selectDay，状态操作用原清单的勾选/编辑
+       2. 可编辑关键词面板（新增 / 行内编辑 / 删除 / 启停）
+       3. 全网中英文热词云（7 天 / 月度 / 年度 + 点词联动过滤）
+       4. AI Agent 详情与任务挂载流程（技能包挂载 / 模拟派发 / 失败不可达 / 修改重提）
+     2-4 仍只读写本页内存与 DOM：不发请求、不写 D1/KV、不碰权限、不派发真任务；
+     1（日历网格）只读已解锁的 NOTES 并复用原清单的读写接口，没有新增任何接口或权限。
+     ===================================================================================== */
+  var PV_NOTE = "本地模拟预览（未同步后端 / 未实际派发）";
+
+  function pvEl(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined && txt !== null) e.textContent = txt;
+    return e;
+  }
+  function pvPad(n) { return (n < 10 ? "0" : "") + n; }
+  function pvDateKey(y, m, d) { return y + "-" + pvPad(m) + "-" + pvPad(d); }
+  function pvParseKey(k) {
+    var p = k.split("-");
+    return { y: parseInt(p[0], 10), m: parseInt(p[1], 10), d: parseInt(p[2], 10) };
+  }
+  function pvWd(y, m, d) { return "周" + "日一二三四五六".charAt(new Date(y, m - 1, d).getDay()); }
+  /* 「今天」按看板时区（Asia/Shanghai, UTC+8）判定：数据与所有时间戳都是 +08:00，
+     换到别的时区的浏览器打开，也不会把日期算错一天。 */
+  function pvTodayParts() {
+    var now = new Date();
+    var t = new Date(now.getTime() + 8 * 3600000);   /* UTC+8 的墙上时间 */
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
+  function pvTodayKey() {
+    var t = pvTodayParts();
+    return pvDateKey(t.y, t.m, t.d);
+  }
+  function pvDayDiff(aKey, bKey) {
+    var a = pvParseKey(aKey), b = pvParseKey(bKey);
+    var da = new Date(a.y, a.m - 1, a.d), db = new Date(b.y, b.m - 1, b.d);
+    return Math.round((db - da) / 86400000);
+  }
+
+  /* ---------------- 1. 🗓️ 节假日大卡日历 ---------------- */
+  /* 中西方主要节假日（2026 / 2027）：农历节日按当年农历换算，西方节日按固定日或规则日
+     （感恩节＝11 月第 4 个周四，复活节按格里高利历）。同一天重合就合成一张大卡。 */
+  var CB_HOL = {
+    "2026-01-01": { icon: "🎉", name: "元旦" },
+    "2026-02-14": { icon: "💘", name: "情人节" },
+    "2026-02-17": { icon: "🧧", name: "春节" },
+    "2026-04-05": { icon: "🌿", name: "清明 / 复活节" },
+    "2026-05-01": { icon: "🛠️", name: "劳动节" },
+    "2026-06-19": { icon: "🐉", name: "端午节" },
+    "2026-09-25": { icon: "🥮", name: "中秋节" },
+    "2026-10-01": { icon: "🇨🇳", name: "国庆节" },
+    "2026-10-31": { icon: "🎃", name: "万圣节" },
+    "2026-11-26": { icon: "🦃", name: "感恩节" },
+    "2026-12-24": { icon: "🎄", name: "平安夜" },
+    "2026-12-25": { icon: "🎁", name: "圣诞节" },
+    "2027-01-01": { icon: "🎉", name: "元旦" },
+    "2027-02-06": { icon: "🧧", name: "春节" },
+    "2027-02-14": { icon: "💘", name: "情人节" },
+    "2027-03-28": { icon: "🐣", name: "复活节" },
+    "2027-04-05": { icon: "🌿", name: "清明节" },
+    "2027-05-01": { icon: "🛠️", name: "劳动节" },
+    "2027-06-09": { icon: "🐉", name: "端午节" },
+    "2027-09-15": { icon: "🥮", name: "中秋节" },
+    "2027-10-01": { icon: "🇨🇳", name: "国庆节" },
+    "2027-10-31": { icon: "🎃", name: "万圣节" },
+    "2027-11-25": { icon: "🦃", name: "感恩节" },
+    "2027-12-24": { icon: "🎄", name: "平安夜" },
+    "2027-12-25": { icon: "🎁", name: "圣诞节" }
+  };
+  /* 真实数据源：与原「日历清单」右侧「当天清单 / 近期与全部未完成」同源（NOTES → calItems）。
+     未解锁时 NOTES 必为空，这里再挡一层：锁屏态一条真实任务都不取，绝不泄露。 */
+  function cbTasksFor(k) {
+    if (!AUTH.unlocked || !isDayKey(k)) return [];
+    return calItems().filter(function (t) { return t.date === k; }).sort(cmpTask);
+  }
+  var CB_YM = (function () {
+    var t = pvTodayParts();
+    return { y: t.y, m: t.m };
+  })();
+  var CB_SEL = pvTodayKey();
+  var CB_LAST_TODAY = pvTodayKey();
+
+  function cbHolKeyList() {
+    return Object.keys(CB_HOL).sort();
+  }
+  /* 全年节日表的总项数（2026 年 12 项 + 2027 年 13 项 = 25 项）：
+     一律从 CB_HOL 现算，以后加一行节日这里、顶部倒计时和全年清单会一起变，不会再出现
+     「表里 25 项、界面上只生成 6 项」这种两边脱节。 */
+  function cbHolCount() {
+    return Object.keys(CB_HOL).length;
+  }
+
+  /* 顶部倒计时条：每次渲染都用 pvTodayKey() 现算「今天」，跨午夜后点「今天」或自动对时都会跟着走 */
+  function renderCbCount() {
+    var box = document.getElementById("cbCount");
+    if (!box) return;
+    box.textContent = "";
+    var today = pvTodayKey();
+    var keys = cbHolKeyList();
+    var next = null;
+    for (var i = 0; i < keys.length; i++) {
+      if (pvDayDiff(today, keys[i]) >= 0) { next = keys[i]; break; }
+    }
+    var ic = pvEl("span", "ic", next ? CB_HOL[next].icon : "🗓");
+    box.appendChild(ic);
+    var t = pvEl("div", "t");
+    var d = pvEl("div", "d");
+    if (next) {
+      var diff = pvDayDiff(today, next);
+      var p = pvParseKey(next);
+      var tag = pvEl("b", null, CB_HOL[next].name);
+      t.appendChild(document.createTextNode("下一个节假日："));
+      t.appendChild(tag);
+      t.appendChild(document.createTextNode("（" + p.m + " 月 " + p.d + " 日 · " + pvWd(p.y, p.m, p.d) + "）"));
+      if (diff === 0) {
+        d.appendChild(document.createTextNode("今天就是"));
+      } else {
+        d.appendChild(document.createTextNode("还有"));
+        d.appendChild(pvEl("b", null, String(diff)));
+        d.appendChild(document.createTextNode("天"));
+      }
+    } else {
+      t.appendChild(document.createTextNode("节假日表已经过完"));
+    }
+    box.appendChild(t);
+    box.appendChild(d);
+    var ups = pvEl("div", "cb-ups");
+    /* 接下来的节假日：最多 6 个 chip + 一个「+N 项 · 全年 M 项」尾巴（点开下方全年清单）。
+       原来这里硬截断 shown >= 6、多出来的既不提示也看不到，看起来就像「全年只生成了 6 项」；
+       现在尾巴会写明还剩几项、总表多少项，手机端也不再隐藏第 4 个以后的 chip（条可横滑）。 */
+    var upcoming = keys.filter(function (k) { return pvDayDiff(today, k) >= 0; });
+    var SHOW_N = 6;
+    upcoming.slice(0, SHOW_N).forEach(function (k) {
+      var diff = pvDayDiff(today, k);
+      var p = pvParseKey(k);
+      var chip = pvEl("button", "cb-up" + (diff === 0 ? " now" : ""));
+      chip.type = "button";
+      chip.setAttribute("data-cb-hol", k);
+      chip.setAttribute("aria-label", CB_HOL[k].name + " " + p.m + " 月 " + p.d + " 日" +
+        (diff === 0 ? "，今天" : "，还有 " + diff + " 天") + "，点一下跳到这天");
+      chip.appendChild(pvEl("b", null, CB_HOL[k].icon + " " + CB_HOL[k].name));
+      chip.appendChild(document.createTextNode(" · " + p.m + "/" + p.d +
+        (diff === 0 ? " · 今天" : " · 还有 " + diff + " 天")));
+      ups.appendChild(chip);
+    });
+    if (upcoming.length > SHOW_N) {
+      var more = pvEl("button", "cb-up cb-up-more");
+      more.type = "button";
+      more.setAttribute("data-cb-more", "1");
+      more.setAttribute("aria-label", "今天之后还有 " + (upcoming.length - SHOW_N) +
+        " 个节假日，全年共 " + cbHolCount() + " 项，点一下展开全年清单");
+      more.textContent = "+" + (upcoming.length - SHOW_N) + " 项 · 全年 " + cbHolCount() + " 项";
+      ups.appendChild(more);
+    }
+    box.appendChild(ups);
+  }
+
+  /* 月历网格：日期与任务全部取自真实「日历清单」；节假日仍是 2x2 大卡（最多 2 条 + 「+N 条」），
+     普通小格 1 条 + 右上角红圈总数。今天红框每次都按 UTC+8 现算，跨午夜自动落到新的一天。 */
+  function renderCbGrid() {
+    var grid = document.getElementById("cbGrid");
+    if (!grid) return;
+    var y = CB_YM.y, m = CB_YM.m;
+    var days = new Date(y, m, 0).getDate();
+    var today = pvTodayKey();
+    /* 原旧月历里的已知档期 / 大促窗口（DATA.calendar_promo + 演唱会日期）也要在新大卡网格可见，
+       不能只靠 NOTES，否则双十二、演唱会档期在新网格里会消失。 */
+    var fixed = fixedMap();
+    var label = document.getElementById("cbMonthLabel");
+    var meta = document.getElementById("cbMonthMeta");
+    if (label) label.textContent = y + " 年 " + m + " 月";
+    grid.textContent = "";
+    /* 周一做第一天：1 号前按它是周几补齐空白占位格（周日 getDay()=0 → 前移 6 格），
+       这样 7 列下每月第一行从周一开始、1 号落在它真正的星期列；占位格不可点、不进 tab 顺序。 */
+    var padN = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    for (var o = 0; o < padN; o++) {
+      var padCell = document.createElement("div");
+      padCell.className = "cb-pad";
+      padCell.setAttribute("aria-hidden", "true");
+      grid.appendChild(padCell);
+    }
+    var holN = 0, openN = 0, doneN = 0;
+    for (var d = 1; d <= days; d++) {
+      var k = pvDateKey(y, m, d);
+      var hol = CB_HOL[k];
+      var list = cbTasksFor(k);
+      var fx = fixed[k] || [];
+      if (hol) holN++;
+      list.forEach(function (t) { if (t.status === "done" || t.dropped) doneN++; else openN++; });
+      var cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "cb-cell" + (hol ? " hol" : "") + (k === today ? " today" : "") + (k === CB_SEL ? " sel" : "");
+      cell.setAttribute("data-cb-day", k);
+      if (hol) cell.setAttribute("data-cb-hol", k);      /* 测试/复核句柄：按日期 key 定位每一张节日大卡 */
+      cell.setAttribute("aria-label", m + " 月 " + d + " 日" + (hol ? " " + hol.name : "") +
+        (fx.length ? "，档期 " + fx.join(" / ") : "") + "，任务 " + list.length + " 条");
+      if (hol) {
+        var hd = pvEl("div", "cb-hd");
+        hd.appendChild(pvEl("span", "ico", hol.icon));
+        hd.appendChild(pvEl("span", "nm", hol.name));
+        if (list.length) hd.appendChild(pvEl("span", "cb-cnt", String(list.length)));
+        cell.appendChild(hd);
+        cell.appendChild(pvEl("div", "cb-hdate", m + "月" + d + "日 · " + pvWd(y, m, d) + (k === today ? " · 今天" : "")));
+        if (fx.length) cell.appendChild(pvEl("div", "cb-fixed", "📌 " + fx[0]));
+        list.slice(0, 2).forEach(function (it) {
+          cell.appendChild(pvEl("div", "cb-htask", "· " + (it.time ? it.time + " " : "") + it.title));
+        });
+        if (list.length > 2) cell.appendChild(pvEl("div", "cb-more", "+" + (list.length - 2) + " 条"));
+      } else {
+        var top = pvEl("div", "cb-top");
+        top.appendChild(pvEl("span", "cb-num", String(d)));
+        /* 周几永远显示（含今天格），「今天」另用红色徽标标出，窄屏下自动换行不溢出 */
+        top.appendChild(pvEl("span", "cb-wd" + (k === today ? " now" : ""), pvWd(y, m, d)));
+        if (k === today) top.appendChild(pvEl("span", "cb-today-tag", "今天"));
+        if (list.length) top.appendChild(pvEl("span", "cb-cnt", String(list.length)));
+        cell.appendChild(top);
+        fx.slice(0, 2).forEach(function (lbl) { cell.appendChild(pvEl("div", "cb-fixed", "📌 " + lbl)); });
+        if (list.length) cell.appendChild(pvEl("span", "cb-task", (list[0].time ? list[0].time + " " : "") + list[0].title));
+      }
+      grid.appendChild(cell);
+    }
+    if (meta) {
+      meta.textContent = "本月 " + holN + " 个节假日大卡 · 未完成 " + openN + " · 已完成 " + doneN +
+        " · 数据同源「日历清单」";
+    }
+  }
+
+  /* 全年节假日清单：25 项一次性全部渲染（不按「今天」截断、不按条数截断），按年份分组；
+     每项是一个按钮，点一下 = cbSelectDay(那天)：月份、右侧当天清单、大卡选中态一起过去。
+     这是「25 项都要能生成 / 计数 / 渲染」的可见证据，也是查全表的入口（手机端也看得到）。 */
+  var CB_RS_STAMP = "";
+  function renderCbRoster() {
+    var box = document.getElementById("cbRosterList");
+    var nEl = document.getElementById("cbRosterN");
+    var n = cbHolCount();
+    if (nEl) nEl.textContent = String(n);
+    if (!box) return;
+    var today = pvTodayKey();
+    var keys = cbHolKeyList();          /* 已按日期升序 */
+    /* 内容和「今天」都没变就不重画：60 秒一次的清单同步不会把键盘焦点/展开态打断 */
+    var stamp = today + "|" + keys.join(",");
+    if (stamp === CB_RS_STAMP) return;
+    CB_RS_STAMP = stamp;
+    var byYear = {};
+    keys.forEach(function (k) { var y = pvParseKey(k).y; byYear[y] = (byYear[y] || 0) + 1; });
+    box.textContent = "";
+    var curY = null, list = null;
+    keys.forEach(function (k) {
+      var p = pvParseKey(k);
+      if (p.y !== curY) {
+        curY = p.y;
+        var g = pvEl("div", "cb-rs-year", p.y + " 年 · " + byYear[p.y] + " 项");
+        list = pvEl("div", "cb-rs-list");
+        g.appendChild(list);
+        box.appendChild(g);
+      }
+      var diff = pvDayDiff(today, k);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cb-rs" + (diff < 0 ? " past" : (diff === 0 ? " now" : ""));
+      b.setAttribute("data-cb-hol", k);
+      b.setAttribute("aria-label", k + " " + CB_HOL[k].name +
+        (diff < 0 ? "，已过" : diff === 0 ? "，今天" : "，还有 " + diff + " 天") + "，点一下跳到这一天");
+      b.appendChild(pvEl("span", null, CB_HOL[k].icon));
+      b.appendChild(pvEl("b", null, CB_HOL[k].name));
+      b.appendChild(pvEl("span", "cb-rs-d", p.m + "/" + p.d + " " + pvWd(p.y, p.m, p.d) +
+        (diff < 0 ? "" : diff === 0 ? " · 今天" : " · " + diff + " 天")));
+      list.appendChild(b);
+    });
+  }
+
+  /* 把倒计时条 / 网格一次画完（并记下这一次用的「今天」）。
+     它现在住的就是日历清单的月历图位置，所以切到「日历」页签和每次重绘都走这里。 */
+  function renderCbAll() {
+    CB_LAST_TODAY = pvTodayKey();
+    /* CAL 是唯一真源：右侧「近期与全部未完成」点某天也会走 selectDay，
+       这里把选中日与月份跟回来，大卡才不会停在别的月份、选中态也不会丢。 */
+    if (isDayKey(CAL.sel)) {
+      var p = keyParts(CAL.sel);
+      CB_SEL = CAL.sel;
+      if (CB_YM.y !== p.y || CB_YM.m !== p.m) CB_YM = { y: p.y, m: p.m };
+    }
+    renderCbCount();
+    renderCbGrid();
+    renderCbRoster();
+  }
+
+  /* 点大卡/小格：先按原「日历清单」的选日逻辑切日期（CAL.sel + 右侧当天清单 + 近期未完成 + 原月历），
+     再重画大卡的选中态/今天框/倒计时，两边永远是同一个日期。 */
+  function cbSelectDay(k) {
+    if (!isDayKey(k)) k = pvTodayKey();
+    /* 键盘 Enter/Space 也是在格子上发 click：重画会把旧格换掉，这里先记下焦点是否在网格里，
+       重画后立刻把焦点还给同一个日期格，键盘用户不会掉到 document.body。 */
+    var gridEl = document.getElementById("cbGrid");
+    var keepFocus = !!(gridEl && gridEl.contains(document.activeElement));
+    CB_SEL = k;
+    selectDay(k);      /* 原日历清单的选日：CAL.sel/CAL.y/m + 右侧当天清单 + 近期未完成 + 原月历；结束时 renderCalendar → renderCbAll 一起重画 */
+    if (!document.getElementById("calGrid")) renderCbAll();
+    if (keepFocus) {
+      var again = document.querySelector('#cbGrid [data-cb-day="' + k + '"]');
+      if (again) again.focus({ preventScroll: true });
+    }
+  }
+
+  /* 新月里的默认选中日：优先第一个有真实任务的日子，没有任务就落到 1 号。
+     跨月后选中日期必须跟着换月，右侧当天清单才不会停在上个月的某一天。 */
+  function cbMonthPick(y, m) {
+    var days = new Date(y, m, 0).getDate();
+    for (var d = 1; d <= days; d++) {
+      var k = pvDateKey(y, m, d);
+      if (cbTasksFor(k).length) return k;
+    }
+    return pvDateKey(y, m, 1);
+  }
+  function cbShiftMonth(delta) {
+    if (delta === 0) {
+      var t = pvTodayParts();
+      CB_YM = { y: t.y, m: t.m };
+      cbSelectDay(pvTodayKey());          /* 「今天」＝现算的今天，跨午夜后就是新的一天 */
+      toast("已回到今天（" + t.m + " 月 " + t.d + " 日）");
+      return;
+    }
+    var m = CB_YM.m + delta, y = CB_YM.y;
+    if (m < 1) { m = 12; y--; }
+    if (m > 12) { m = 1; y++; }
+    CB_YM = { y: y, m: m };
+    var pick = cbMonthPick(y, m);
+    cbSelectDay(pick);
+    var sp = pvParseKey(pick);
+    toast("已切到 " + y + " 年 " + m + " 月 · 详情同步为 " + sp.m + " 月 " + sp.d + " 日" +
+      (cbTasksFor(pick).length ? "" : "（当天无任务）"));
+  }
+
+  /* 跨 UTC+8 午夜对时：抽成 cbSyncToday(force)，三个入口共用。
+     581ca7a 原实现的根因：30 秒 tick 里先把 CB_LAST_TODAY 推进成新的一天，再去判
+     「在不在日历页签 / 可不可见」；只要在后台或别的页签跑过一次 tick，这一天就被「消费」掉，
+     之后每次都提前 return，再也不会自愈。因此这里反过来：
+       · 标记 CB_LAST_TODAY 只在真正要重画的那条分支里推进；
+       · 页面不可见 / 不在日历页签 / 未解锁时直接返回：不推进、不重画、也不丢；
+       · force=true 给「回到前台」「切回日历页签」两个入口用：即使标记没变也强制重算一次，
+         不再依赖 /notes 拉取成功，也不管备注编辑框是否开着（refreshNotesUI 会提前 return）。
+     不新增定时器（仍是一条 30 秒），不改 pvTodayKey() 的 UTC+8 语义。 */
+  function cbSyncToday(force) {
+    var t = pvTodayKey();
+    if (t === CB_LAST_TODAY && !force) return false;            /* 没跨午夜且不强制：直接返回 */
+    if (!AUTH.unlocked || state.tab !== "calendar" || document.hidden) return false;  /* 不可见/不在本页签：不消费这一天 */
+    var prev = CB_LAST_TODAY;
+    CB_LAST_TODAY = t;                          /* 只有确实要重画了才推进标记 */
+    var pp = pvParseKey(prev), tp = pvParseKey(t);
+    var monthMoved = (tp.y !== pp.y || tp.m !== pp.m);
+    /* 原来选中的是被换掉的旧今天、或正看着旧今天所在的那个月：CAL 与网格一起走到新的今天
+       （跨年夜 12/31 → 1/1 会把月份切到 2027-01，1/1 落红框，这是 581ca7a 已有行为，不许回退） */
+    var onOldToday = (CAL.sel === prev);
+    var onOldMonth = monthMoved && (CAL.y === pp.y && CAL.m === pp.m);
+    if (onOldToday || onOldMonth) {
+      selectDay(t);          /* CAL.sel / CAL.y / CAL.m + 右侧当天清单 + 原月历 + 大卡（renderCalendar → renderCbAll） */
+    } else {
+      if (CB_SEL === prev) CB_SEL = t;
+      renderCbAll();
+    }
+    renderCalGrid();         /* 后台那张原月历的今天框也要跟着走 */
+    return true;
+  }
+  /* ① 前台每 30 秒 tick：先挡掉不可见 / 不在日历页签 / 未解锁的情况，绝不在这里消费日期 */
+  setInterval(function () {
+    if (state.tab !== "calendar" || !AUTH.unlocked || document.hidden) return;
+    cbSyncToday();
+  }, 30000);
+  /* ② 从后台切回前台：强制重算一次「今天」，不依赖 /notes 是否成功，也不管备注编辑框开没开 */
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && state.tab === "calendar" && AUTH.unlocked) cbSyncToday(true);
+  });
+
+  /* ---------------- 2. 🔤 可编辑关键词面板 ---------------- */
+  var KW_LIST = [
+    { w: "AI Agent", on: true, c: 4 },
+    { w: "开源工具", on: true, c: 3 },
+    { w: "SSD 降价", on: true, c: 1 },
+    { w: "云服务优惠", on: true, c: 2 },
+    { w: "MCP", on: true, c: 5 }
+  ];
+  function kwNorm(v) { return String(v || "").replace(/\s+/g, " ").trim(); }
+  var KW_EDIT = null;          /* 正在行内编辑的原关键词，null 表示没有 */
+  function renderKwEditor(box, it) {
+    var chip = pvEl("span", "kw-chip edit");
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "kw-edit-in";
+    inp.value = it.w;
+    inp.maxLength = 24;
+    inp.setAttribute("data-kw-edit-input", it.w);
+    inp.setAttribute("aria-label", "修改关键词「" + it.w + "」，回车保存，Esc 取消");
+    chip.appendChild(inp);
+    var ok = document.createElement("button");
+    ok.type = "button";
+    ok.className = "ed-ok";
+    ok.setAttribute("data-kw-save", it.w);
+    ok.textContent = "保存";
+    var no = document.createElement("button");
+    no.type = "button";
+    no.className = "ed-no";
+    no.setAttribute("data-kw-cancel", "1");
+    no.textContent = "取消";
+    chip.appendChild(ok);
+    chip.appendChild(no);
+    box.appendChild(chip);
+    setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) { } }, 0);
+  }
+  function kwSave(oldW) {
+    var inp = document.querySelector("[data-kw-edit-input]");
+    if (!inp) { KW_EDIT = null; renderKw(); return; }
+    var v = kwNorm(inp.value);
+    if (!v) { toast("关键词不能为空"); try { inp.focus(); } catch (e) { } return; }
+    if (v.length > 24) { toast("关键词太长，最多 24 个字符"); return; }
+    var dup = false;
+    KW_LIST.forEach(function (it) { if (it.w !== oldW && it.w.toLowerCase() === v.toLowerCase()) dup = true; });
+    if (dup) { toast("「" + v + "」已经在列表里了"); return; }
+    var hit = null;
+    KW_LIST.forEach(function (it) { if (it.w === oldW) hit = it; });
+    KW_EDIT = null;
+    if (!hit) { renderKw(); return; }
+    if (v === oldW) { renderKw(); return; }
+    hit.w = v;                       /* 原地改名：启用状态与配色都不变，命中统计按新词重算 */
+    renderKw();
+    toast("已把「" + oldW + "」改为「" + v + "」（本地模拟，未同步后端）");
+  }
+  function renderKw() {
+    var box = document.getElementById("kwChips");
+    var stat = document.getElementById("kwStat");
+    if (!box) return;
+    box.textContent = "";
+    var on = 0;
+    var keep = false;
+    KW_LIST.forEach(function (it) { if (it.w === KW_EDIT) keep = true; });
+    if (KW_EDIT !== null && !keep) KW_EDIT = null;   /* 被编辑的词已经不在了，关闭编辑态 */
+    KW_LIST.forEach(function (it) {
+      if (it.on) on++;
+      if (KW_EDIT !== null && it.w === KW_EDIT) { renderKwEditor(box, it); return; }
+      var chip = pvEl("span", "kw-chip c" + it.c + (it.on ? "" : " off"));
+      var lb = document.createElement("button");
+      lb.type = "button";
+      lb.className = "lb";
+      lb.setAttribute("data-kw-toggle", it.w);
+      lb.setAttribute("aria-pressed", it.on ? "true" : "false");
+      lb.title = it.on ? "点击停用" : "点击启用";
+      lb.textContent = it.w;
+      var ed = document.createElement("button");
+      ed.type = "button";
+      ed.className = "ed";
+      ed.setAttribute("data-kw-edit", it.w);
+      ed.setAttribute("aria-label", "编辑关键词 " + it.w);
+      ed.title = "编辑关键词「" + it.w + "」";
+      ed.textContent = "✏️";
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "x";
+      x.setAttribute("data-kw-del", it.w);
+      x.setAttribute("aria-label", "删除关键词 " + it.w);
+      x.textContent = "×";
+      chip.appendChild(lb);
+      chip.appendChild(ed);
+      chip.appendChild(x);
+      box.appendChild(chip);
+    });
+    if (!KW_LIST.length) {
+      box.appendChild(pvEl("div", "cb-empty", "还没有关键词，先在上面的输入框加一个。"));
+    }
+    if (stat) stat.textContent = "共 " + KW_LIST.length + " 个 · 启用 " + on + " 个 · " + PV_NOTE;
+    var hits = document.getElementById("kwHits");
+    var hh = document.getElementById("kwHitHint");
+    if (hits) {
+      hits.textContent = "";
+      KW_LIST.forEach(function (it) {
+        var row = pvEl("div", "kw-hit" + (it.on ? "" : " off"));
+        var l = pvEl("div", "l");
+        l.appendChild(pvEl("b", null, it.w));
+        l.appendChild(pvEl("span", "n", it.on ? "本地示例匹配" : "已停用 · 不参与匹配"));
+        row.appendChild(l);
+        var n = it.on ? HC_DATA.week.items.filter(hcMatch(it.w)).length : 0;
+        row.appendChild(pvEl("span", "c", it.on ? n + " 条命中" : "—"));
+        hits.appendChild(row);
+      });
+      if (hh) hh.textContent = "按 7 天示例词条统计 · " + PV_NOTE;
+      if (!KW_LIST.length) hits.appendChild(pvEl("div", "cb-empty", "还没有启用的关键词。"));
+    }
+  }
+  function kwAdd() {
+    var inp = document.getElementById("kwInput");
+    if (!inp) return;
+    var v = (inp.value || "").replace(/\s+/g, " ").trim();
+    if (!v) { toast("先输入一个关键词"); return; }
+    if (v.length > 24) { toast("关键词太长，最多 24 个字符"); return; }
+    var dup = false;
+    KW_LIST.forEach(function (it) { if (it.w.toLowerCase() === v.toLowerCase()) dup = true; });
+    if (dup) { toast("「" + v + "」已经在列表里了"); return; }
+    KW_LIST.push({ w: v, on: true, c: (KW_LIST.length % 5) + 1 });
+    inp.value = "";
+    renderKw();
+    toast("已添加关键词「" + v + "」（本地模拟，未同步后端）");
+  }
+
+  /* ---------------- 3. 🌐 全网中英文热词云 ---------------- */
+  var HC_DATA = {
+    week: {
+      name: "7 天热词",
+      meta: "示例统计：近 7 天 · 6 个渠道 · 486 条（虚构）",
+      srcs: [["X", 186], ["GitHub", 104], ["HN", 78], ["Reddit", 52], ["科技社区", 41], ["国内社区", 25]],
+      words: [
+        { w: "AI Agent", n: 92, t: 5, s: "X / GitHub / HN" },
+        { w: "SSD 降价", n: 64, t: 4, s: "科技社区 / Reddit" },
+        { w: "开源工具", n: 78, t: 5, s: "GitHub / HN" },
+        { w: "MCP", n: 47, t: 3, s: "GitHub / X" },
+        { w: "云服务优惠", n: 55, t: 4, s: "国内社区 / 科技社区" },
+        { w: "数据看板", n: 26, t: 2, s: "GitHub" },
+        { w: "本地模型", n: 38, t: 3, s: "HN / Reddit" },
+        { w: "Open Source", n: 15, t: 1, s: "GitHub" },
+        { w: "免费额度", n: 31, t: 3, s: "科技社区" },
+        { w: "端侧推理", n: 22, t: 2, s: "HN" },
+        { w: "Edge GPU", n: 12, t: 1, s: "X" },
+        { w: "隐私合规", n: 18, t: 2, s: "科技社区" }
+      ],
+      items: [
+        { t: "示例：某开源项目本周新增 1.2 万星（虚构条目）", m: "GitHub · 本周", k: ["开源工具", "Open Source"] },
+        { t: "示例：云服务新用户优惠叠加讨论（虚构）", m: "国内社区 · 2 天前", k: ["云服务优惠", "免费额度"] },
+        { t: "示例：SSD 价格连续三周回落（虚构）", m: "科技社区 · 3 天前", k: ["SSD 降价"] },
+        { t: "示例：AI Agent 工具链选型长贴（虚构）", m: "X · 1 天前", k: ["AI Agent", "MCP"] },
+        { t: "示例：接入协议 MCP 新增示例服务（虚构）", m: "GitHub · 4 天前", k: ["MCP", "AI Agent"] },
+        { t: "示例：本地模型推理入门教程（虚构）", m: "HN · 5 天前", k: ["本地模型", "开源工具"] },
+        { t: "示例：端侧推理芯片对比（虚构）", m: "HN · 6 天前", k: ["端侧推理", "Edge GPU"] }
+      ]
+    },
+    month: {
+      name: "月度热词",
+      meta: "示例统计：本月 · 6 个渠道 · 2,140 条（虚构）",
+      srcs: [["X", 720], ["GitHub", 480], ["HN", 350], ["Reddit", 260], ["科技社区", 210], ["国内社区", 120]],
+      words: [
+        { w: "AI Agent", n: 312, t: 5, s: "X / GitHub / HN" },
+        { w: "开源工具", n: 268, t: 5, s: "GitHub / HN" },
+        { w: "大模型降价", n: 231, t: 4, s: "X / 科技社区" },
+        { w: "SSD 降价", n: 196, t: 4, s: "科技社区 / 国内社区" },
+        { w: "云服务优惠", n: 174, t: 3, s: "国内社区" },
+        { w: "MCP", n: 152, t: 3, s: "GitHub" },
+        { w: "折叠屏", n: 128, t: 2, s: "国内社区" },
+        { w: "本地模型", n: 117, t: 2, s: "HN / Reddit" },
+        { w: "免费额度", n: 96, t: 2, s: "科技社区" },
+        { w: "数据看板", n: 71, t: 1, s: "GitHub" },
+        { w: "隐私合规", n: 58, t: 1, s: "科技社区" }
+      ],
+      items: [
+        { t: "示例：大模型调用价格月度汇总（虚构）", m: "X · 本月", k: ["大模型降价", "AI Agent"] },
+        { t: "示例：开源工具月度榜单（虚构）", m: "GitHub · 本月", k: ["开源工具"] },
+        { t: "示例：折叠屏新机渠道价观察（虚构）", m: "国内社区 · 本月", k: ["折叠屏", "SSD 降价"] },
+        { t: "示例：云服务优惠活动对比（虚构）", m: "国内社区 · 本月", k: ["云服务优惠"] },
+        { t: "示例：MCP 生态月度整理（虚构）", m: "GitHub · 本月", k: ["MCP", "开源工具"] },
+        { t: "示例：本地模型部署经验合集（虚构）", m: "HN · 本月", k: ["本地模型"] }
+      ]
+    },
+    year: {
+      name: "年度热词",
+      meta: "示例统计：今年 · 6 个渠道 · 18,600 条（虚构）",
+      srcs: [["X", 6400], ["GitHub", 4200], ["HN", 3100], ["Reddit", 2100], ["科技社区", 1800], ["国内社区", 1000]],
+      words: [
+        { w: "大模型降价", n: 1840, t: 5, s: "X / 科技社区" },
+        { w: "AI Agent", n: 1720, t: 5, s: "X / GitHub / HN" },
+        { w: "开源工具", n: 1360, t: 4, s: "GitHub" },
+        { w: "云服务优惠", n: 1105, t: 4, s: "国内社区" },
+        { w: "SSD 降价", n: 980, t: 3, s: "科技社区" },
+        { w: "MCP", n: 860, t: 3, s: "GitHub" },
+        { w: "端侧推理", n: 720, t: 2, s: "HN" },
+        { w: "折叠屏", n: 640, t: 2, s: "国内社区" },
+        { w: "本地模型", n: 520, t: 2, s: "Reddit" },
+        { w: "免费额度", n: 410, t: 1, s: "科技社区" },
+        { w: "数据看板", n: 330, t: 1, s: "GitHub" },
+        { w: "隐私合规", n: 260, t: 1, s: "科技社区" }
+      ],
+      items: [
+        { t: "示例：年度大模型价格曲线回顾（虚构）", m: "X · 年度", k: ["大模型降价", "AI Agent"] },
+        { t: "示例：年度开源工具 Top 榜（虚构）", m: "GitHub · 年度", k: ["开源工具"] },
+        { t: "示例：云服务优惠全年节点复盘（虚构）", m: "国内社区 · 年度", k: ["云服务优惠"] },
+        { t: "示例：SSD 与内存价格全年走势（虚构）", m: "科技社区 · 年度", k: ["SSD 降价"] },
+        { t: "示例：MCP 生态年度总结（虚构）", m: "GitHub · 年度", k: ["MCP", "开源工具"] },
+        { t: "示例：端侧推理与折叠屏年度盘点（虚构）", m: "HN · 年度", k: ["端侧推理", "折叠屏"] }
+      ]
+    }
+  };
+  var HC_PERIOD = "week";
+  var HC_SEL = "";
+  var HC_TIER = [
+    [5, "极热", "#f0736a"],
+    [4, "高热", "#f5b942"],
+    [3, "升温", "#6ea8ff"],
+    [2, "关注", "#34d399"],
+    [1, "常规", "#94a3b8"]
+  ];
+
+  function hcMatch(word) {
+    if (!word) return function () { return true; };
+    var w = word.toLowerCase();
+    return function (it) {
+      for (var i = 0; i < it.k.length; i++) {
+        var k = it.k[i].toLowerCase();
+        if (k === w || k.indexOf(w) >= 0 || w.indexOf(k) >= 0) return true;
+      }
+      return it.t.toLowerCase().indexOf(w) >= 0;
+    };
+  }
+  function renderHc() {
+    var d = HC_DATA[HC_PERIOD];
+    if (!d) return;
+    var title = document.getElementById("hcTitle");
+    var hint = document.getElementById("hcHint");
+    var cloud = document.getElementById("hcCloud");
+    var legend = document.getElementById("hcLegend");
+    var srcs = document.getElementById("hcSrcs");
+    var list = document.getElementById("hcList");
+    var fhint = document.getElementById("hcFilterHint");
+    var clr = document.getElementById("hcClear");
+    if (!cloud || !list) return;
+    if (title) title.textContent = d.name;
+    if (hint) hint.textContent = d.meta;
+    if (srcs) {
+      srcs.textContent = "";
+      d.srcs.forEach(function (p) {
+        srcs.appendChild(pvEl("span", null, p[0] + " · " + p[1]));
+      });
+    }
+    cloud.textContent = "";
+    d.words.forEach(function (w) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "hc-w hc-t" + w.t + (HC_SEL === w.w ? " sel" : "");
+      b.setAttribute("data-hc-w", w.w);
+      b.title = w.w + " · 热度 " + w.n + " · 来源 " + w.s;
+      b.appendChild(document.createTextNode(w.w));
+      b.appendChild(pvEl("span", "n", String(w.n)));
+      cloud.appendChild(b);
+    });
+    if (legend) {
+      legend.textContent = "";
+      HC_TIER.forEach(function (t) {
+        var lg = pvEl("span", "hc-lg");
+        var dot = pvEl("i", "hc-dot");
+        dot.style.background = t[2];
+        lg.appendChild(dot);
+        lg.appendChild(document.createTextNode(t[1]));
+        legend.appendChild(lg);
+      });
+      legend.appendChild(pvEl("span", "hc-lg", "字号＝热度分级 · 词后数字＝示例热度值 · 全网汇总"));
+    }
+    var items = d.items.filter(hcMatch(HC_SEL));
+    list.textContent = "";
+    if (fhint) fhint.textContent = HC_SEL ? "已选热词：" + HC_SEL + " · " + items.length + " 条示例词条" : "全部 " + items.length + " 条示例词条";
+    if (clr) clr.hidden = !HC_SEL;
+    if (!items.length) {
+      list.appendChild(pvEl("div", "cb-empty", "这个热词下暂无示例词条（纯前端模拟数据）。"));
+      return;
+    }
+    items.forEach(function (it) {
+      var box = pvEl("div", "hc-li");
+      box.appendChild(pvEl("b", null, it.t));
+      var m = pvEl("div", "m");
+      m.appendChild(pvEl("span", null, it.m));
+      it.k.forEach(function (k) {
+        var tw = pvEl("span", "tw", "# " + k);
+        m.appendChild(tw);
+      });
+      box.appendChild(m);
+      list.appendChild(box);
+    });
+  }
+
+  /* ---------------- 4. 🤖 Agent 详情 / 技能包 / 任务挂载 ---------------- */
+  var AG_DETAIL = [
+    { id: "a", name: "主控助理 A", color: "#4f8cff", state: "在线 · 模拟运行中", stCls: "idle",
+      scope: "统筹排期 / 汇总复核 / 结果归档",
+      ch: "站内消息 / 邮件 / 群聊",
+      tools: "浏览器 / 脚本 / 文档",
+      checkin: "模拟打卡：连续 27 天 · 2700 积分",
+      skills: ["日程汇总", "结果验收"] },
+    { id: "b", name: "执行助理 B", color: "#7c5cff", state: "待命 · 可接单", stCls: "idle",
+      scope: "批量检索 / 格式整理 / 草稿生成",
+      ch: "站内消息 / 公开检索",
+      tools: "检索 / 表格 / 文档",
+      checkin: "模拟打卡：连续 12 天 · 1200 积分",
+      skills: ["批量检索"] },
+    { id: "c", name: "外围抓取 C", color: "#f59e0b", state: "模拟运行中", stCls: "busy",
+      scope: "公开热词与示例数据抓取",
+      ch: "公开网页（示例渠道）",
+      tools: "定时抓取 / 解析脚本",
+      checkin: "模拟打卡：连续 5 天 · 500 积分",
+      skills: ["定时抓取"] }
+  ];
+  var AG_POOL = [
+    { id: "s1", name: "热词统计与同步", cat: "信息抓取", desc: "按关键词统计 7 天 / 月 / 年度示例频次，供热词云使用。" },
+    { id: "s2", name: "链接可达性巡检", cat: "校验测试", desc: "批量检查示例链接是否可达，输出不可达清单。" },
+    { id: "s3", name: "资讯初稿生成", cat: "内容整理", desc: "把示例条目整理成简报初稿，保留来源标注。" },
+    { id: "s4", name: "价格阈值提醒", cat: "提醒监控", desc: "示例阈值触发时生成本地提示，不推送真实通知。" },
+    { id: "s5", name: "截图归档", cat: "内容整理", desc: "把示例页面截图按日期归档到本地目录。" },
+    { id: "s6", name: "日程冲突检查", cat: "提醒监控", desc: "检查示例日程是否重叠，给出顺延建议。" }
+  ];
+  var AG_CATS = ["全部", "信息抓取", "校验测试", "内容整理", "提醒监控"];
+  var AG_SEL = "a";
+  var AG_CAT = "全部";
+
+  function agById(id) {
+    for (var i = 0; i < AG_DETAIL.length; i++) if (AG_DETAIL[i].id === id) return AG_DETAIL[i];
+    return null;
+  }
+  function agHasSkill(ag, name) { return ag.skills.indexOf(name) >= 0; }
+
+  function renderAgCards() {
+    var box = document.getElementById("agCards");
+    if (!box) return;
+    box.textContent = "";
+    AG_DETAIL.forEach(function (ag) {
+      var card = pvEl("div", "ag-card" + (AG_SEL === ag.id ? " sel" : ""));
+      card.setAttribute("data-ag", ag.id);
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("aria-pressed", AG_SEL === ag.id ? "true" : "false");
+      var top = pvEl("div", "ag-top");
+      var logo = pvEl("div", "ag-logo", ag.name.slice(0, 2));
+      logo.style.color = ag.color;
+      logo.style.background = "rgba(79,140,255,.10)";
+      logo.style.borderColor = ag.color + "66";
+      top.appendChild(logo);
+      top.appendChild(pvEl("div", "ag-nm", ag.name));
+      var st = pvEl("span", "dev-st " + ag.stCls, ag.state);
+      st.style.marginLeft = "auto";
+      top.appendChild(st);
+      card.appendChild(top);
+      [["负责板块", ag.scope], ["渠道", ag.ch], ["工具", ag.tools]].forEach(function (row) {
+        var r = pvEl("div", "ag-row");
+        r.appendChild(pvEl("span", "k", row[0] + "："));
+        r.appendChild(pvEl("span", "v", row[1]));
+        card.appendChild(r);
+      });
+      card.appendChild(pvEl("div", "ag-check", ag.checkin));
+      card.appendChild(pvEl("div", "ag-sk-h", "已挂载技能包（" + ag.skills.length + "）"));
+      if (!ag.skills.length) {
+        card.appendChild(pvEl("div", "cb-empty", "暂无挂载技能包，去下面的技能包池挂一个。"));
+      }
+      ag.skills.forEach(function (name) {
+        var sk = pvEl("div", "ag-sk");
+        var nm = pvEl("span", "nm");
+        nm.appendChild(pvEl("i", "doti"));
+        nm.appendChild(document.createTextNode(name));
+        sk.appendChild(nm);
+        var un = document.createElement("button");
+        un.type = "button";
+        un.className = "ag-mini";
+        un.setAttribute("data-ag-un", name);
+        un.setAttribute("data-ag-id", ag.id);
+        un.textContent = "卸载 ×";
+        sk.appendChild(un);
+        card.appendChild(sk);
+      });
+      box.appendChild(card);
+    });
+  }
+
+  function renderAgPool() {
+    var box = document.getElementById("agPool");
+    var cats = document.getElementById("agCats");
+    var hint = document.getElementById("agPoolHint");
+    if (!box) return;
+    var ag = agById(AG_SEL);
+    if (hint && ag) hint.textContent = "当前挂载目标：" + ag.name + " · 点卡片可切换 · " + PV_NOTE;
+    if (cats) {
+      cats.textContent = "";
+      AG_CATS.forEach(function (c) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = AG_CAT === c ? "on" : "";
+        b.setAttribute("data-ag-cat", c);
+        b.textContent = c;
+        cats.appendChild(b);
+      });
+    }
+    box.textContent = "";
+    AG_POOL.filter(function (p) { return AG_CAT === "全部" || p.cat === AG_CAT; }).forEach(function (p) {
+      var mounted = ag && agHasSkill(ag, p.name);
+      var card = pvEl("div", "ag-p");
+      card.appendChild(pvEl("div", "t", p.name));
+      card.appendChild(pvEl("div", "m", p.desc));
+      var foot = pvEl("div", "f");
+      foot.appendChild(pvEl("span", "ag-ptag", p.cat));
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ag-mini" + (mounted ? " on" : "");
+      b.setAttribute("data-ag-mount", p.name);
+      b.textContent = mounted ? "已挂载 · 卸载" : "挂载至 " + (ag ? ag.name : "—");
+      foot.appendChild(b);
+      card.appendChild(foot);
+      box.appendChild(card);
+    });
+  }
+
+  var AG_TASKS = [
+    { id: "dt0", txt: "示例：抓取指定社区近 7 天热帖并汇总", ag: "c", st: "bad",
+      note: "目标渠道不可达（示例）：连接超时、无返回数据；本轮没有产生任何结果。可以点「修改并重新提交」就地改任务内容。" },
+    { id: "dtm", txt: "示例：整理本周示例热词频次", ag: "b", st: "done",
+      note: "模拟完成：示例结果已生成（仅界面展示，未写入后端）。" }
+  ];
+  var AG_SEQ = 0;
+  var AG_EDIT = "";
+  var AG_EDIT_TXT = "";
+  var DP_ST = {
+    wait: ["wait", "待确认"], run: ["run", "运行中"], done: ["done", "已完成"],
+    bad: ["bad", "失败不可达"], re: ["re", "已重提 · 待确认"]
+  };
+
+  function renderDpList() {
+    var box = document.getElementById("dpList");
+    if (!box) return;
+    var taNow = box.querySelector("textarea[data-dp-ta]");
+    if (taNow && AG_EDIT) AG_EDIT_TXT = taNow.value;
+    box.textContent = "";
+    AG_TASKS.forEach(function (t) {
+      var ag = agById(t.ag);
+      var card = pvEl("div", "dp-t" + (t.st === "bad" ? " bad" : ""));
+      card.setAttribute("data-dp-id", t.id);
+      var h = pvEl("div", "h");
+      var st = DP_ST[t.st] || DP_ST.wait;
+      h.appendChild(pvEl("b", null, t.txt));
+      card.appendChild(h);
+      var h2 = pvEl("div", "h");
+      h2.appendChild(pvEl("span", "dp-st " + st[0], st[1]));
+      h2.appendChild(pvEl("span", "dp-note", "目标：" + (ag ? ag.name : "—") + " · 任务号 " + t.id));
+      card.appendChild(h2);
+      card.appendChild(pvEl("div", "msg" + (t.st === "bad" ? " bad" : ""), t.note || ""));
+      var acts = pvEl("div", "acts");
+      if (AG_EDIT === t.id) {
+        var ed = pvEl("div", "dp-edit");
+        var ta = document.createElement("textarea");
+        ta.setAttribute("data-dp-ta", "1");
+        ta.maxLength = 200;
+        ta.value = AG_EDIT_TXT || t.txt;
+        ed.appendChild(ta);
+        var row = pvEl("div", "acts");
+        var ok = document.createElement("button");
+        ok.type = "button";
+        ok.className = "nz-btn pri";
+        ok.setAttribute("data-dp-ok", t.id);
+        ok.textContent = "重新提交";
+        var no = document.createElement("button");
+        no.type = "button";
+        no.className = "nz-btn";
+        no.setAttribute("data-dp-cancel", t.id);
+        no.textContent = "取消";
+        row.appendChild(ok);
+        row.appendChild(no);
+        ed.appendChild(row);
+        card.appendChild(ed);
+      } else {
+        var ed2 = document.createElement("button");
+        ed2.type = "button";
+        ed2.className = "nz-btn";
+        ed2.setAttribute("data-dp-edit", t.id);
+        ed2.textContent = t.st === "bad" ? "✏️ 修改并重新提交" : "✏️ 修改任务";
+        acts.appendChild(ed2);
+        card.appendChild(acts);
+      }
+      box.appendChild(card);
+    });
+  }
+
+  function dpSend() {
+    var ta = document.getElementById("dpText");
+    var sel = document.getElementById("dpAgent");
+    var msg = document.getElementById("dpMsg");
+    if (!ta || !sel) return;
+    var txt = (ta.value || "").replace(/\s+/g, " ").trim();
+    if (!txt) { toast("先写一句任务内容再模拟派发"); return; }
+    AG_SEQ++;
+    var t = {
+      id: "dt" + AG_SEQ, txt: txt, ag: sel.value, st: "wait",
+      note: "已生成示例任务单，等待模拟确认（未写入后端）。"
+    };
+    AG_TASKS.unshift(t);
+    ta.value = "";
+    if (msg) msg.textContent = "已模拟派发 → 待确认（不会真的执行）";
+    renderDpList();
+    toast("已模拟派发到「" + (agById(t.ag) || {}).name + "」，仅界面演示");
+    setTimeout(function () {
+      if (t.st !== "wait") return;
+      t.st = "run";
+      t.note = "模拟运行中：正在按示例渠道处理（未实际调用任何接口）。";
+      renderDpList();
+      if (msg) msg.textContent = "状态：运行中（模拟）";
+    }, 700);
+    setTimeout(function () {
+      if (t.st !== "run") return;
+      if (t.ag === "c") {
+        t.st = "bad";
+        t.note = "目标渠道不可达（示例）：连接超时、无返回数据；本轮没有产生任何结果。可以点「修改并重新提交」就地改任务内容。";
+        if (msg) msg.textContent = "状态：失败不可达（模拟）";
+      } else {
+        t.st = "done";
+        t.note = "模拟完成：示例结果已生成（仅界面展示，未写入后端）。";
+        if (msg) msg.textContent = "状态：已完成（模拟）";
+      }
+      renderDpList();
+    }, 1900);
+  }
+
+  function renderAgentStudio() {
+    renderAgCards();
+    renderAgPool();
+    renderDpList();
+  }
+  window.renderAgentStudio = renderAgentStudio;
+
+  /* ---------------- 事件接线（全部纯前端） ---------------- */
+  function pvWire() {
+    /* 日历：点大卡/小格＝原「日历清单」选日（右侧当天清单跟着切），不另存一份选择 */
+    var grid = document.getElementById("cbGrid");
+    if (grid) grid.addEventListener("click", function (e) {
+      var cell = e.target.closest("[data-cb-day]");
+      if (!cell) return;
+      cbSelectDay(cell.getAttribute("data-cb-day"));
+    });
+    var nav = document.getElementById("calPaneMonth");
+    if (nav) Array.prototype.forEach.call(nav.querySelectorAll("[data-cb-nav]"), function (b) {
+      b.addEventListener("click", function () {
+        cbShiftMonth(parseInt(b.getAttribute("data-cb-nav"), 10) || 0);
+      });
+    });
+    /* 倒计时条上的节日 chip：点一下跳到那一天；「+N 项」尾巴展开下方全年清单 */
+    var cntBox = document.getElementById("cbCount");
+    if (cntBox) cntBox.addEventListener("click", function (e) {
+      var more = e.target.closest("[data-cb-more]");
+      if (more) {
+        var rs = document.getElementById("cbRoster");
+        if (rs) { rs.open = true; try { rs.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (er) {} }
+        return;
+      }
+      var chip = e.target.closest("[data-cb-hol]");
+      if (!chip) return;
+      var key = chip.getAttribute("data-cb-hol");
+      cbSelectDay(key);
+      var again = document.querySelector('#cbCount [data-cb-hol="' + key + '"]');
+      if (again) again.focus({ preventScroll: true });
+    });
+    /* 全年清单：点任一项 = 选中那一天并跳到它的月份（与点格子同一条 cbSelectDay） */
+    var roster = document.getElementById("cbRosterList");
+    if (roster) roster.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cb-hol]");
+      if (!b) return;
+      cbSelectDay(b.getAttribute("data-cb-hol"));
+    });
+
+    /* 关键词 */
+    var kwBox = document.getElementById("kwChips");
+    if (kwBox) kwBox.addEventListener("click", function (e) {
+      var ed = e.target.closest("[data-kw-edit]");
+      if (ed) {
+        var we = ed.getAttribute("data-kw-edit");
+        KW_EDIT = we;
+        renderKw();
+        return;
+      }
+      var sv = e.target.closest("[data-kw-save]");
+      if (sv) { kwSave(sv.getAttribute("data-kw-save")); return; }
+      var cn = e.target.closest("[data-kw-cancel]");
+      if (cn) { KW_EDIT = null; renderKw(); toast("已取消修改"); return; }
+      var del = e.target.closest("[data-kw-del]");
+      if (del) {
+        var w = del.getAttribute("data-kw-del");
+        KW_LIST = KW_LIST.filter(function (it) { return it.w !== w; });
+        renderKw();
+        toast("已删除关键词「" + w + "」（本地模拟，未同步后端）");
+        return;
+      }
+      var tg = e.target.closest("[data-kw-toggle]");
+      if (tg) {
+        var w2 = tg.getAttribute("data-kw-toggle");
+        KW_LIST.forEach(function (it) { if (it.w === w2) it.on = !it.on; });
+        renderKw();
+        toast("关键词「" + w2 + "」已" + (tg.getAttribute("aria-pressed") === "true" ? "停用" : "启用"));
+      }
+    });
+    if (kwBox) kwBox.addEventListener("keydown", function (e) {
+      var inp = e.target.closest("[data-kw-edit-input]");
+      if (!inp) return;
+      if (e.key === "Enter") { e.preventDefault(); kwSave(inp.getAttribute("data-kw-edit-input")); }
+      else if (e.key === "Escape") { e.preventDefault(); KW_EDIT = null; renderKw(); }
+    });
+    var kwAddBtn = document.getElementById("kwAddBtn");
+    if (kwAddBtn) kwAddBtn.addEventListener("click", kwAdd);
+    var kwInput = document.getElementById("kwInput");
+    if (kwInput) kwInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); kwAdd(); }
+    });
+
+    /* 热词云 */
+    var segs = document.getElementById("hcSegs");
+    if (segs) segs.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-hc]");
+      if (!b) return;
+      HC_PERIOD = b.getAttribute("data-hc");
+      HC_SEL = "";
+      Array.prototype.forEach.call(segs.querySelectorAll(".hc-seg"), function (x) {
+        x.classList.toggle("active", x === b);
+      });
+      renderHc();
+    });
+    var cloud = document.getElementById("hcCloud");
+    if (cloud) cloud.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-hc-w]");
+      if (!b) return;
+      var w = b.getAttribute("data-hc-w");
+      HC_SEL = (HC_SEL === w) ? "" : w;
+      renderHc();
+    });
+    var clr = document.getElementById("hcClear");
+    if (clr) clr.addEventListener("click", function () {
+      HC_SEL = "";
+      renderHc();
+    });
+
+    /* Agent 详情 / 技能包 / 任务挂载 */
+    var agCards = document.getElementById("agCards");
+    if (agCards) {
+      agCards.addEventListener("click", function (e) {
+        var un = e.target.closest("[data-ag-un]");
+        if (un) {
+          var agId = un.getAttribute("data-ag-id");
+          var name = un.getAttribute("data-ag-un");
+          var ag = agById(agId);
+          if (ag) {
+            ag.skills = ag.skills.filter(function (s) { return s !== name; });
+            renderAgCards();
+            renderAgPool();
+            toast("已从「" + ag.name + "」卸载技能包「" + name + "」（本地模拟）");
+          }
+          return;
+        }
+        var card = e.target.closest("[data-ag]");
+        if (card) {
+          AG_SEL = card.getAttribute("data-ag");
+          renderAgCards();
+          renderAgPool();
+        }
+      });
+      agCards.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var card = e.target.closest("[data-ag]");
+        if (!card) return;
+        e.preventDefault();
+        AG_SEL = card.getAttribute("data-ag");
+        renderAgCards();
+        renderAgPool();
+      });
+    }
+    var pool = document.getElementById("agPool");
+    if (pool) pool.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-ag-mount]");
+      if (!b) return;
+      var name = b.getAttribute("data-ag-mount");
+      var ag = agById(AG_SEL);
+      if (!ag) return;
+      if (agHasSkill(ag, name)) {
+        ag.skills = ag.skills.filter(function (s) { return s !== name; });
+        toast("已从「" + ag.name + "」卸载技能包「" + name + "」（本地模拟）");
+      } else {
+        ag.skills.push(name);
+        toast("已挂载「" + name + "」到 " + ag.name + "（本地模拟，未写入后端）");
+      }
+      renderAgCards();
+      renderAgPool();
+    });
+    var cats = document.getElementById("agCats");
+    if (cats) cats.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-ag-cat]");
+      if (!b) return;
+      AG_CAT = b.getAttribute("data-ag-cat");
+      renderAgPool();
+    });
+    var dpBtn = document.getElementById("dpBtn");
+    if (dpBtn) dpBtn.addEventListener("click", dpSend);
+    var dpList = document.getElementById("dpList");
+    if (dpList) {
+      dpList.addEventListener("input", function (e) {
+        var ta = e.target.closest("textarea[data-dp-ta]");
+        if (ta) AG_EDIT_TXT = ta.value;
+      });
+      dpList.addEventListener("click", function (e) {
+        /* 点到编辑框本身（想改字）不能当成「再点一次编辑」，否则会把输入框整块重建 */
+        if (e.target.closest("textarea[data-dp-ta]")) return;
+        var ed = e.target.closest("[data-dp-edit]");
+        if (ed) {
+          AG_EDIT = ed.getAttribute("data-dp-edit");
+          AG_EDIT_TXT = "";
+          renderDpList();
+          var ta = dpList.querySelector("textarea[data-dp-ta]");
+          if (ta) { ta.focus(); }
+          return;
+        }
+        var ok = e.target.closest("[data-dp-ok]");
+        if (ok) {
+          var id = ok.getAttribute("data-dp-ok");
+          var txt = (AG_EDIT_TXT || "").trim();
+          AG_TASKS.forEach(function (t) {
+            if (t.id !== id) return;
+            if (txt) t.txt = txt;
+            t.st = "re";
+            t.note = "已重提：任务内容已就地修改，等待模拟确认（未写入后端，也不会真的执行）。";
+          });
+          AG_EDIT = "";
+          AG_EDIT_TXT = "";
+          renderDpList();
+          toast("已重新提交（转为「已重提 · 待确认」，仅前端模拟）");
+          return;
+        }
+        var no = e.target.closest("[data-dp-cancel]");
+        if (no) {
+          AG_EDIT = "";
+          AG_EDIT_TXT = "";
+          renderDpList();
+        }
+      });
+    }
+
+    /* 💬 I Need 咨询点 */
+    var inList = document.getElementById("inList");
+    if (inList) inList.addEventListener("click", function (e) {
+      var nx = e.target.closest("[data-in-next]");
+      if (nx) {
+        var id = nx.getAttribute("data-in-next");
+        IN_ITEMS.forEach(function (it) {
+          if (it.id === id && it.st < 2) {
+            it.st++;
+            toast("状态已更新为「" + inStatusTxt(it.st) + "」（本地模拟，未同步后端）");
+          }
+        });
+        renderINeed();
+        return;
+      }
+      var op = e.target.closest("[data-in-open]");
+      if (op) openInModal(op.getAttribute("data-in-open"));
+    });
+    var inBtn = document.getElementById("inSubmit");
+    if (inBtn) inBtn.addEventListener("click", inSubmit);
+    var inClose = document.getElementById("inModalClose");
+    if (inClose) inClose.addEventListener("click", closeInModal);
+    var inMask = document.getElementById("inModal");
+    if (inMask) inMask.addEventListener("click", function (e) {
+      if (e.target === inMask) closeInModal();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !(document.getElementById("inModal") || {}).hidden) closeInModal();
+    });
+  }
+
+  /* ---------------- 5. 💬 I Need 咨询点 + 受控中转页（纯前端模拟） ---------------- */
+  var IN_ST = [["wait", "待认领"], ["run", "搜寻中"], ["done", "已交付"]];
+  var IN_ITEMS = [
+    { id: "in0", t: "开源工具对比参考", st: 2, time: "示例 · 今天", note: "想看看几类通用开源工具的差异与取舍（虚构示例）。" },
+    { id: "in1", t: "通用硬件选购攻略", st: 1, time: "示例 · 1 天前", note: "按预算档位整理一份选购思路（虚构示例）。" },
+    { id: "in2", t: "示例：素材整理方法", st: 0, time: "示例 · 2 天前", note: "想把零散素材按主题归档的办法（虚构示例）。" }
+  ];
+  var IN_SEQ = 0;
+
+  function inStatusCls(st) { return (IN_ST[st] || IN_ST[0])[0]; }
+  function inStatusTxt(st) { return (IN_ST[st] || IN_ST[0])[1]; }
+
+  function renderINeed() {
+    var list = document.getElementById("inList");
+    var cnt = document.getElementById("inCount");
+    if (!list) return;
+    list.textContent = "";
+    if (cnt) {
+      var done = IN_ITEMS.filter(function (x) { return x.st === 2; }).length;
+      cnt.textContent = "共 " + IN_ITEMS.length + " 条 · 已交付 " + done + " 条 · " + PV_NOTE;
+    }
+    IN_ITEMS.forEach(function (it) {
+      var card = pvEl("div", "in-card" + (it.st === 2 ? " done" : ""));
+      card.setAttribute("data-in-id", it.id);
+      var h = pvEl("div", "h");
+      h.appendChild(pvEl("b", null, it.t));
+      h.appendChild(pvEl("span", "in-st " + inStatusCls(it.st), inStatusTxt(it.st)));
+      card.appendChild(h);
+      card.appendChild(pvEl("div", "m", it.time + " · 示例咨询点"));
+      card.appendChild(pvEl("div", "n", it.note));
+      var acts = pvEl("div", "in-acts");
+      var prog = pvEl("div", "in-prog");
+      for (var i = 0; i < IN_ST.length; i++) {
+        prog.appendChild(pvEl("i", "in-dot" + (i <= it.st ? " on" : "")));
+        prog.appendChild(document.createTextNode(IN_ST[i][1]));
+        if (i < IN_ST.length - 1) prog.appendChild(document.createTextNode("→"));
+      }
+      acts.appendChild(prog);
+      if (it.st < 2) {
+        var nx = document.createElement("button");
+        nx.type = "button";
+        nx.className = "nz-btn";
+        nx.setAttribute("data-in-next", it.id);
+        nx.textContent = "模拟推进 → " + IN_ST[it.st + 1][1];
+        acts.appendChild(nx);
+      } else {
+        var op = document.createElement("button");
+        op.type = "button";
+        op.className = "nz-btn pri";
+        op.setAttribute("data-in-open", it.id);
+        op.textContent = "📄 查看中转页成果";
+        acts.appendChild(op);
+      }
+      card.appendChild(acts);
+      list.appendChild(card);
+    });
+  }
+
+  function openInModal(id) {
+    var it = null;
+    IN_ITEMS.forEach(function (x) { if (x.id === id) it = x; });
+    var mask = document.getElementById("inModal");
+    var title = document.getElementById("inModalTitle");
+    var body = document.getElementById("inModalBody");
+    if (!mask || !body) return;
+    if (title) title.textContent = "受控中转页成果（示例）：" + (it ? it.t : "示例咨询点");
+    body.textContent = "";
+    var cover = pvEl("div", "in-cover", "🧩");
+    body.appendChild(cover);
+    body.appendChild(pvEl("h4", null, "图文摘要示例（虚构内容）"));
+    body.appendChild(pvEl("p", null, "这是一页受控中转示例：只展示与本条咨询点对应的摘要、要点与对比表，不跳转外部站点、不带任何真实链接或账号信息。"));
+    var ul = pvEl("ul", "in-bul");
+    [
+      "示例要点一：按使用场景分成三类，先看兼容性再看价格。",
+      "示例要点二：同档位里优先选维护活跃、文档齐全的方案。",
+      "示例要点三：预算有限时保留升级空间，别一次买满。"
+    ].forEach(function (t) {
+      var li = document.createElement("li");
+      li.appendChild(pvEl("span", "i", "✔"));
+      li.appendChild(pvEl("span", null, t));
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    var tbl = pvEl("div", "in-tbl");
+    [["示例项", "适用场景", "参考档位"], ["示例方案 A", "日常通用", "入门"], ["示例方案 B", "进阶使用", "中档"], ["示例方案 C", "重度使用", "高档"]].forEach(function (row, idx) {
+      var r = pvEl("div", "r");
+      row.forEach(function (c) { r.appendChild(pvEl("span", null, c)); });
+      tbl.appendChild(r);
+    });
+    body.appendChild(tbl);
+    body.appendChild(pvEl("p", null, "示例结论：先用入门档验证需求，再决定是否升级（虚构示例，不构成任何购买或使用建议）。"));
+    mask.hidden = false;
+    var closeBtn = document.getElementById("inModalClose");
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeInModal() {
+    var mask = document.getElementById("inModal");
+    if (mask) mask.hidden = true;
+  }
+  function inSubmit() {
+    var ta = document.getElementById("inText");
+    var msg = document.getElementById("inMsg");
+    if (!ta) return;
+    var v = (ta.value || "").replace(/\s+/g, " ").trim();
+    if (!v) { toast("先写一句你想要的东西或疑问"); return; }
+    IN_SEQ++;
+    IN_ITEMS.unshift({ id: "in" + (100 + IN_SEQ), t: v, st: 0, time: "刚刚（示例）", note: "本地新增的示例咨询点，未写入后端，也不会真的去查找。" });
+    ta.value = "";
+    if (msg) msg.textContent = "已新增 1 条「咨询点」，状态：待认领（仅本页）";
+    renderINeed();
+    toast("已新增咨询点「" + v + "」（本地模拟，未同步后端）");
+  }
+
+  pvWire();
 
   feedLoadLocal();
   authLoad();
