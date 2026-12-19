@@ -470,10 +470,14 @@ def run(root):
         pg.wait_for_timeout(500)
 
         tops = pg.eval_on_selector_all("#tabs .tab", "els => els.map(e => e.textContent.trim())")
-        check("一级菜单 5 个入口", len(tops) == 5, tops)
-        want = ["📋 资讯流", "📈 行情", "🎤 演唱会", "👥 圈子原型", "🗂 我的"]
+        check("一级菜单 6 个入口", len(tops) == 6, tops)
+        want = ["📋 资讯流", "📈 行情", "🎤 演唱会", "👥 圈子", "📌 需求/功能", "🗂 我的"]
         check("一级文案", all(t.startswith(w) for t, w in zip(tops, want)), tops)
-        check("初始无二级行（资讯流单页）", pg.eval_on_selector("#subtabs", "e => e.hidden") is True)
+        news_subs = pg.eval_on_selector_all('#subtabs .subrow[data-for="news"] .stab', "els => els.map(e => e.textContent.trim())")
+        check("资讯流二级三项（资讯流 / 热词云 / 关键词面板）", len(news_subs) == 3, news_subs)
+        check("初始只显示资讯流一组二级行",
+              pg.eval_on_selector("#subtabs", "e => !e.hidden") is True
+              and pg.eval_on_selector_all('#subtabs .subrow:not([hidden])', "e => e.length") == 1)
         check("feed 默认可见", pg.eval_on_selector("#view-feed", "e => !e.hidden") is True)
         check("feed 有内容", pg.eval_on_selector_all("#feedList .item, #feedList article, #feedList .card", "e => e.length") > 0,
               pg.eval_on_selector("#feedCount", "e => e.textContent"))
@@ -511,8 +515,8 @@ def run(root):
         pg.click('#tabs .tab[data-group="mine"]')
         pg.wait_for_timeout(300)
         mine = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-        check("我的二级三项", len(mine) == 3, mine)
-        check("我的二级都带锁标", pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.every(e => e.classList.contains('islocked'))") is True)
+        check("我的二级六项（3 锁 + 3 预览）", len(mine) == 6, mine)
+        check("我的二级前 3 项带锁标", pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.slice(0,3).every(e => e.classList.contains('islocked')) && els.slice(3).every(e => !e.classList.contains('islocked'))") is True)
         check("一级「我的」带锁标", pg.eval_on_selector('#tabs .tab[data-group="mine"]', "e => e.classList.contains('islocked')") is True)
         check("点我的弹密码框", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
         pg.screenshot(path=str(SHOTS / "05-desktop-locked-mine.png"))
@@ -523,7 +527,7 @@ def run(root):
         pg.click('#tabs .tab[data-group="circle"]')
         pg.wait_for_timeout(300)
         check("点圈子弹密码框", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
-        check("圈子锁占位是团队文案", "团队区" in (pg.eval_on_selector("#view-circle .lockview", "e => e.textContent") or ""))
+        check("圈子锁占位是团队文案", "团队区" in (pg.eval_on_selector("#view-circle .lockview", "e => e.textContent") or "") or "研发团队" in (pg.eval_on_selector("#view-circle .lockview", "e => e.textContent") or ""))
         check("锁定时不渲染项目卡", pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 0)
         pg.click("#pinClose")
         pg.wait_for_timeout(200)
@@ -595,8 +599,8 @@ def run(root):
         pg.click('#tabs .tab[data-group="mine"]')
         pg.wait_for_timeout(400)
         mine = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-        check("窄屏我的二级三项", len(mine) == 3, mine)
-        check("窄屏我的二级文案", [t.split()[0] for t in mine] == ["🛰️", "📅", "💳"], mine)
+        check("窄屏我的二级六项", len(mine) == 6, mine)
+        check("窄屏我的二级文案", [t.split()[0] for t in mine] == ["🛰️", "📅", "💳", "🖥️", "🤖", "🔑"], mine)
         mine_h = pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.getBoundingClientRect().height")
         check("窄屏我的二级单行（高 < 60）", mine_h < 60, mine_h)
         check("窄屏我的二级可横滑（不折行）",
@@ -632,9 +636,9 @@ def run(root):
             if label == "desktop":
                 check("解锁态无 islocked 一级", pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e=>e.classList.contains('islocked')).length") == 0)
                 mine = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-                check("extraTabs 落到「我的」二级（3+1=4）", len(mine) == 4, mine)
-                check("设备与额度带条数", "设备与额度" in (mine[-1] if mine else ""), mine)
-                check("一级行仍是 5 个（extra 不进一级）", pg.eval_on_selector_all("#tabs .tab", "e => e.length") == 5)
+                check("extraTabs 落到「我的」二级（6+1=7）", len(mine) == 7, mine)
+                check("设备与额度带条数", any("设备与额度" in t for t in mine), mine)
+                check("一级行仍是 6 个（extra 不进一级）", pg.eval_on_selector_all("#tabs .tab", "e => e.length") == 6)
 
             # 圈子
             pg.click('#tabs .tab[data-group="circle"]')
@@ -797,8 +801,10 @@ def run(root):
         check("[401] 锁定 UI：一级 3 个分组带锁标",
               pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 3,
               pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length"))
-        check("[401] 锁定 UI：5 个二级页签带锁标",
-              pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 5,
+        # 二级里带锁标的一共 6 个：圈子 3（项目组/灵感集邮/公共与变更）+ 我的 3（盯梢/日历/资产）；
+        # 「演唱会」是单页分组，不建二级行，所以不计数；「设备与额度」是解锁后才建的 extraTab。
+        check("[401] 锁定 UI：6 个二级页签带锁标",
+              pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 6,
               pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length"))
         check("[401] 锁定 UI：停在私有页签时显示锁占位（不残留内容、不自动弹密码框）",
               pg.eval_on_selector("#view-calendar", "e => e.classList.contains('locked')") is True
@@ -879,9 +885,9 @@ def run(root):
         check("[race] 资讯流没有备注标记 / 备注块（内存里没写回）",
               pg.eval_on_selector_all("#feedList .lr-chip, #feedList .nz-view", "e => e.length") == 0,
               pg.eval_on_selector_all("#feedList .lr-chip, #feedList .nz-view", "e => e.length"))
-        check("[race] 门禁回到锁定态：按钮回「解锁」、5 个二级带锁标",
+        check("[race] 门禁回到锁定态：按钮回「解锁」、6 个二级带锁标",
               pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
-              and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 5)
+              and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 6)
         check("[race] 本机会话已作废", pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
         # 复核报告里的场景：锁定后点开全局便笺 → 只要求解锁，不会把旧值再显示出来
         pg.click("#globalBtn")
@@ -990,8 +996,8 @@ def run(root):
         pg.click('#tabs .tab[data-group="mine"]')
         pg.wait_for_timeout(400)
         rows = pg.eval_on_selector_all('#subtabs .subrow[data-for="mine"] .stab', "els => els.map(e => e.textContent.trim())")
-        check("[mine@mobile] 二级 4 项（3 内置 + 1 extraTabs）", len(rows) == 4, rows)
-        check("[mine@mobile] 二级顺序与文案", [r.split()[0] for r in rows] == ["🛰️", "📅", "💳", "设备与额度"], rows)
+        check("[mine@mobile] 二级 7 项（3 锁 + 3 预览 + 1 extraTabs）", len(rows) == 7, rows)
+        check("[mine@mobile] 二级顺序与文案", [r.split()[0] for r in rows] == ["🛰️", "📅", "💳", "🖥️", "🤖", "🔑", "设备与额度"], rows)
         check("[mine@mobile] 默认落在盯梢任务", pg.eval_on_selector("#view-tasks", "e => !e.hidden") is True)
         row_h = pg.eval_on_selector('#subtabs .subrow[data-for="mine"]', "e => e.getBoundingClientRect().height")
         check("[mine@mobile] 二级单行（高 < 60）", row_h < 60, row_h)
@@ -1165,7 +1171,7 @@ def run(root):
                   "解锁后" in (pg.eval_on_selector("#assetRows", "e => e.textContent") or ""))
             check("[priv] 门禁回到锁定态",
                   pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
-                  and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 5)
+                  and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 6)
             check("[priv] 本机会话已作废", pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
             check("[priv] 竞态路径无 JS 报错", len(errs) == 0, errs)
             pg.screenshot(path=str(SHOTS / "22-desktop-private-late.png"))
