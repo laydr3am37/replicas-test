@@ -1685,10 +1685,16 @@
   .cb-count .t b{color:var(--text);font-size:12.8px;font-weight:700}
   .cb-count .d{margin-left:auto;font-size:11.8px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .cb-count .d b{font-size:15px;font-weight:800;color:var(--text);letter-spacing:-.5px;margin:0 2px;line-height:1.1}
-  .cb-ups{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;flex:1 1 0;min-width:0;justify-content:flex-start;scrollbar-width:none}
+  .cb-ups{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;flex:1 1 0;min-width:0;justify-content:flex-start;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),rgba(0,0,0,.2));
+    mask-image:linear-gradient(to right,#000 calc(100% - 16px),rgba(0,0,0,.2))}
   .cb-ups::-webkit-scrollbar{display:none}
-  .cb-up{font-size:11.4px;padding:2px 9px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);white-space:nowrap}
+  .cb-up{font-family:inherit;font-size:11.4px;line-height:1.3;padding:2px 9px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);white-space:nowrap;cursor:pointer}
+  .cb-up:hover{border-color:var(--line2);background:rgba(255,255,255,.09)}
+  .cb-up:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
   .cb-up b{color:var(--text);font-weight:650}
+  .cb-up-more{color:var(--accent);border-color:rgba(79,140,255,.45);background:rgba(79,140,255,.10);font-weight:650}
+  html[data-theme="light"] .cb-up-more{color:#1d4ed8}
   .cb-up.now{border-color:rgba(239,68,68,.5);color:#fca5a5;background:rgba(239,68,68,.12)}
   html[data-theme="light"] .cb-up.now{color:#b91c1c}
   .cb-month{padding:16px 16px 18px}
@@ -1734,6 +1740,26 @@
   .cb-empty{font-size:12.2px;color:var(--muted2);padding:6px 2px}
   /* 月份 1 号前的留白占位（周一做第一天）：只有淡虚框，无数字、不可点、不占事件 */
   .cb-pad{min-width:0;border:1px dashed var(--line);border-radius:10px;background:transparent;pointer-events:none;opacity:.55}
+  /* 📅 全年节假日清单：默认折叠；展开后 2026 / 2027 各一组，25 项全部在 DOM 里（点任一项跳月选日） */
+  .cb-roster{margin:0 2px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02);padding:0 10px;min-width:0}
+  .cb-roster>summary{cursor:pointer;list-style:none;font-size:11.6px;color:var(--muted);padding:7px 0;display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap}
+  .cb-roster>summary::-webkit-details-marker{display:none}
+  .cb-roster>summary b{color:var(--text);font-size:12.4px;font-weight:750}
+  .cb-roster>summary .cb-rs-hint{color:var(--muted2);font-size:10.8px}
+  .cb-roster>summary .cb-rs-arrow{font-size:10px;color:var(--muted2);transition:transform .16s}
+  .cb-roster[open]>summary .cb-rs-arrow{transform:rotate(90deg)}
+  .cb-roster-g{padding:0 0 8px}
+  .cb-rs-year{font-size:10.8px;font-weight:750;color:var(--muted2);margin:6px 0 4px}
+  .cb-rs-list{display:flex;flex-wrap:wrap;gap:5px}
+  .cb-rs{font-family:inherit;font-size:11.2px;line-height:1.3;padding:3px 8px;border-radius:16px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  .cb-rs b{color:var(--text);font-weight:650}
+  .cb-rs .cb-rs-d{color:var(--muted2);font-variant-numeric:tabular-nums}
+  .cb-rs.past{opacity:.55}
+  .cb-rs.now{border-color:rgba(239,68,68,.5);color:#fca5a5;background:rgba(239,68,68,.12)}
+  html[data-theme="light"] .cb-rs.now{color:#b91c1c}
+  .cb-rs:hover{border-color:var(--line2);background:var(--panel3)}
+  .cb-rs:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
 
   /* ---- 🔤 可编辑关键词面板 ---- */
   .kw-add{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
@@ -1918,7 +1944,15 @@
       -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 20px),rgba(0,0,0,.12));
       mask-image:linear-gradient(to right,#000 calc(100% - 20px),rgba(0,0,0,.12))}
     .cb-up{font-size:9.8px;padding:1px 7px}
-    .cb-up:nth-child(n+4){display:none}     /* 手机端只留最近 3 个（可横滑看完整） */
+    /* 手机端不再用 :nth-child(n+4) 隐藏第 4 个以后的 chip：条本身可横滑，隐藏会让
+       「+N 项 · 全年 25 项」尾巴也跟着消失，用户就再也看不到完整节日表。 */
+    .cb-roster{margin:6px 0 0;padding:0 8px;border-radius:9px}
+    .cb-roster>summary{font-size:9.8px;padding:5px 0;gap:2px 4px}
+    .cb-roster>summary b{font-size:10.4px}
+    .cb-roster>summary .cb-rs-hint{display:none}
+    .cb-rs-year{font-size:9.4px;margin:4px 0 3px}
+    .cb-rs-list{gap:3px}
+    .cb-rs{font-size:9.4px;padding:2px 6px;border-radius:12px;gap:2px}
   }
   @media (max-width:380px){
     /* 320px 这种特窄屏：格行再压 1px，抵掉图例/倒计时多折行的十几 px，让卡高继续贴近 546 */
@@ -2303,6 +2337,13 @@
               </div>
             </div>
           </div>
+          <!-- 📅 全年节假日清单：放在卡外、与卡同列，2026/2027 共 25 项全量渲染。
+               放卡外是为了 390px 下「倒数条 + 日历卡」高度一点不涨（≤570），
+               默认折叠只占一行，展开后才把 25 项铺开。 -->
+          <details class="cb-roster" id="cbRoster">
+            <summary><span class="cb-rs-arrow" aria-hidden="true">▸</span>📅 2026–2027 全年节假日 <b id="cbRosterN">25</b> 项<span class="cb-rs-hint">（点任一项跳到当天）</span></summary>
+            <div class="cb-roster-g" id="cbRosterList"></div>
+          </details>
           </div>
 
           <div class="cal-side">
@@ -7833,6 +7874,9 @@
       if (AUTH.unlocked) { loadAssets(); if (NOTES_STATE !== "loading") loadNotes(); }
     }
     if (k === "calendar") {
+      /* 切回日历页签：强制对一次「今天」（force=true 不信任旧标记），跨午夜/跨年夜时把
+         月份、选中日与红框带过来；之后照旧 renderCalendar + renderCbAll 完整重画。 */
+      cbSyncToday(true);
       renderCalendar();
       renderCbAll();
       if (AUTH.unlocked && NOTES_STATE !== "loading") loadNotes();
@@ -8830,6 +8874,12 @@
   function cbHolKeyList() {
     return Object.keys(CB_HOL).sort();
   }
+  /* 全年节日表的总项数（2026 年 12 项 + 2027 年 13 项 = 25 项）：
+     一律从 CB_HOL 现算，以后加一行节日这里、顶部倒计时和全年清单会一起变，不会再出现
+     「表里 25 项、界面上只生成 6 项」这种两边脱节。 */
+  function cbHolCount() {
+    return Object.keys(CB_HOL).length;
+  }
 
   /* 顶部倒计时条：每次渲染都用 pvTodayKey() 现算「今天」，跨午夜后点「今天」或自动对时都会跟着走 */
   function renderCbCount() {
@@ -8866,20 +8916,33 @@
     box.appendChild(t);
     box.appendChild(d);
     var ups = pvEl("div", "cb-ups");
-    /* 只列接下来的节假日，最多 6 个 chips：节日表变长后，320/390px 下也不会挤成一片或溢出 */
-    var shown = 0;
-    keys.forEach(function (k) {
+    /* 接下来的节假日：最多 6 个 chip + 一个「+N 项 · 全年 M 项」尾巴（点开下方全年清单）。
+       原来这里硬截断 shown >= 6、多出来的既不提示也看不到，看起来就像「全年只生成了 6 项」；
+       现在尾巴会写明还剩几项、总表多少项，手机端也不再隐藏第 4 个以后的 chip（条可横滑）。 */
+    var upcoming = keys.filter(function (k) { return pvDayDiff(today, k) >= 0; });
+    var SHOW_N = 6;
+    upcoming.slice(0, SHOW_N).forEach(function (k) {
       var diff = pvDayDiff(today, k);
-      if (diff < 0 || shown >= 6) return;
-      shown++;
       var p = pvParseKey(k);
-      var chip = pvEl("span", "cb-up" + (diff === 0 ? " now" : ""));
-      var b = pvEl("b", null, CB_HOL[k].icon + " " + CB_HOL[k].name);
-      chip.appendChild(b);
+      var chip = pvEl("button", "cb-up" + (diff === 0 ? " now" : ""));
+      chip.type = "button";
+      chip.setAttribute("data-cb-hol", k);
+      chip.setAttribute("aria-label", CB_HOL[k].name + " " + p.m + " 月 " + p.d + " 日" +
+        (diff === 0 ? "，今天" : "，还有 " + diff + " 天") + "，点一下跳到这天");
+      chip.appendChild(pvEl("b", null, CB_HOL[k].icon + " " + CB_HOL[k].name));
       chip.appendChild(document.createTextNode(" · " + p.m + "/" + p.d +
         (diff === 0 ? " · 今天" : " · 还有 " + diff + " 天")));
       ups.appendChild(chip);
     });
+    if (upcoming.length > SHOW_N) {
+      var more = pvEl("button", "cb-up cb-up-more");
+      more.type = "button";
+      more.setAttribute("data-cb-more", "1");
+      more.setAttribute("aria-label", "今天之后还有 " + (upcoming.length - SHOW_N) +
+        " 个节假日，全年共 " + cbHolCount() + " 项，点一下展开全年清单");
+      more.textContent = "+" + (upcoming.length - SHOW_N) + " 项 · 全年 " + cbHolCount() + " 项";
+      ups.appendChild(more);
+    }
     box.appendChild(ups);
   }
 
@@ -8919,6 +8982,7 @@
       cell.type = "button";
       cell.className = "cb-cell" + (hol ? " hol" : "") + (k === today ? " today" : "") + (k === CB_SEL ? " sel" : "");
       cell.setAttribute("data-cb-day", k);
+      if (hol) cell.setAttribute("data-cb-hol", k);      /* 测试/复核句柄：按日期 key 定位每一张节日大卡 */
       cell.setAttribute("aria-label", m + " 月 " + d + " 日" + (hol ? " " + hol.name : "") +
         (fx.length ? "，档期 " + fx.join(" / ") : "") + "，任务 " + list.length + " 条");
       if (hol) {
@@ -8952,6 +9016,50 @@
     }
   }
 
+  /* 全年节假日清单：25 项一次性全部渲染（不按「今天」截断、不按条数截断），按年份分组；
+     每项是一个按钮，点一下 = cbSelectDay(那天)：月份、右侧当天清单、大卡选中态一起过去。
+     这是「25 项都要能生成 / 计数 / 渲染」的可见证据，也是查全表的入口（手机端也看得到）。 */
+  var CB_RS_STAMP = "";
+  function renderCbRoster() {
+    var box = document.getElementById("cbRosterList");
+    var nEl = document.getElementById("cbRosterN");
+    var n = cbHolCount();
+    if (nEl) nEl.textContent = String(n);
+    if (!box) return;
+    var today = pvTodayKey();
+    var keys = cbHolKeyList();          /* 已按日期升序 */
+    /* 内容和「今天」都没变就不重画：60 秒一次的清单同步不会把键盘焦点/展开态打断 */
+    var stamp = today + "|" + keys.join(",");
+    if (stamp === CB_RS_STAMP) return;
+    CB_RS_STAMP = stamp;
+    var byYear = {};
+    keys.forEach(function (k) { var y = pvParseKey(k).y; byYear[y] = (byYear[y] || 0) + 1; });
+    box.textContent = "";
+    var curY = null, list = null;
+    keys.forEach(function (k) {
+      var p = pvParseKey(k);
+      if (p.y !== curY) {
+        curY = p.y;
+        var g = pvEl("div", "cb-rs-year", p.y + " 年 · " + byYear[p.y] + " 项");
+        list = pvEl("div", "cb-rs-list");
+        g.appendChild(list);
+        box.appendChild(g);
+      }
+      var diff = pvDayDiff(today, k);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cb-rs" + (diff < 0 ? " past" : (diff === 0 ? " now" : ""));
+      b.setAttribute("data-cb-hol", k);
+      b.setAttribute("aria-label", k + " " + CB_HOL[k].name +
+        (diff < 0 ? "，已过" : diff === 0 ? "，今天" : "，还有 " + diff + " 天") + "，点一下跳到这一天");
+      b.appendChild(pvEl("span", null, CB_HOL[k].icon));
+      b.appendChild(pvEl("b", null, CB_HOL[k].name));
+      b.appendChild(pvEl("span", "cb-rs-d", p.m + "/" + p.d + " " + pvWd(p.y, p.m, p.d) +
+        (diff < 0 ? "" : diff === 0 ? " · 今天" : " · " + diff + " 天")));
+      list.appendChild(b);
+    });
+  }
+
   /* 把倒计时条 / 网格一次画完（并记下这一次用的「今天」）。
      它现在住的就是日历清单的月历图位置，所以切到「日历」页签和每次重绘都走这里。 */
   function renderCbAll() {
@@ -8965,6 +9073,7 @@
     }
     renderCbCount();
     renderCbGrid();
+    renderCbRoster();
   }
 
   /* 点大卡/小格：先按原「日历清单」的选日逻辑切日期（CAL.sel + 右侧当天清单 + 近期未完成 + 原月历），
@@ -9013,25 +9122,45 @@
       (cbTasksFor(pick).length ? "" : "（当天无任务）"));
   }
 
-  /* 跨午夜对时：停在日历页时每 30 秒比一次「今天」，跨过 0 点自动把红框与倒计时挪到新的一天。
-     跨年夜（12/31 → 1/1）还要把 CAL/CB 的月份跟着走到新年 1 月：
-     原来选中的是被换掉的旧今天、或正看着旧今天所在的那个月，就直接跳到新的今天（1/1 当天红框）。 */
-  setInterval(function () {
+  /* 跨 UTC+8 午夜对时：抽成 cbSyncToday(force)，三个入口共用。
+     581ca7a 原实现的根因：30 秒 tick 里先把 CB_LAST_TODAY 推进成新的一天，再去判
+     「在不在日历页签 / 可不可见」；只要在后台或别的页签跑过一次 tick，这一天就被「消费」掉，
+     之后每次都提前 return，再也不会自愈。因此这里反过来：
+       · 标记 CB_LAST_TODAY 只在真正要重画的那条分支里推进；
+       · 页面不可见 / 不在日历页签 / 未解锁时直接返回：不推进、不重画、也不丢；
+       · force=true 给「回到前台」「切回日历页签」两个入口用：即使标记没变也强制重算一次，
+         不再依赖 /notes 拉取成功，也不管备注编辑框是否开着（refreshNotesUI 会提前 return）。
+     不新增定时器（仍是一条 30 秒），不改 pvTodayKey() 的 UTC+8 语义。 */
+  function cbSyncToday(force) {
     var t = pvTodayKey();
-    if (t === CB_LAST_TODAY) return;
+    if (t === CB_LAST_TODAY && !force) return false;            /* 没跨午夜且不强制：直接返回 */
+    if (!AUTH.unlocked || state.tab !== "calendar" || document.hidden) return false;  /* 不可见/不在本页签：不消费这一天 */
     var prev = CB_LAST_TODAY;
-    CB_LAST_TODAY = t;
-    if (state.tab === "calendar" && AUTH.unlocked && !document.hidden) {
-      var pp = pvParseKey(prev), tp = pvParseKey(t);
-      var onOldToday = (CAL.sel === prev);
-      var onOldMonth = (CAL.y === pp.y && CAL.m === pp.m && (tp.y !== pp.y || tp.m !== pp.m));
-      if (onOldToday || onOldMonth) {
-        selectDay(t);        /* CAL.sel / CAL.y / CAL.m ＋右侧当天清单一起走到新的今天 */
-      }
+    CB_LAST_TODAY = t;                          /* 只有确实要重画了才推进标记 */
+    var pp = pvParseKey(prev), tp = pvParseKey(t);
+    var monthMoved = (tp.y !== pp.y || tp.m !== pp.m);
+    /* 原来选中的是被换掉的旧今天、或正看着旧今天所在的那个月：CAL 与网格一起走到新的今天
+       （跨年夜 12/31 → 1/1 会把月份切到 2027-01，1/1 落红框，这是 581ca7a 已有行为，不许回退） */
+    var onOldToday = (CAL.sel === prev);
+    var onOldMonth = monthMoved && (CAL.y === pp.y && CAL.m === pp.m);
+    if (onOldToday || onOldMonth) {
+      selectDay(t);          /* CAL.sel / CAL.y / CAL.m + 右侧当天清单 + 原月历 + 大卡（renderCalendar → renderCbAll） */
+    } else {
+      if (CB_SEL === prev) CB_SEL = t;
       renderCbAll();
-      renderCalGrid();      /* 后台那张原月历的今天框也要跟着走 */
     }
+    renderCalGrid();         /* 后台那张原月历的今天框也要跟着走 */
+    return true;
+  }
+  /* ① 前台每 30 秒 tick：先挡掉不可见 / 不在日历页签 / 未解锁的情况，绝不在这里消费日期 */
+  setInterval(function () {
+    if (state.tab !== "calendar" || !AUTH.unlocked || document.hidden) return;
+    cbSyncToday();
   }, 30000);
+  /* ② 从后台切回前台：强制重算一次「今天」，不依赖 /notes 是否成功，也不管备注编辑框开没开 */
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && state.tab === "calendar" && AUTH.unlocked) cbSyncToday(true);
+  });
 
   /* ---------------- 2. 🔤 可编辑关键词面板 ---------------- */
   var KW_LIST = [
@@ -9587,6 +9716,29 @@
       b.addEventListener("click", function () {
         cbShiftMonth(parseInt(b.getAttribute("data-cb-nav"), 10) || 0);
       });
+    });
+    /* 倒计时条上的节日 chip：点一下跳到那一天；「+N 项」尾巴展开下方全年清单 */
+    var cntBox = document.getElementById("cbCount");
+    if (cntBox) cntBox.addEventListener("click", function (e) {
+      var more = e.target.closest("[data-cb-more]");
+      if (more) {
+        var rs = document.getElementById("cbRoster");
+        if (rs) { rs.open = true; try { rs.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (er) {} }
+        return;
+      }
+      var chip = e.target.closest("[data-cb-hol]");
+      if (!chip) return;
+      var key = chip.getAttribute("data-cb-hol");
+      cbSelectDay(key);
+      var again = document.querySelector('#cbCount [data-cb-hol="' + key + '"]');
+      if (again) again.focus({ preventScroll: true });
+    });
+    /* 全年清单：点任一项 = 选中那一天并跳到它的月份（与点格子同一条 cbSelectDay） */
+    var roster = document.getElementById("cbRosterList");
+    if (roster) roster.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cb-hol]");
+      if (!b) return;
+      cbSelectDay(b.getAttribute("data-cb-hol"));
     });
 
     /* 关键词 */
