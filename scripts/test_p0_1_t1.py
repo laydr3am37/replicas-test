@@ -471,10 +471,12 @@ def run(root):
 
         tops = pg.eval_on_selector_all("#tabs .tab", "els => els.map(e => e.textContent.trim())")
         check("一级菜单 6 个入口", len(tops) == 6, tops)
-        want = ["📋 资讯流", "📈 行情", "🎤 演唱会", "👥 圈子", "📌 需求/功能", "🗂 我的"]
-        check("一级文案", all(t.startswith(w) for t, w in zip(tops, want)), tops)
+        want = ["📋 Feed", "📈 Markets", "🎤 Concerts", "👥 Circle", "📌 Requests", "🗂 Mine"]
+        check("一级文案（未解锁英文）", all(t.startswith(w) for t, w in zip(tops, want)), tops)
         news_subs = pg.eval_on_selector_all('#subtabs .subrow[data-for="news"] .stab', "els => els.map(e => e.textContent.trim())")
-        check("资讯流二级三项（资讯流 / 热词云 / 关键词面板）", len(news_subs) == 3, news_subs)
+        check("资讯流二级三项（英文：Feed / Word Cloud / Keywords）",
+              len(news_subs) == 3 and all(any(k in s for s in news_subs) for k in ("Feed", "Word Cloud", "Keywords")), news_subs)
+        check("未解锁关键词面板带锁标", pg.eval_on_selector('#subtabs .stab[data-tab="keywords"]', "e => e.classList.contains('islocked')") is True)
         check("初始只显示资讯流一组二级行",
               pg.eval_on_selector("#subtabs", "e => !e.hidden") is True
               and pg.eval_on_selector_all('#subtabs .subrow:not([hidden])', "e => e.length") == 1)
@@ -527,10 +529,21 @@ def run(root):
         pg.click('#tabs .tab[data-group="circle"]')
         pg.wait_for_timeout(300)
         check("点圈子弹密码框", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
-        check("圈子锁占位是团队文案", "团队区" in (pg.eval_on_selector("#view-circle .lockview", "e => e.textContent") or "") or "研发团队" in (pg.eval_on_selector("#view-circle .lockview", "e => e.textContent") or ""))
+        check("圈子锁占位是英文团队文案", ("Dev Projects" in (pg.eval_on_selector("#view-circle .lockview", "e => e.textContent") or "")) and ("locked" in (pg.eval_on_selector("#view-circle .lockview", "e => e.textContent") or "")))
         check("锁定时不渲染项目卡", pg.eval_on_selector_all("#circleGrid .ccard", "e => e.length") == 0)
         pg.click("#pinClose")
         pg.wait_for_timeout(200)
+
+        # 关键词面板：未解锁不可打开 / 不可编辑，只显示英文锁占位
+        pg.click('#tabs .tab[data-group="news"]'); pg.wait_for_timeout(250)
+        pg.click('#subtabs .stab[data-tab="keywords"]'); pg.wait_for_timeout(350)
+        check("未解锁点关键词面板弹密码框（不打开面板）", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
+        check("未解锁关键词面板不渲染 chip", pg.eval_on_selector_all("#kwChips .kw-chip", "e => e.length") == 0)
+        check("未解锁关键词页只显示英文锁占位",
+              "Enter PIN to unlock" in (pg.eval_on_selector("#view-keywords", "e => e.innerText") or "")
+              and "Keywords" in (pg.eval_on_selector("#view-keywords", "e => e.innerText") or ""))
+        pg.click("#pinClose"); pg.wait_for_timeout(200)
+        pg.click('#subtabs .stab[data-tab="feed"]'); pg.wait_for_timeout(300)
 
         # 既有筛选回归
         print("\n[1b] 资讯流筛选回归")
@@ -555,10 +568,14 @@ def run(root):
         check("搜索「内存」有结果", n_search > 0, n_search)
         pg.fill("#search", "")
         pg.wait_for_timeout(400)
-        pg.click("#blockBtn")
-        pg.wait_for_timeout(200)
-        check("屏蔽词面板打开", pg.eval_on_selector("#blockPanel", "e => !e.hidden") is True)
-        pg.click("#blockClose")
+        # 2026-12-19：未解锁不开放屏蔽词 / 隐藏入口（锁定时按钮隐藏，强点只弹 PIN、不写 localStorage）
+        check("未解锁隐藏屏蔽词入口", pg.eval_on_selector("#blockBtn", "e => e.hidden") is True)
+        pg.eval_on_selector("#blockBtn", "e => e.click()")
+        pg.wait_for_timeout(250)
+        check("未解锁点屏蔽词入口只弹密码框", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
+        check("未解锁屏蔽词面板保持隐藏", pg.eval_on_selector("#blockPanel", "e => e.hidden") is True)
+        check("未解锁不写屏蔽词到 localStorage", "屏蔽词" not in (pg.evaluate("() => localStorage.getItem('mr7-feed-filter-v3') || ''") or ""))
+        pg.click("#pinClose")
         pg.wait_for_timeout(200)
         # 主题切换
         pg.click("#themeBtn"); pg.wait_for_timeout(250)
@@ -795,16 +812,16 @@ def run(root):
 
         # 1) 门禁回到锁定态
         check("[401] 锁定 UI：右上按钮回到「解锁」",
-              (pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁")
+              (pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock")
               and pg.eval_on_selector("#lockBtn", "e => !e.classList.contains('open')") is True,
               pg.eval_on_selector("#lockTxt", "e => e.textContent"))
-        check("[401] 锁定 UI：一级 3 个分组带锁标",
-              pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 3,
+        check("[401] 锁定 UI：一级 4 个分组带锁标（资讯流/演唱会/圈子/我的）",
+              pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 4,
               pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length"))
-        # 二级里带锁标的一共 6 个：圈子 3（项目组/灵感集邮/公共与变更）+ 我的 3（盯梢/日历/资产）；
+        # 二级里带锁标的一共 7 个：关键词面板 1 + 圈子 3（项目组/灵感集邮/公共与变更）+ 我的 3（盯梢/日历/资产）；
         # 「演唱会」是单页分组，不建二级行，所以不计数；「设备与额度」是解锁后才建的 extraTab。
-        check("[401] 锁定 UI：6 个二级页签带锁标",
-              pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 6,
+        check("[401] 锁定 UI：7 个二级页签带锁标",
+              pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 7,
               pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length"))
         check("[401] 锁定 UI：停在私有页签时显示锁占位（不残留内容、不自动弹密码框）",
               pg.eval_on_selector("#view-calendar", "e => e.classList.contains('locked')") is True
@@ -877,17 +894,17 @@ def run(root):
         check("[race] 全局便笺输入框仍为空（没被晚到的响应填回）",
               pg.eval_on_selector("#globalText", "e => e.value") == "",
               pg.eval_on_selector("#globalText", "e => e.value"))
-        check("[race] 全局便笺提示仍是未填",
-              pg.eval_on_selector("#globalMeta", "e => e.textContent") == "还没有全局备注。",
+        check("[race] 全局便笺提示仍是未填（未解锁英文）",
+              pg.eval_on_selector("#globalMeta", "e => e.textContent") == "No global note yet.",
               pg.eval_on_selector("#globalMeta", "e => e.textContent"))
         check("[race] 假便笺文本一个字都没进 DOM",
               pg.evaluate("() => !document.documentElement.innerHTML.includes('SECRET-')"))
         check("[race] 资讯流没有备注标记 / 备注块（内存里没写回）",
               pg.eval_on_selector_all("#feedList .lr-chip, #feedList .nz-view", "e => e.length") == 0,
               pg.eval_on_selector_all("#feedList .lr-chip, #feedList .nz-view", "e => e.length"))
-        check("[race] 门禁回到锁定态：按钮回「解锁」、6 个二级带锁标",
-              pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
-              and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 6)
+        check("[race] 门禁回到锁定态：按钮回「Unlock」、7 个二级带锁标",
+              pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock"
+              and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 7)
         check("[race] 本机会话已作废", pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
         # 复核报告里的场景：锁定后点开全局便笺 → 只要求解锁，不会把旧值再显示出来
         pg.click("#globalBtn")
@@ -1071,7 +1088,7 @@ def run(root):
         keys = rendered_keys()
         check("[feed] 拿到每条的时间文本", len(keys) == n0, len(keys))
         check("[feed] 排序「最早在前」时间单调不减", all(keys[i] <= keys[i + 1] for i in range(len(keys) - 1)), keys[:5])
-        check("[feed] 排序提示文案跟着变", pg.eval_on_selector("#feedHint", "e => e.textContent") == "最早在前",
+        check("[feed] 排序提示文案跟着变（未解锁英文）", pg.eval_on_selector("#feedHint", "e => e.textContent") == "Oldest first",
               pg.eval_on_selector("#feedHint", "e => e.textContent"))
         first_asc = pg.eval_on_selector("#feedList .item", "e => e.getAttribute('data-item')")
         pg.click("#sortBtn"); pg.wait_for_timeout(250)
@@ -1081,27 +1098,70 @@ def run(root):
         first_desc = pg.eval_on_selector("#feedList .item", "e => e.getAttribute('data-item')")
         check("[feed] 两种排序的首条不一样（排序真的生效）", first_asc != first_desc, [first_asc, first_desc])
 
-        # 屏蔽词：内存
+        # 2026-12-19 安全要求：未解锁访客不能改屏蔽词（入口隐藏，强点只弹 PIN，不写 localStorage）
         vis = pg.evaluate("() => [...document.querySelectorAll('#feedList .item')]"
                           ".filter(e => e.textContent.includes('内存')).map(e => e.getAttribute('data-item'))")
         check("[feed] 前置：列表里确有含「内存」的条目", len(vis) > 0, vis[:3])
+        check("[feed] 未解锁隐藏屏蔽词入口", pg.eval_on_selector("#blockBtn", "e => e.hidden") is True)
+        pg.eval_on_selector("#blockBtn", "e => e.click()"); pg.wait_for_timeout(250)
+        check("[feed] 未解锁强点屏蔽词入口只弹 PIN", pg.eval_on_selector("#pinMask", "e => !e.hidden") is True)
+        check("[feed] 未解锁屏蔽词面板不打开", pg.eval_on_selector("#blockPanel", "e => e.hidden") is True)
+        pg.click("#pinClose"); pg.wait_for_timeout(200)
+        fl_now = pg.evaluate("() => localStorage.getItem('mr7-feed-filter-v3') || '{\"keywords\":[]}'")
+        check("[feed] 未解锁列表不减少、localStorage 无新增屏蔽词",
+              pg.eval_on_selector_all("#feedList .item", "e => e.length") == n0 and '"keywords":[]' in fl_now, fl_now[:80])
+        check("[feed] 无 JS 报错", len(errs) == 0, errs)
+        pg.screenshot(path=str(SHOTS / "21-desktop-feed-filtered.png"))
+        ctx.close()
+
+        # ---------- 8b. 解锁后：屏蔽词面板 / 关键词面板可用（回归） ----------
+        print("\n[8b] 解锁后 · 屏蔽词面板 / 关键词面板可用")
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        stub_api(ctx, {})
+        inject_token(ctx)
+        pg = ctx.new_page()
+        errs = []
+        collect(pg, errs)
+        pg.goto(base + "/index.html", wait_until="networkidle")
+        pg.wait_for_timeout(1500)
+        n0u = pg.eval_on_selector_all("#feedList .item", "e => e.length")
+        vis_u = pg.evaluate("() => [...document.querySelectorAll('#feedList .item')]"
+                            ".filter(e => e.textContent.includes('内存')).map(e => e.getAttribute('data-item'))")
+        check("[unlocked] 屏蔽词按钮显示、可打开面板",
+              pg.eval_on_selector("#blockBtn", "e => !e.hidden") is True)
         pg.click("#blockBtn"); pg.wait_for_timeout(250)
+        check("[unlocked] 屏蔽词面板打开", pg.eval_on_selector("#blockPanel", "e => !e.hidden") is True)
         pg.fill("#blockInput", "内存")
         pg.click("#blockAddBtn")
         pg.wait_for_timeout(500)
         pg.click("#blockClose"); pg.wait_for_timeout(500)
         blocked_n = pg.eval_on_selector_all("#feedList .item", "e => e.length")
         remaining = pg.eval_on_selector_all("#feedList .item", "els => els.map(e => e.getAttribute('data-item'))")
-        check("[feed] 屏蔽后条数确实减少", blocked_n < n0, [n0, blocked_n])
-        check("[feed] 含「内存」的条目全部消失", not (set(vis) & set(remaining)), list(set(vis) & set(remaining))[:5])
-        check("[feed] 列表文本里再没有「内存」", "内存" not in (pg.eval_on_selector("#feedList", "e => e.textContent") or ""))
+        check("[unlocked] 屏蔽后条数确实减少", blocked_n < n0u, [n0u, blocked_n])
+        check("[unlocked] 含「内存」的条目全部消失", not (set(vis_u) & set(remaining)), list(set(vis_u) & set(remaining))[:5])
+        fl_u = pg.evaluate("() => localStorage.getItem('mr7-feed-filter-v3') || ''")
+        check("[unlocked] 屏蔽词已写入 localStorage FILTER", "内存" in fl_u, fl_u[:80])
         pg.click("#blockBtn"); pg.wait_for_timeout(300)
         chips_txt = pg.eval_on_selector("#blockChips", "e => e.textContent") or ""
-        check("[feed] 屏蔽词已记进面板",
+        check("[unlocked] 屏蔽词已记进面板",
               "内存" in chips_txt and pg.eval_on_selector_all("#blockChips .bp-chip", "e => e.length") >= 1, chips_txt[:60])
         pg.click("#blockClose"); pg.wait_for_timeout(200)
-        check("[feed] 无 JS 报错", len(errs) == 0, errs)
-        pg.screenshot(path=str(SHOTS / "21-desktop-feed-filtered.png"))
+        # 关键词面板：解锁后完整可用（中文）
+        pg.click('#tabs .tab[data-group="news"]'); pg.wait_for_timeout(250)
+        pg.click('#subtabs .stab[data-tab="keywords"]'); pg.wait_for_timeout(500)
+        kw0 = pg.eval_on_selector_all("#kwChips .kw-chip", "e => e.length")
+        check("[unlocked] 关键词面板渲染（>=5 个词）", kw0 >= 5, kw0)
+        check("[unlocked] 关键词页中文恢复", "盯梢关键词" in (pg.eval_on_selector("#view-keywords", "e => e.innerText") or ""))
+        pg.fill("#kwInput", "回归测试词")
+        pg.click("#kwAddBtn"); pg.wait_for_timeout(350)
+        check("[unlocked] 关键词面板可新增（+1）", pg.eval_on_selector_all("#kwChips .kw-chip", "e => e.length") == kw0 + 1)
+        # 重新锁定 → 切回英文 + 关键词面板 DOM 清空 + 不可编辑
+        pg.click("#lockBtn"); pg.wait_for_timeout(700)
+        check("[relock] 切回英文锁定态", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock"
+              and pg.evaluate("() => document.documentElement.lang") == "en")
+        check("[relock] 关键词面板 DOM 清空", pg.eval_on_selector_all("#kwChips .kw-chip", "e => e.length") == 0)
+        check("[relock] 屏蔽词入口再次隐藏", pg.eval_on_selector("#blockBtn", "e => e.hidden") is True)
+        check("[unlocked/relock] 无 JS 报错", len(errs) == 0, errs)
         ctx.close()
 
         # ---------- 9. 延迟 /private：锁定时必须只剩 null（PRIV 探针副本） ----------
@@ -1170,8 +1230,8 @@ def run(root):
             check("[priv] 资产页回到锁定提示",
                   "解锁后" in (pg.eval_on_selector("#assetRows", "e => e.textContent") or ""))
             check("[priv] 门禁回到锁定态",
-                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
-                  and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 6)
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock"
+                  and pg.eval_on_selector_all("#subtabs .stab", "els => els.filter(e => e.classList.contains('islocked')).length") == 7)
             check("[priv] 本机会话已作废", pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
             check("[priv] 竞态路径无 JS 报错", len(errs) == 0, errs)
             pg.screenshot(path=str(SHOTS / "22-desktop-private-late.png"))
@@ -1217,7 +1277,7 @@ def run(root):
         pg.evaluate("document.getElementById('lockBtn').click()")
         pg.wait_for_timeout(200)
         check("[write-race] 写请求在途时已锁定",
-              pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁",
+              pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock",
               pg.eval_on_selector("#lockTxt", "e => e.textContent"))
         pg.click("#lockBtn")
         pg.wait_for_timeout(250)
@@ -1307,7 +1367,7 @@ def run(root):
         pg.evaluate("document.getElementById('lockBtn').click()")
         pg.wait_for_timeout(200)
         check("[queued] 排队期间已锁定",
-              pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁",
+              pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock",
               pg.eval_on_selector("#lockTxt", "e => e.textContent"))
         pg.click("#lockBtn")
         pg.wait_for_timeout(250)
@@ -1548,7 +1608,7 @@ def run(root):
                   pg.eval_on_selector("#circleDetail", "e => e.hidden && e.textContent === ''") is True)
             check("[tags] 锁定后公告与变更清空",
                   pg.eval_on_selector_all("#changelogList .cpanel", "e => e.length") == 0)
-            check("[tags] 锁定后门禁回到锁定态", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁",
+            check("[tags] 锁定后门禁回到锁定态", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock",
                   pg.eval_on_selector("#lockTxt", "e => e.textContent"))
             check("[tags] 无 JS 报错", len(errs) == 0, errs)
             pg.screenshot(path=str(SHOTS / "27-circle-tags-locked.png"))
@@ -1602,7 +1662,7 @@ def run(root):
                   pg.evaluate("window.__testAuth()") == {"token": "", "unlocked": False},
                   pg.evaluate("window.__testAuth()"))
             check("[priv401] 门禁回到「解锁」",
-                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock"
                   and pg.eval_on_selector("#lockBtn", "e => !e.classList.contains('open')") is True)
             check("[priv401] PRIV 清成 null（内存不留私有 payload）",
                   pg.evaluate("window.__testPriv()") is None, pg.evaluate("String(window.__testPriv())")[:60])
@@ -1662,7 +1722,7 @@ def run(root):
             pg.evaluate("document.getElementById('lockBtn').click()")
             pg.wait_for_timeout(250)
             check("[priv401] 已锁定（新票还没写）",
-                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock"
                   and pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
             pg.click("#lockBtn")
             pg.wait_for_timeout(250)
@@ -1709,7 +1769,7 @@ def run(root):
             check("[priv401] 新票也被清掉（localStorage 为空）",
                   pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
             check("[priv401] 门禁锁回「解锁」且 PRIV 清空",
-                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock"
                   and pg.evaluate("window.__testPriv()") is None)
             js_errs = [e for e in errs if not (e[0] == "console:error" and "401" in e[1])]
             check("[priv401] B/C 段无 JS 报错（401 网络日志除外）", len(js_errs) == 0, js_errs)
@@ -1730,9 +1790,9 @@ def run(root):
             check("[priv401] 刷新后：死票已从 localStorage 删掉",
                   pg.evaluate("localStorage.getItem('mr7-auth-v1')") is None)
             check("[priv401] 刷新后：停在锁定态、私有页签不存在",
-                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁"
+                  pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock"
                   and pg.eval_on_selector_all("[data-extratab]", "e => e.length") == 0
-                  and pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 3,
+                  and pg.eval_on_selector_all("#tabs .tab", "els => els.filter(e => e.classList.contains('islocked')).length") == 4,
                   pg.eval_on_selector("#lockTxt", "e => e.textContent"))
             check("[priv401] 刷新后：页面里没有私有数据，PRIV 为 null",
                   pg.evaluate("() => !document.documentElement.innerHTML.includes('TEST-ONLY')")
@@ -1926,7 +1986,7 @@ def run(root):
         check("[c4] 锁定后演示留言一个字都没留在页面里",
               pg.evaluate("() => !document.getElementById('view-circle').innerText.includes('示例留言')"),
               pg.evaluate("document.getElementById('view-circle').innerText.slice(0,120)"))
-        check("[c4] 锁定后门禁回到「解锁」", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "解锁")
+        check("[c4] 锁定后门禁回到「解锁」", pg.eval_on_selector("#lockTxt", "e => e.textContent") == "Unlock")
 
         pg.click("#lockBtn")
         pg.wait_for_timeout(300)

@@ -1323,6 +1323,8 @@
   .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
   /* 作者样式里的 display 会盖过浏览器默认的 [hidden]，这里显式按住 */
   #view-circle [hidden]{display:none !important}
+  /* 2026-12-19：未解锁时不向访客开放屏蔽词 / 隐藏入口 */
+  #blockBtn[hidden],#mmBlockBtn[hidden]{display:none !important}
   @media (max-width:1120px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:720px){.cgrid{grid-template-columns:1fr}}
   .ccard{
@@ -2869,6 +2871,282 @@
 (function () {
   "use strict";
 
+  /* ================= 🌐 默认锁定态英文界面（2026-12-19） =================
+     看板默认是未解锁（锁定）态：整页用户可见 UI 文案显示自然英文；PIN 解锁后整页切回完整中文。
+     源码与抓取数据保持原样不动：
+       - 锁定时用集中词典 EN_UI（整句精确匹配）+ EN_PAT（带数字 / 日期的动态句式）把可见文本节点和
+         placeholder / title / aria-label 翻成英文，并记下每个节点的中文原文；
+       - 解锁时按记录原样还原，随后原有的 renderAll / renderNav 用中文重画动态区域；
+       - 重新锁定或 401 失效时再从原文翻回英文。
+     公开抓取的新闻标题 / 摘要 / 来源、价格与宏观数据不进词典，保持原文（属于数据内容，不是界面文案）。 */
+  /* === EN_DICT_START === */
+  var EN_UI = {"MR.7 数据看板":"MR.7 Dashboard","MR.7 的私人数据看板：全网热点、演唱会盯梢进展与数码产品价格走势。":"MR.7's private dashboard: trending topics, concert watch progress and device price trends.","热点 · 数码神价 · 价格走势 · 私人模块已锁定":"Hotspots · Deals · Price Trends · Private modules locked","全网热点 · 演唱会动态 · 数码价格走势":"Trending topics · Concerts · Device prices","全网热点 · 数码神价 · 价格走势":"Hotspots · Deals · Price trends","解锁":"Unlock","锁定":"Lock","数据加载中…":"Loading data…","MR.7 AI 看板 LOGO":"MR.7 Dashboard logo","紧凑主导航":"Compact main navigation","主导航":"Main navigation","子导航":"Sub navigation","布局方式":"Layout","用 4-6 位密码解锁私人模块（日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度 / 圈子）":"Unlock private modules with your 4–6 digit PIN (Calendar / Assets / Concerts / Watch tasks / Devices / Circle)","立即锁定私人模块，并把本机会话交还云端作废":"Lock private modules now and revoke this session","全局待办 / 新想法（写给 P7）":"Global to-dos / new ideas (for P7)","全局备注":"Global note","切换亮色 / 暗色":"Toggle light / dark","切换主题":"Toggle theme","📋 资讯流":"📋 Feed","📈 行情":"📈 Markets","🎤 演唱会":"🎤 Concerts","👥 圈子":"👥 Circle","📌 需求/功能":"📌 Requests","🗂 我的":"🗂 Mine","预览":"Preview","🌐 热词云":"🌐 Word Cloud","🔤 关键词面板":"🔤 Keywords","📈 价格走势":"📈 Price Trends","🌍 宏观趋势":"🌍 Macro Trends","🎤 演唱会动态":"🎤 Concert Updates","🧩 项目组（开发）":"🧩 Dev Projects","💡 灵感集邮":"💡 Idea Collection","📜 公共与变更":"📜 Notices & Changes","📌 需求与功能":"📌 Requests & Features","💬 I Need 咨询点":"💬 I Need Requests","🛰️ 盯梢任务":"🛰️ Watch Tasks","📅 日历清单":"📅 Calendar","💳 资产与价格":"💳 Assets & Prices","🖥️ 设备点阵":"🖥️ Devices","🤖 AI Agent":"🤖 AI Agents","🔑 账号管理":"🔑 Accounts","📦 已收录条目":"📦 Items Collected","热点 ·":"Hot ·","数码":"Deals","🔒 私人模块":"🔒 Private Modules","已锁定":"Locked","日历 · 资产 · 演唱会 · 盯梢任务":"Calendar · Assets · Concerts · Watch tasks","🕒 数据更新时间":"🕒 Data Updated","💹 价格追踪":"💹 Price Tracking","款已成走势 · 共":"models trending · total","个价格点":"price points","全部准点运行 · 0 故障":"All running on time · 0 failures","个任务需关注":"tasks need attention","分类":"Category","时间":"Time","全部":"All","排序":"Sort","最新在前":"Newest first","🎛️ 高级筛选":"🎛️ Advanced Filters","🔵 未读":"🔵 Unread","🚫 屏蔽词":"🚫 Block Words","共":"Total","条":"items","按分类多选筛选":"Filter by category (multi-select)","按发布时间筛选":"Filter by publish time","排序方式":"Sort order","来源类型 / 初筛评级 / 状态":"Source type / Triage tier / Status","只看没点开过的条目":"Only show unopened items","屏蔽词与已隐藏条目":"Block words and hidden items","单列列表":"Single-column list","双列卡片":"Two-column cards","三列卡片":"Three-column cards","显示选项：摘要 / 标已读 / 只看未读 / 屏蔽词":"Display options: summary / mark read / unread only / block words","☰ 列表":"☰ List","▦ 2 列":"▦ 2 Columns","▦ 3 列":"▦ 3 Columns","搜索标题 / 关键词 / 标签，例如：破发、iPad、内存、eSIM":"Search titles / keywords / tags, e.g. iPad, RAM, eSIM","清空":"Clear","分类（支持多选）":"Categories (multi-select)","全选":"Select all","完成":"Done","时间范围":"Time range","按发布日期":"By publish date","全部时间":"All time","24 小时内":"Last 24 hours","7 天内":"Last 7 days","30 天内":"Last 30 days","同一天内按时间":"Within a day, by time","最早在前":"Oldest first","按大类分组":"Group by category","来源类型":"Source type","初筛评级":"Triage tier","状态":"Status","🔥 全网热点":"🔥 Hotspots","🏷️ 数码神价":"🏷️ Deal Picks","💎 值得拥有":"💎 Worth it","🟡 可以选择":"🟡 Optional","🚫 不推荐":"🚫 Skip","📝 有备注":"📝 Noted","⚡ 待P7执行":"⚡ P7 to do","↺ 重置筛选":"↺ Reset filters","默认不限制来源 / 评级 / 状态":"No source / tier / status filter","显示摘要":"Show summary","只看未读":"Unread only","✓ 标已读（当前列表）":"✓ Mark read (current list)","🚫 屏蔽词 / 已隐藏":"🚫 Block words / Hidden","🤖 AI工具":"🤖 AI Tools","🎬 爆款选题":"🎬 Viral Ideas","📡 科技热点":"📡 Tech News","📉 破发":"📉 Below MSRP","🧵 羊毛":"🧵 Freebies","📊 行情 / 静默":"📊 Market / Quiet","全部状态":"All statuses","全部来源":"All sources","来源类型（多选）":"Source type (multi-select)","关键词，回车或逗号添加：标题 / 摘要 / 标签 / 来源都匹配":"Add a keyword with Enter or a comma — matches title / summary / tag / source","添加":"Add","全部恢复":"Restore all","👁 临时显示被屏蔽":"👁 Show blocked (temporary)","🙈 重新隐藏被屏蔽":"🙈 Re-hide blocked","清空屏蔽词":"Clear block words","还没有屏蔽词。输入关键词后回车，或点卡片右上角 🚫 一键添加。":"No block words yet. Type a keyword and press Enter, or click 🚫 on a card to add one.","恢复":"Restore","没有手动隐藏的条目":"No manually hidden items","还没有屏蔽词":"No block words yet","来源":"Source","原帖":"original post","🔗 原帖":"🔗 Source","打开原帖":"Open original post","打开原帖 ↗（新标签页）":"Open original post ↗ (new tab)","新标签打开原帖":"Open original post in new tab","在新标签页打开原帖":"Open original post in new tab","加入屏蔽词":"Add to block words","不想看 / 隐藏这条":"Hide this item","隐藏这条":"Hide this item","未读":"Unread","条目详情":"Item details","关闭":"Close","关闭详情":"Close details","关闭（Esc）":"Close (Esc)","决策":"Decision","🔒 解锁后可标 A / B / C":"🔒 Unlock to pick A / B / C","备注和 A/B/C 决策都是私人数据":"Notes and A/B/C decisions are private data","🔒 解锁后可写备注 / 跟进":"🔒 Unlock to add notes / follow-ups","这条没有原帖链接":"No source link for this item","○ 标为未读":"○ Mark unread","✓ 标为已读":"✓ Mark read","🙈 隐藏":"🙈 Hide","🚫 屏蔽":"🚫 Block","↑ 上一条":"↑ Previous","↓ 下一条":"↓ Next","上一条（↑）":"Previous (↑)","下一条（↓）":"Next (↓)","备注是私人数据，解锁后才能看。":"Notes are private data — unlock to view them.","还没有任何备注。点任意卡片底部的「📝 备注 / 跟进」写第一条。":"No notes yet. Use “📝 Note / follow-up” at the bottom of any card to add the first one.","还没有条目被标成 A。点卡片上的「🔘 A · 由P7完成」就行。":"No items are marked A yet. Use “🔘 A · P7 to do” on a card to mark one.","没有匹配的条目。换个关键词，或点「🎛️ 高级筛选 / 分类」的「清空」看全部。":"No matching items. Try another keyword, or press “Clear” in “🎛️ Advanced Filters / Category” to see all.","只看写过备注的条目，按备注更新时间排":"Only items with notes, sorted by note update time","只看已选 A（由 P7 完成）的条目":"Only items marked A (P7 to do)","按大类分组，组内最新在前":"Grouped by category, newest first within each group","初筛：值得拥有":"Tier: Worth it","初筛：可以选择":"Tier: Optional","初筛：不推荐":"Tier: Skip","有备注":"Noted","待P7执行":"P7 to do","其它":"Other","其他":"Other","追踪中的产品":"Tracked Products","待补价":"Price TBD","较发售价":"vs list price","折扣力度对比":"Discount Comparison","（发售价 − 最低追踪价）÷ 发售价":"(list price − lowest tracked price) ÷ list price","价格是怎么走的":"Price History","每一次调价都有出处":"Every price change has a source","官网发售价":"List price","官网定价":"List price","官方售价":"Official price","官网起售价":"Starting list price","官网价":"Official price","当前最低追踪价":"Lowest tracked price","当前最低到手价":"Lowest current price","国补后到手价":"Price after subsidy","具体破发价未披露":"Exact price not disclosed","同一天不同渠道的到手价梯度":"Same-day price ladder across channels","暂无备注。":"No notes yet.","还没有价格数据。":"No price data yet.","发售价":"List price","最低追踪价":"Lowest tracked price","📈 宏观横向趋势":"📈 Macro Cross-Asset Trends","美元 · 原油 · 比特币 · 标普 500 · 上证 · USD/CNY 六个标的同轴叠加：以窗口起点为 0%，看谁跑得强、谁在掉队。":"Six assets — US Dollar Index, Crude Oil, Bitcoin, S&P 500, SSE Composite and USD/CNY — on one axis: window start = 0%, so you can see who leads and who lags.","显示交易量（换手频率）":"Show volume (turnover)","7 天":"7D","30 天":"30D","90 天":"90D","1 年":"1Y","口径":"Notes","窗口起点＝0%，纵轴为各资产相对起点的涨跌幅（%）":"Window start = 0%; vertical axis is each asset's % change from the window start","红涨绿跌 · 交点为真实收盘价，休市日沿用前值":"Red = up, green = down · points are actual closes; holidays carry forward the previous value","USD/CNY":"USD/CNY","上行＝美元升值 / 人民币贬值":"Up = stronger USD / weaker CNY","成交量":"Volume","柱高＝当日成交量 ÷ 该标的近 30 日均量（1× 表示与近期持平）":"Bar height = daily volume ÷ the asset's 30-day average volume (1× = in line with recent average)","近 1 日":"1-day","近 30 日":"30-day","加载中…":"Loading…","无数据":"No data","宏观数据加载中…":"Loading macro data…","数据同步":"Data sync","私人看板已锁定":"Private dashboard locked","输入 4-6 位密码，查看日历 · 资产 · 演唱会 · 盯梢任务 · 设备与额度 · 圈子":"Enter your 4–6 digit PIN to view Calendar · Assets · Concerts · Watch tasks · Devices · Circle","4-6 位数字密码":"4–6 digit PIN","显示密码":"Show PIN","隐藏密码":"Hide PIN","显示 / 隐藏密码":"Show / hide PIN","删一位":"Delete one digit","取消":"Cancel","🔓 解锁":"🔓 Unlock","验证中…":"Verifying…","这台设备记住 30 天，不用反复输":"Remember this device for 30 days","页面版本 2026-12-14 · 纯前端预览（示例数据）":"Page version 2026-12-14 · static front-end preview (sample data)","试太多次了，15 分钟后再试":"Too many attempts — try again in 15 minutes","后端还没设密码，先找 P7":"Backend PIN is not set — contact P7","连不上后端（网络或节点被拦），换个网络 / 节点再试":"Can't reach the backend (network or node blocked) — try another network / node","已解锁：日历 / 资产 / 演唱会 / 盯梢任务 / 设备与额度 / 圈子":"Unlocked: Calendar / Assets / Concerts / Watch tasks / Devices / Circle","解锁成功但私人数据没拉到，稍后重试":"Unlocked, but private data failed to load — try again shortly","私人数据没拉到，已保持锁定":"Private data failed to load — staying locked","登录已过期，私人模块已锁上":"Session expired — private modules locked","已保持锁定":"Stayed locked","输入密码解锁":"Enter PIN to unlock","日历、资产与盯梢都是私人模块，公开打开只能看热点与数码羊毛。输入 4-6 位密码才加载。":"Calendar, Assets and Watch Tasks are private modules. The public view only shows hotspots and deals. Enter your 4–6 digit PIN to load them.","项目组（开发）包含项目墙、多角色时间轴、产品需求管理与研发团队；公开打开不加载。":"Dev Projects covers the project wall, multi-role timeline, PRD/bug tracking and the R&D team view. Nothing is loaded in the public view.","灵感集邮记录选题、工具与信息差灵感；公开打开不加载，输入密码后可见。":"Idea Collection keeps topic, tool and info-gap ideas. Nothing is loaded in the public view — enter your PIN to see it.","公共与变更包含公告、规则与功能变更记录；公开打开不加载，输入密码后可见。":"Notices & Changes holds announcements, rules and feature change logs. Nothing is loaded in the public view — enter your PIN to see it.","关键词面板用来查看与修改盯梢关键词；公开访客不能打开也不能修改，输入密码后才可用。":"The keyword panel is for viewing and editing watch keywords. Public visitors can neither open nor change it — enter your PIN to use it.","数据仅来自本地盯梢任务记录 · 价格为报道/页面记录价，以下单页为准":"Data comes only from local watch-task records · Prices are as reported/recorded; the order page prevails","© MR.7 · 由 Pickle 生成":"© MR.7 · Generated by Pickle","所有条目来自本地定时任务的真实记录（notes.md / runs / state），不含虚构数据；价格为记录时的公开报道价，以下单页为准。":"All entries come from real local scheduled-task records (notes.md / runs / state) with no invented data; prices are public reported prices at record time — the order page prevails.","📝 全局待办 / 新想法":"📝 Global To-dos / New Ideas","写给 P7 的整体指令、新想法、想加进看板的东西…（例如：把内存条单独拉一个价格曲线）":"Overall instructions, new ideas or things to add to the dashboard (for P7), e.g. a separate RAM price chart","待P7跟进":"P7 to follow up","已处理":"Handled","备注":"Note","保存":"Save","删除":"Delete","还没有全局备注。":"No global note yet.","上一页":"Previous","下一页":"Next","🌐 全网中英文热词云（本地模拟预览）":"🌐 Bilingual Trending Word Cloud (local mock preview)","7 天 / 月度 / 年度三个维度都是本页虚构示例数据，没有接任何抓取源、搜索接口或后端；点热词只过滤下方示例词条。":"The 7-day / monthly / yearly views are fictional sample data on this page — no crawler, search API or backend is connected. Clicking a word only filters the sample entries below.","7天":"7D","月度":"Monthly","年度":"Yearly","7 天热词":"7-Day Words","月度热词":"Monthly Words","年度热词":"Yearly Words","极热":"Blazing","高热":"Hot","升温":"Rising","关注":"Watch","常规":"Normal","字号＝热度分级 · 词后数字＝示例热度值 · 全网汇总":"Font size = heat tier · number = sample heat score · all sources combined","示例词条":"Sample Entries","清空筛选":"Clear filter","这个热词下暂无示例词条（纯前端模拟数据）。":"No sample entries for this word (front-end mock data).","科技社区":"Tech forums","国内社区":"CN forums","本周":"this week","本月":"this month","SSD 降价":"SSD price drop","开源工具":"Open-source tools","云服务优惠":"Cloud deals","数据看板":"Dashboards","本地模型":"Local models","免费额度":"Free tier","端侧推理":"Edge inference","隐私合规":"Privacy compliance","大模型降价":"LLM price cuts","折叠屏":"Foldables","示例：某开源项目本周新增 1.2 万星（虚构条目）":"Sample: open-source project adds 12k stars this week (fictional)","示例：云服务新用户优惠叠加讨论（虚构）":"Sample: stacking new-user cloud deals (fictional)","示例：SSD 价格连续三周回落（虚构）":"Sample: SSD prices fall three weeks straight (fictional)","示例：AI Agent 工具链选型长贴（虚构）":"Sample: long thread on choosing an AI Agent toolchain (fictional)","示例：接入协议 MCP 新增示例服务（虚构）":"Sample: MCP protocol adds a sample service (fictional)","示例：本地模型推理入门教程（虚构）":"Sample: getting started with local model inference (fictional)","示例：端侧推理芯片对比（虚构）":"Sample: edge inference chip comparison (fictional)","示例：大模型调用价格月度汇总（虚构）":"Sample: monthly LLM API price roundup (fictional)","示例：开源工具月度榜单（虚构）":"Sample: monthly open-source tools ranking (fictional)","示例：折叠屏新机渠道价观察（虚构）":"Sample: channel prices for new foldables (fictional)","示例：云服务优惠活动对比（虚构）":"Sample: cloud promo comparison (fictional)","示例：MCP 生态月度整理（虚构）":"Sample: monthly MCP ecosystem recap (fictional)","示例：本地模型部署经验合集（虚构）":"Sample: local model deployment tips (fictional)","示例：年度大模型价格曲线回顾（虚构）":"Sample: year in LLM price curves (fictional)","示例：年度开源工具 Top 榜（虚构）":"Sample: yearly top open-source tools (fictional)","示例：云服务优惠全年节点复盘（虚构）":"Sample: yearly cloud deal calendar recap (fictional)","示例：SSD 与内存价格全年走势（虚构）":"Sample: full-year SSD and RAM price trend (fictional)","示例：MCP 生态年度总结（虚构）":"Sample: MCP ecosystem year in review (fictional)","示例：端侧推理与折叠屏年度盘点（虚构）":"Sample: year in edge inference and foldables (fictional)","📌 看板需求与功能模块":"📌 Dashboard Requests & Features","本地预览示例数据（未接真实 D1/KV）：支持切换「需求模块 / 功能模块」与完成状态，点击「📜 历史与回滚」可查看版本记录与模拟回滚预览。":"Local preview sample data (not connected to real D1/KV): switch between Requests / Features and completion status; click “📜 History & Rollback” to view version records and a mock rollback preview.","需求模块":"Requests","功能模块":"Features","✅ 已完成":"✅ Done","⏳ 待完成":"⏳ To do","当前筛选下暂无需求或功能条目。":"No request or feature entries under this filter.","样式主题示例 A · 配色与字体对比":"Theme sample A · Color & typography","通用布局示例：展示浅色与深色模式下的文本对比度与卡片圆角。":"Generic layout sample: text contrast and card radius in light and dark modes.","列表筛选示例 B · 关键词与分类过滤":"List filter sample B · Keyword & category filters","通用功能示例：支持按类型与状态筛选本地示例条目，并展开查看变更记录。":"Generic feature sample: filter local sample entries by type and status, and expand change history.","多栏卡片示例 C · 折叠面板与标签展示":"Multi-column card sample C · Collapsible panels & tags","通用排版示例：展示静态分组容器、标签样式与折叠展开交互。":"Generic layout sample: static group containers, tag styles and expand/collapse interaction.","状态交互示例 D · 本地计数器与切换按钮":"State sample D · Local counter & toggle buttons","通用交互示例：展示纯前端本地状态切换与即时提示反馈。":"Generic interaction sample: pure front-end local state toggling with instant toast feedback.","示例日期 Day 2（演示数据）":"Sample date Day 2 (demo data)","待定（演示数据）":"TBD (demo data)","收起历史 ▲":"Hide history ▲","预览回滚到此版":"Preview rollback to this version","调整次级文字对比度参数":"Tune secondary text contrast tokens","建立基础配色变量占位":"Set up base color token placeholders","补充空列表占位提示文案":"Add empty-list placeholder copy","初始化静态筛选按钮组":"Initialize static filter button group","调整网格间距与卡片内边距":"Adjust grid gap and card padding","基础卡片结构占位（演示示例）":"Base card structure placeholder (demo)","录入纯前端静态演示框架":"Enter pure front-end static demo scaffold","📅 本地模拟待办状态（仅本地内存预览，不跨模块同步）":"📅 Local Mock To-do State (in-memory preview only, not synced across modules)","点击日期切换 · 刷新后恢复初始示例":"Click a date to switch · refresh restores the initial sample","示例项目 Alpha 界面布局评审":"Sample project Alpha — UI layout review","示例任务 B 本地样式验证":"Sample task B — local style check","示例数据源定时抓取检查":"Sample — scheduled source fetch check","示例共享目录访问权限确认":"Sample — shared folder access check","示例域名 example.com 续费核验":"Sample — example.com renewal check","示例演出活动开票时间提醒":"Sample — show ticket-sale reminder","周度演示配额复盘":"Weekly demo quota review","待办":"To do","已完成":"Done","放弃":"Drop","延迟":"Defer","空闲":"Free","示例组":"Sample group","示例项":"Sample entry","🛰️ 节点点阵地图与设备状态（本地模拟预览）":"🛰️ Node Dot-Map & Device Status (local mock preview)","全部为通用虚构示例数据，未接真实设备或实时心跳":"All generic fictional sample data — not connected to real devices or live heartbeats","演示样本 · 离线占位（未接实时心跳）":"Demo sample · offline placeholder (no live heartbeat)","点击上方点阵节点查看详情…":"Click a node on the map to see details…","全部设备":"All devices","忙碌":"Busy","闲置":"Idle","待续费":"Renewal due","关停":"Stopped","设备 / 节点":"Device / Node","使用情况":"Usage","能力":"Capability","用途":"Purpose","续费期限":"Renewal due","注意事项":"Notes","🇺🇸 美西节点":"🇺🇸 US West Node","🇩🇪 欧洲节点":"🇩🇪 Europe Node","🇭🇰 亚太节点":"🇭🇰 APAC Node","🇨🇳 华南节点":"🇨🇳 South China Node","📱 移动测试机":"📱 Mobile Test Device","🇯🇵 东京节点":"🇯🇵 Tokyo Node","模拟示例 · 离线占位":"Mock sample · offline placeholder","CPU 35% · 内存 1.0/2G":"CPU 35% · RAM 1.0/2G","流量 10% · 示例节点":"Traffic 10% · sample node","CPU 20% · 带宽 10Mbps":"CPU 20% · Bandwidth 10Mbps","示例服务运行中":"Sample service running","电量 80% · 演示终端":"Battery 80% · demo device","快照占位":"Snapshot placeholder","常规网页采集 / 24h 示例任务":"Routine web crawling / 24h sample task","常规网络探测":"Routine network probing","低延迟中转示例":"Low-latency relay sample","通用 Web 示例后端":"Generic web sample backend","移动端响应式测试":"Mobile responsive testing","1C1G · 轻量示例":"1C1G · lightweight sample","示例测试节点 A":"Sample test node A","示例测试节点 B":"Sample test node B","示例区域代理":"Sample regional proxy","示例业务容器":"Sample business container","示例移动端测试":"Sample mobile test","示例备用节点":"Sample backup node","示例备注：仅本地模拟展示":"Sample note: local mock display only","示例备注：未接真实心跳":"Sample note: no live heartbeat","示例备注：演示续费提醒":"Sample note: demo renewal reminder","示例备注：生产变更需授权":"Sample note: prod changes need approval","示例备注：纯虚构数据":"Sample note: purely fictional data","示例备注：演示待续费状态":"Sample note: demo renewal-due state","🤖 AI Agent 团队矩阵（本地模拟预览）":"🤖 AI Agent Team Matrix (local mock preview)","全部为通用虚构成员示例，用于展示三层分组、厂商标识与关联项目布局（未接真实后端）。":"All generic fictional member samples, showing three-tier grouping, vendor badges and linked projects (no backend connected).","核心成员（演示分组）":"Core Members (demo group)","普通成员（二级席位 · 演示分组）":"Regular Members (sub-seats · demo group)","外部顾问（演示分组）":"External Advisors (demo group)","在线":"Online","待命":"Standby","待排查":"Needs check","主控协调 / 日常巡检":"Orchestration / routine checks","需求梳理 / 文档统筹":"Requirement scoping / docs","独立复核 / 安全审计":"Independent review / security audit","轻量检索 / 脚本执行":"Light retrieval / script runs","前端辅助 / 草稿整理":"Front-end help / draft cleanup","测试构造 / 边界核对":"Test building / edge checks","架构审查 / 方案评估":"Architecture review / option evaluation","工程规范 / 重构建议":"Engineering standards / refactoring advice","一致性核查 / 验证":"Consistency checks / verification","定时抓取 / 签到示例":"Scheduled fetch / check-in sample","🧩 Agent 详情与已挂载技能包":"🧩 Agent Details & Mounted Skill Packs","本地模拟预览：点卡片切换，技能包挂载 / 卸载只改本页内存":"Local mock preview: click a card to switch; mounting / unmounting skill packs only changes this page's memory","主控助理 A":"Lead Assistant A","执行助理 B":"Execution Assistant B","外围抓取 C":"Peripheral Fetch C","在线 · 模拟运行中":"Online · mock running","待命 · 可接单":"Standby · accepting tasks","模拟运行中":"Mock running","负责板块：":"Scope:","渠道：":"Channels:","工具：":"Tools:","统筹排期 / 汇总复核 / 结果归档":"Scheduling / review & consolidation / archiving","站内消息 / 邮件 / 群聊":"In-app message / email / group chat","浏览器 / 脚本 / 文档":"Browser / scripts / docs","暂无挂载技能包，去下面的技能包池挂一个。":"No mounted skill packs — mount one from the pool below.","卸载 ×":"Unmount ×","批量检索 / 格式整理 / 草稿生成":"Bulk retrieval / formatting / draft generation","站内消息 / 公开检索":"In-app message / public search","检索 / 表格 / 文档":"Search / sheets / docs","公开热词与示例数据抓取":"Fetching public buzzwords and sample data","公开网页（示例渠道）":"Public web pages (sample channel)","定时抓取 / 解析脚本":"Scheduled fetch / parser scripts","日程汇总":"Schedule summary","结果验收":"Result acceptance","批量检索":"Bulk retrieval","定时抓取":"Scheduled fetch","灵感库 & 技能包池":"Inspiration & Skill Pack Pool","本地模拟预览（未同步后端 / 未实际派发）":"local mock preview (not synced to backend / not dispatched)","信息抓取":"Info Fetching","校验测试":"Validation & Testing","内容整理":"Content Curation","提醒监控":"Alerts & Monitoring","热词统计与同步":"Buzzword stats & sync","按关键词统计 7 天 / 月 / 年度示例频次，供热词云使用。":"Count sample frequencies for 7 days / month / year by keyword, used by the word cloud.","链接可达性巡检":"Link reachability check","批量检查示例链接是否可达，输出不可达清单。":"Batch-check whether sample links are reachable and output the unreachable list.","资讯初稿生成":"Newsletter draft generation","把示例条目整理成简报初稿，保留来源标注。":"Turn sample entries into a draft brief, keeping source attribution.","价格阈值提醒":"Price threshold alert","示例阈值触发时生成本地提示，不推送真实通知。":"Generate a local hint when a sample threshold triggers; no real notification is pushed.","截图归档":"Screenshot archiving","把示例页面截图按日期归档到本地目录。":"Archive sample page screenshots by date into a local folder.","日程冲突检查":"Schedule conflict check","检查示例日程是否重叠，给出顺延建议。":"Check whether sample schedules overlap and suggest a postponement.","已挂载 · 卸载":"Mounted · Unmount","🚀 任务挂载流程":"🚀 Task Mounting Flow","仅前端模拟 UI，未实际运行或写入后端":"Front-end mock UI only — nothing runs or writes to a backend","把需求写成一句话任务单，例如：整理近 7 天示例热词并按渠道归类（仅本地模拟）":"Write a one-line task, e.g. group the last 7 days of sample buzzwords by channel (local mock only)","任务内容":"Task content","派发给":"Assign to","目标 Agent":"Target Agent","模拟派发":"Mock dispatch","状态流转：待确认 → 运行中 → 已完成 / 失败不可达":"State flow: Pending → Running → Done / Unreachable","⚠️ 派发、状态流转与「修改后重提」全部是本页模拟：没有调用任何接口，没有写入后端或真实任务队列，也不会真的安排任何执行。":"⚠️ Dispatch, state changes and “edit & resubmit” are all simulated on this page: no API is called, nothing is written to a backend or real task queue, and no execution is scheduled.","示例：抓取指定社区近 7 天热帖并汇总":"Sample: fetch hot posts from a given community over 7 days and summarize","示例：整理本周示例热词频次":"Sample: tally this week's sample buzzword frequencies","失败不可达":"Unreachable","待确认":"Pending","运行中":"Running","已重提 · 待确认":"Resubmitted · Pending","目标渠道不可达（示例）：连接超时、无返回数据；本轮没有产生任何结果。可以点「修改并重新提交」就地改任务内容。":"Target channel unreachable (sample): connection timed out, no data returned; this round produced no result. Use “Edit & resubmit” to change the task in place.","模拟完成：示例结果已生成（仅界面展示，未写入后端）。":"Mock complete: sample result generated (UI display only, nothing written to a backend).","已生成示例任务单，等待模拟确认（未写入后端）。":"Sample task created, awaiting mock confirmation (nothing written to a backend).","模拟运行中：正在按示例渠道处理（未实际调用任何接口）。":"Mock running: processing via sample channel (no API actually called).","已模拟派发 → 待确认（不会真的执行）":"Mock dispatched → Pending (nothing will actually run)","状态：运行中（模拟）":"State: Running (mock)","状态：失败不可达（模拟）":"State: Unreachable (mock)","状态：已完成（模拟）":"State: Done (mock)","✏️ 修改并重新提交":"✏️ Edit & Resubmit","✏️ 修改任务":"✏️ Edit Task","重新提交":"Resubmit","先写一句任务内容再模拟派发":"Write a task first, then mock-dispatch","💬 I Need 咨询点（本地模拟预览）":"💬 I Need Requests (local mock preview)","输入一句话就生成一条「咨询点」卡片（待认领 / 搜寻中 / 已交付），「已交付」可打开受控中转页看图文摘要示例。全部虚构示例，未接后端、未真实派发。":"Type one sentence to create a request card (Unclaimed / Searching / Delivered); Delivered cards open a controlled relay page with a sample summary. All fictional samples — no backend, no real dispatch.","我想要 / 咨询点":"I Want / Requests","一句话写下想要的东西或疑问，例如：想找一份通用的硬件选购攻略（仅本地模拟）":"One sentence about what you want or ask, e.g. a general hardware buying guide (local mock only)","咨询点内容":"Request content","提交咨询点":"Submit Request","提交只在本页新增一条示例卡片，不会真的派发、搜索或写后端。":"Submitting only adds a sample card on this page — nothing is dispatched, searched or written to a backend.","待认领":"Unclaimed","搜寻中":"Searching","已交付":"Delivered","开源工具对比参考":"Open-source tool comparison reference","通用硬件选购攻略":"General hardware buying guide","示例：素材整理方法":"Sample: organizing materials","想看看几类通用开源工具的差异与取舍（虚构示例）。":"Want to compare trade-offs among a few generic open-source tools (fictional sample).","按预算档位整理一份选购思路（虚构示例）。":"A buying guide organized by budget tier (fictional sample).","想把零散素材按主题归档的办法（虚构示例）。":"Ways to archive scattered materials by topic (fictional sample).","📄 查看中转页成果":"📄 View Relay Result","今天":"today","1 天前":"1 day ago","2 天前":"2 days ago","图文摘要示例（虚构内容）":"Sample summary (fictional)","这是一页受控中转示例：只展示与本条咨询点对应的摘要、要点与对比表，不跳转外部站点、不带任何真实链接或账号信息。":"This is a controlled relay sample: it only shows the summary, key points and comparison table for this request — no external links, real links or account info.","示例要点一：按使用场景分成三类，先看兼容性再看价格。":"Sample point 1: split into three use-case tiers; check compatibility before price.","示例要点二：同档位里优先选维护活跃、文档齐全的方案。":"Sample point 2: within a tier, prefer actively maintained options with complete docs.","示例要点三：预算有限时保留升级空间，别一次买满。":"Sample point 3: keep room to upgrade on a budget — don't max out at once.","适用场景":"Use case","参考档位":"Reference tier","示例方案 A":"Sample option A","示例方案 B":"Sample option B","示例方案 C":"Sample option C","日常通用":"Everyday","进阶使用":"Advanced","重度使用":"Heavy duty","入门":"Starter","中档":"Mid-range","高档":"High-end","示例结论：先用入门档验证需求，再决定是否升级（虚构示例，不构成任何购买或使用建议）。":"Sample conclusion: validate the need with the starter tier first, then decide whether to upgrade (fictional sample, not buying or usage advice).","⚠️ 仅前端模拟 UI，未接真实后端 / D1 / KV，未真实派发；配图与数据都是本页虚构示例。":"⚠️ Front-end mock UI only — not connected to a real backend / D1 / KV and nothing was actually dispatched; images and data are fictional samples on this page.","本地打开：使用页面内嵌数据":"Opened locally: using embedded data","数据加载失败：同目录下找不到可用的 public/feed.json，页面内嵌数据也为空。":"Failed to load data: public/feed.json not found in the same folder and the embedded data is empty.","Yahoo Finance 日线收盘（免 Key）":"Yahoo Finance daily closes (no API key)","全部条目来自本地定时任务的真实记录":"All entries come from real local scheduled-task records","同渠道还没形成时间序列，记到第二个日期就自动成线。":"No time series yet for this channel — record a second date and it becomes a line.","Ext-Bot · 定时抓取 / 签到示例":"Ext-Bot · Scheduled fetch / check-in sample","模拟示例 · 离线占位 · CPU 35% · 内存 1.0/2G · 用途：示例测试节点 A":"Mock sample · offline placeholder · CPU 35% · RAM 1.0/2G · Use: Sample test node A","模拟示例 · 离线占位 · 流量 10% · 示例节点 · 用途：示例测试节点 B":"Mock sample · offline placeholder · Traffic 10% · sample node · Use: Sample test node B","模拟示例 · 离线占位 · CPU 20% · 带宽 10Mbps · 用途：示例区域代理":"Mock sample · offline placeholder · CPU 20% · Bandwidth 10Mbps · Use: Sample regional proxy","模拟示例 · 离线占位 · 示例服务运行中 · 用途：示例业务容器":"Mock sample · offline placeholder · Sample service running · Use: Sample business container","模拟示例 · 离线占位 · 电量 80% · 演示终端 · 用途：示例移动端测试":"Mock sample · offline placeholder · Battery 80% · demo device · Use: Sample mobile test","模拟示例 · 离线占位 · 快照占位 · 用途：示例备用节点":"Mock sample · offline placeholder · Snapshot placeholder · Use: Sample backup node","🔑 账号与 eSIM/SIM 号码管理（本地模拟预览 · 虚构脱敏数据）":"🔑 Accounts & eSIM/SIM Numbers (local mock preview · fictional sanitized data)","全部为通用虚构示例条目，仅展示卡片统计与状态筛选布局（不涉及任何真实账号或号码）。":"All generic fictional sample entries, showing card stats and status filter layout only (no real accounts or numbers).","网络账号总数":"Network accounts","eSIM / SIM 手机号":"eSIM / SIM numbers","eSIM / SIM 号码":"eSIM / SIM numbers","即将到期":"Expiring soon","已过期":"Expired","正常":"Active","长期有效":"No expiry","积分制":"Points-based","网络账号":"Network accounts","示例代码托管账号":"Sample code hosting account","示例云盘沙箱账号":"Sample cloud drive sandbox account","示例自动化平台账号":"Sample automation platform account","示例边缘计算账号":"Sample edge computing account","演示主号 (SIM)":"Demo primary number (SIM)","演示备线 (SIM)":"Demo backup line (SIM)","演示漫游卡 (eSIM)":"Demo roaming card (eSIM)","示例域名账号 (example.com)":"Sample domain account (example.com)","示例项目代码仓":"Sample project repo","示例脱敏交接目录":"Sample sanitized handoff folder","示例定时采集与签到":"Sample scheduled fetch & check-in","示例静态页面与接口":"Sample static pages & API","示例绑定联络号码":"Sample contact number binding","示例备用联络号码":"Sample backup contact number","示例海外测试流量卡":"Sample overseas test data card","示例待续费域名条目":"Sample domain up for renewal","MR.7 数据看板 · 热点 / 演唱会 / 数码价格":"MR.7 Dashboard · Hotspots / Concerts / Device Prices","值得拥有":"Worth it","可以选择":"Optional","不推荐":"Skip","全球节点点阵地图":"Global node dot-map","时间维度":"Time range","叠加每日成交量（按各自近 30 日均量归一化，看放量/缩量节奏）":"Overlay daily volume (normalized to each asset's 30-day average, to see volume spikes and dips)","主控":"Lead","执行":"Exec","外围":"Edge","示例免费":"Sample free tier","自有演示机":"Own demo device","高亮关键词":"Highlight keywords","解析中…":"Parsing…","没有更多了":"No more items","加载更多":"Load more","上一条":"Previous","下一条":"Next","全部展开":"Expand all","全部收起":"Collapse all","复制":"Copy","已复制":"Copied","搜索":"Search","筛选":"Filter","重置":"Reset","确定":"OK","是":"Yes","否":"No"};
+  var EN_PAT = [
+    /* ---------- 日期 / 计数 ---------- */
+    [/^(\d{4}-\d{2}-\d{2}) · 周([一二三四五六日]) · (\d+) 条$/, function (m, d, w, n) {
+      return d + " · " + ({ "一": "Mon", "二": "Tue", "三": "Wed", "四": "Thu", "五": "Fri", "六": "Sat", "日": "Sun" }[w] || w) + " · " + n + " items";
+    }],
+    [/^数据同步 (.+)$/, function (m, t) { return "Data sync " + String(t).replace("（内嵌版）", " (inline)"); }],
+    [/^(\d+) 款$/, "$1 models"],
+    [/^(\d+) 个词 · 已屏蔽 (\d+) 条$/, "$1 words · $2 blocked"],
+    [/^🙈 已隐藏 (\d+) 条$/, "🙈 $1 hidden"],
+    [/^(\d+) 条命中$/, "$1 matches"],
+    [/^(\d+) 项$/, "$1 items"],
+    [/^(\d+) 条全部$/, "$1 items total"],
+    [/^已选 (\d+) 类$/, "$1 selected"],
+    [/^(\d+) 项高级条件生效中$/, "$1 advanced filters active"],
+    [/^已有 (\d+) 个价格点，同一渠道再记一次就自动成线。$/, "$1 price points so far — record once more on the same channel and it becomes a line."],
+    [/^(.+) 已锁定$/, function (m, t) { return enCoreOr(t) + " locked"; }],
+    [/^版本 (示例 \d+) · (.+)$/, function (m, v, rest) { return "Version " + String(v).replace("示例 ", "Sample ") + " · " + enCoreOr(rest); }],
+    [/^📜 历史与回滚 \((\d+)\)$/, "📜 History & Rollback ($1)"],
+    [/^修订 ([A-Z]) · (Day \d+) — (.+)$/, function (m, v, day, note) { return "Rev " + v + " · " + day + " — " + enCoreOr(note); }],
+    [/^· 分类 ([A-F]) · (.+)$/, function (m, c, kind) { return "· Category " + c + " · " + enCoreOr(kind); }],
+    [/^(\d{4}-\d{2}-\d{2}) 暂无关联待办。$/, "$1 — no linked to-dos."],
+    [/^本地模拟状态已更新为「(.+)」（未同步后端）$/, function (m, st) { return "Local mock state set to “" + enCoreOr(st) + "” (not synced to backend)"; }],
+    [/^（(.+)）$/, function (m, inner) { return "(" + String(inner).split(" · ").map(enCoreOr).join(" · ") + ")"; }],
+    [/^，关键词「(.+)」$/, function (m, q) { return ", keyword “" + q + "”"; }],
+
+    /* ---------- 顶栏数据时间 / 价格视图 ---------- */
+    [/^官方 (¥.+)$/, "Official $1"],
+    [/^官网发售价 (¥.+)$/, "List price $1"],
+    [/^(.+) 价格走势$/, function (m, t) { return enCoreOr(t) + " price trend"; }],
+    [/^(.+?) · (\d{2}-\d{2}) 记录，比官方低 (¥[\d,.]+)。$/, function (m, ch, d, v) {
+      return ch + " · recorded " + d + ", " + v + " below list price.";
+    }],
+    [/^较官方低 (¥[\d,.]+)（-([\d.]+)%）· 渠道：(.+?) · (.+)$/, function (m, off, pct, ch, tail) {
+      return "−" + off + " vs list (−" + pct + "%) · channel: " + ch + " · " + enCoreOr(tail);
+    }],
+    [/^渠道破发价还在补：只确认了「已跌破 (¥[\d,.]+)」，报道未给具体到手价，拿到明确价格后会自动连线。$/, function (m, v) {
+      return "Channel price still pending: only “below " + v + "” is confirmed; the report gave no exact price — the line will appear once a clear price is available.";
+    }],
+    [/^数据至 (\d{2}-\d{2}) · (\d+) 天$/, "Data through $1 · $2 days"],
+    [/^数据：(.+?)，更新 (.+)$/, function (m, src, ts) { return "Data: " + enCoreOr(src) + ", updated " + ts; }],
+
+    /* ---------- PIN 弹窗提示 ---------- */
+    [/^密码是 4-6 位数字（现在 (\d+) 位）$/, "PIN must be 4–6 digits (currently $1)"],
+    [/^密码不对，再试一次（这次提交了 (\d+) 位数字）$/, "Wrong PIN — try again ($1 digits submitted)"],
+    [/^解锁失败：(.+)$/, "Unlock failed: $1"],
+
+    /* ---------- 热词云 / 来源 ---------- */
+    [/^(.+?) · 热度 (\d+) · 来源 (.+)$/, function (m, w, n, s) {
+      return enCoreOr(w) + " · heat " + n + " · sources " + String(s).split(" / ").map(enCoreOr).join(" / ");
+    }],
+    [/^已选热词：(.+) · (\d+) 条示例词条$/, function (m, w, n) { return "Selected: " + enCoreOr(w) + " · " + n + " sample entries"; }],
+    [/^全部 (\d+) 条示例词条$/, "All $1 sample entries"],
+    [/^示例统计：近 7 天 · (\d+) 个渠道 · ([\d,]+) 条（虚构）$/, "Sample stats: last 7 days · $1 sources · $2 items (fictional)"],
+    [/^示例统计：本月 · (\d+) 个渠道 · ([\d,]+) 条（虚构）$/, "Sample stats: this month · $1 sources · $2 items (fictional)"],
+    [/^示例统计：今年 · (\d+) 个渠道 · ([\d,]+) 条（虚构）$/, "Sample stats: this year · $1 sources · $2 items (fictional)"],
+    [/^(X|GitHub|HN|Reddit|科技社区|国内社区) · (\d+)$/, function (m, s, n) { return enCoreOr(s) + " · " + n; }],
+    [/^(X|GitHub|HN|Reddit|科技社区|国内社区) · (本周|本月|年度|\d+ 天前)$/, function (m, s, p) {
+      var per = ({ "本周": "this week", "本月": "this month", "年度": "this year" })[p] || String(p).replace(/^(\d+) 天前$/, "$1 days ago");
+      return enCoreOr(s) + " · " + per;
+    }],
+
+    /* ---------- AI Agent / 任务挂载 ---------- */
+    [/^(.+?) · (.+)（示例）$/, function (m, v, role) { return v + " · " + enCoreOr(role) + " (sample)"; }],
+    [/^模拟打卡：连续 (\d+) 天 · (\d+) 积分$/, "Mock check-in: $1-day streak · $2 points"],
+    [/^已挂载技能包（(\d+)）$/, "Mounted skill packs ($1)"],
+    [/^当前挂载目标：(.+?) · 点卡片可切换 · (.+)$/, function (m, ag, note) {
+      return "Current target: " + enCoreOr(ag) + " · click a card to switch · " + enCoreOr(note);
+    }],
+    [/^挂载至 (.+)$/, function (m, ag) { return "Mount to " + enCoreOr(ag); }],
+    [/^目标：(.+?) · 任务号 (.+)$/, function (m, ag, id) { return "Target: " + enCoreOr(ag) + " · Task ID " + id; }],
+    [/^已模拟派发到「(.+)」，仅界面演示$/, function (m, ag) { return "Mock-dispatched to “" + enCoreOr(ag) + "” — UI demo only"; }],
+    [/^已模拟派发到「(.+)」，仅界面演示$/, function (m, ag) { return "Mock-dispatched to “" + enCoreOr(ag) + "” — UI demo only"; }],
+
+    /* ---------- 设备 / 账号 ---------- */
+    [/^(.+?) · ((?:node|device)-[\w-]+)$/, function (m, name, id) { return enCoreOr(name) + " · " + id; }],
+    [/^续费：(.+)$/, function (m, v) { return "Renews: " + enCoreOr(v); }],
+    [/^标识：(.+)$/, "ID: $1"],
+    [/^用途：(.+)$/, function (m, v) { return "Use: " + enCoreOr(v); }],
+    [/^到期：(.+)$/, function (m, v) { return "Expires: " + enCoreOr(v); }],
+
+    /* ---------- I Need 咨询点 / 预览通用 ---------- */
+    [/^共 (\d+) 条 · 已交付 (\d+) 条 · (.+)$/, function (m, n, d, note) {
+      return n + " requests · " + d + " delivered · " + enCoreOr(note);
+    }],
+    [/^共 (\d+) 个 · 启用 (\d+) 个 · (.+)$/, function (m, n, on, note) {
+      return n + " keywords · " + on + " enabled · " + enCoreOr(note);
+    }],
+    [/^按 7 天示例词条统计 · (.+)$/, function (m, note) { return "Based on 7-day sample entries · " + enCoreOr(note); }],
+    [/^示例 · (今天|\d+ 天前) · 示例咨询点$/, function (m, t) {
+      return "Sample · " + (t === "今天" ? "today" : enCoreOr(t)) + " · Sample request";
+    }],
+    [/^模拟推进 → (.+)$/, function (m, st) { return "Advance (mock) → " + enCoreOr(st); }],
+    [/^受控中转页成果（示例）：(.+)$/, function (m, t) { return "Controlled Relay Result (sample): " + enCoreOr(t); }],
+    [/^已新增咨询点「(.+)」（本地模拟，未同步后端）$/, function (m, t) { return "Added request “" + t + "” (local mock, not synced to backend)"; }],
+    [/^已新增 1 条「咨询点」，状态：待认领（仅本页）$/, "Added 1 request — status: Unclaimed (this page only)"],
+    [/^先写一句你想要的东西或疑问$/, "Write what you want or ask first"],
+    [/^已把当前列表 (\d+) 条标为已读$/, "Marked $1 items in this list as read"],
+    [/^当前列表没有可标记的条目$/, "No items to mark in this list"],
+    [/^🚫 已屏蔽 (\d+) 条$/, "🚫 $1 blocked"],
+    [/^📝 备注 \/ 跟进$/, "📝 Note / follow-up"],
+    [/^🔘 A · 由P7完成$/, "🔘 A · P7 to do"],
+    [/^✓ 已解锁：(.+)$/, "Unlocked: $1"],
+    [/^打开详情：(.+)$/, "Open details: $1"],
+    [/^初筛评级：(.+)$/, function (m, t) { return "Triage tier: " + enCoreOr(t); }],
+    [/^# (.+)$/, function (m, t) { return "# " + enCoreOr(t); }],
+    [/^状态已更新为「(.+)」（本地模拟，未同步后端）$/, function (m, st) {
+      return "Status updated to “" + enCoreOr(st) + "” (local mock, not synced to backend)";
+    }]
+  ];
+  /* === EN_DICT_END === */
+  var EN_ON = false;                 /* 当前是否处于英文锁定态 */
+  var EN_MO = null;                  /* 锁定态下监听后渲染内容的 MutationObserver */
+  var EN_TXT = new Map();            /* 文本节点 → { orig, en } */
+  var EN_ATT = new Map();            /* 元素 → { attr: { orig, en } } */
+  var EN_ATTRS = ["placeholder", "title", "aria-label", "alt"];
+  var EN_SKIP_TAG = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, TITLE: 1 };
+  var EN_ATT_SKIP_TAG = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TITLE: 1 };
+  var EN_TITLE_ZH = "";              /* 解锁态中文标题 */
+  var EN_DESC_ZH = "";               /* 解锁态中文 meta description */
+  var EN_DEPTH = 0;
+
+  function enEncore(core) {
+    if (Object.prototype.hasOwnProperty.call(EN_UI, core)) return EN_UI[core];
+    if (EN_DEPTH > 3) return null;
+    EN_DEPTH++;
+    try {
+      for (var i = 0; i < EN_PAT.length; i++) {
+        var re = EN_PAT[i][0];
+        re.lastIndex = 0;
+        if (!re.test(core)) continue;
+        re.lastIndex = 0;
+        var out = core.replace(re, EN_PAT[i][1]);
+        if (out !== core) return out;
+      }
+    } finally { EN_DEPTH--; }
+    return null;
+  }
+  function enTranslate(s) {
+    if (s == null) return null;
+    var str = String(s);
+    var core = str.trim();
+    if (!core || core.length > 160) return null;
+    if (!/[\u4e00-\u9fff]/.test(core)) return null;
+    var out = enEncore(core);
+    if (out == null) return null;
+    var i = str.indexOf(core);
+    if (i < 0) return out;
+    return str.slice(0, i) + out + str.slice(i + core.length);
+  }
+  /* 给 EN_PAT 规则里拼接子串用：子串能翻就翻，翻不了保持原样（数据值通常保持原样） */
+  function enCoreOr(s) {
+    s = String(s == null ? "" : s).trim();
+    var t = enEncore(s);
+    return t == null ? s : t;
+  }
+  function enDoText(n) {
+    if (!n || n.nodeType !== 3) return;
+    var p = n.parentNode;
+    if (!p || p.nodeType !== 1) return;
+    if (EN_SKIP_TAG[p.tagName]) return;
+    if (p.closest && p.closest("[data-no-i18n]")) return;
+    var cur = n.nodeValue;
+    var rec = EN_TXT.get(n);
+    if (rec && cur === rec.en) return;               /* 已经是译文：不重复翻 */
+    var en = enTranslate(cur);
+    if (en == null) return;
+    EN_TXT.set(n, { orig: cur, en: en });
+    if (cur !== en) n.nodeValue = en;
+  }
+  function enDoAttrs(el) {
+    if (!el || el.nodeType !== 1) return;
+    if (EN_ATT_SKIP_TAG[el.tagName]) return;
+    if (el.closest && el.closest("[data-no-i18n]")) return;
+    for (var i = 0; i < EN_ATTRS.length; i++) {
+      var a = EN_ATTRS[i];
+      var cur = el.getAttribute(a);
+      if (cur == null) continue;
+      var store = EN_ATT.get(el);
+      var rec = store && store[a];
+      if (rec && cur === rec.en) continue;
+      var en = enTranslate(cur);
+      if (en == null) continue;
+      if (!store) { store = {}; EN_ATT.set(el, store); }
+      store[a] = { orig: cur, en: en };
+      if (cur !== en) el.setAttribute(a, en);
+    }
+  }
+  function enWalk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { enDoText(root); return; }
+    if (root.nodeType === 1) enDoAttrs(root);
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (n.nodeType === 1) {
+          if (EN_ATT_SKIP_TAG[n.tagName]) return NodeFilter.FILTER_REJECT;
+          if (n.hasAttribute && n.hasAttribute("data-no-i18n")) return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeType === 3) enDoText(n);
+      else if (n.nodeType === 1) enDoAttrs(n);
+    }
+  }
+  function enRestore() {
+    EN_TXT.forEach(function (rec, node) {
+      if (node.isConnected && node.nodeValue === rec.en) node.nodeValue = rec.orig;
+    });
+    EN_TXT.clear();
+    EN_ATT.forEach(function (store, el) {
+      if (!el.isConnected) return;
+      for (var a in store) if (store[a] && el.getAttribute(a) === store[a].en) el.setAttribute(a, store[a].orig);
+    });
+    EN_ATT.clear();
+  }
+  function enStartObserver() {
+    if (EN_MO || typeof MutationObserver !== "function" || !document.body) return;
+    EN_MO = new MutationObserver(function (muts) {
+      if (!EN_ON) return;
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === "characterData") enDoText(m.target);
+        else if (m.type === "attributes") { if (m.target && m.target.nodeType === 1) enDoAttrs(m.target); }
+        else if (m.type === "childList") {
+          for (var j = 0; j < m.addedNodes.length; j++) {
+            var nd = m.addedNodes[j];
+            if (nd.nodeType === 3) enDoText(nd);
+            else if (nd.nodeType === 1) enWalk(nd);
+          }
+          if (m.target && m.target.nodeType === 1 && m.addedNodes.length) enDoAttrs(m.target);
+        }
+      }
+    });
+    EN_MO.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: EN_ATTRS });
+  }
+  function enMetaDesc() {
+    var m = document.querySelector('meta[name="description"]');
+    return m || null;
+  }
+  /* 切换整页语言：locked=true → 英文锁定界面；locked=false → 还原完整中文 */
+  function applyUiLang(locked) {
+    var de = document.documentElement;
+    if (locked) {
+      if (!EN_TITLE_ZH) EN_TITLE_ZH = document.title;
+      var md = enMetaDesc();
+      if (md && !EN_DESC_ZH) EN_DESC_ZH = md.getAttribute("content") || "";
+      EN_ON = true;
+      de.setAttribute("lang", "en");
+      document.title = enTranslate(EN_TITLE_ZH) || EN_TITLE_ZH;
+      if (md && EN_DESC_ZH) md.setAttribute("content", enTranslate(EN_DESC_ZH) || EN_DESC_ZH);
+      enStartObserver();
+      enWalk(document.body);
+    } else {
+      EN_ON = false;
+      if (EN_MO) { try { EN_MO.takeRecords(); } catch (e) {} }
+      enRestore();
+      de.setAttribute("lang", "zh-CN");
+      if (EN_TITLE_ZH) document.title = EN_TITLE_ZH;
+      var md2 = enMetaDesc();
+      if (md2 && EN_DESC_ZH) md2.setAttribute("content", EN_DESC_ZH);
+    }
+  }
+
   /* ---------------- 数据载入：优先 data.json，失败则用内嵌兜底 ---------------- */
   var state = { tab: "feed", cats: [], srcs: [], since: "all", sort: "desc", tier: "all", status: "all",
                 q: "", product: null, inline: false, acat: "all", aneed: false, aq: "", detailId: null };
@@ -3299,14 +3577,15 @@
     });
   }
 
-  var LOCK_TABS = { concert: 1, tasks: 1, calendar: 1, assets: 1, circle: 1, ideas: 1, changelog: 1 };
+  var LOCK_TABS = { concert: 1, tasks: 1, calendar: 1, assets: 1, circle: 1, ideas: 1, changelog: 1, keywords: 1 };
   var LOCK_TITLE = { concert: "🎤 演唱会动态", tasks: "🛰️ 盯梢任务", calendar: "📅 日历清单", assets: "💳 资产与价格",
-                     circle: "🧩 项目组（开发）", ideas: "💡 灵感集邮", changelog: "📜 公共与变更" };
+                     circle: "🧩 项目组（开发）", ideas: "💡 灵感集邮", changelog: "📜 公共与变更", keywords: "🔤 关键词面板" };
   /* 锁弹占位页的说明文案：圈子是团队区，不放进公开页 */
   var LOCK_SUB = {
     circle: "项目组（开发）包含项目墙、多角色时间轴、产品需求管理与研发团队；公开打开不加载。",
     ideas: "灵感集邮记录选题、工具与信息差灵感；公开打开不加载，输入密码后可见。",
-    changelog: "公共与变更包含公告、规则与功能变更记录；公开打开不加载，输入密码后可见。"
+    changelog: "公共与变更包含公告、规则与功能变更记录；公开打开不加载，输入密码后可见。",
+    keywords: "关键词面板用来查看与修改盯梢关键词；公开访客不能打开也不能修改，输入密码后才可用。"
   };
 
   function authLoad() {
@@ -4705,10 +4984,13 @@
     updateLockChrome();
     renderExtraTabs();        /* 锁上 = 私有页签按钮和 section 一起从 DOM 拿掉 */
     circleClear();            /* 圈子项目卡 / 公告也清掉：锁上后 DOM 里不留任何项目名 */
+    if (typeof kwClear === "function") kwClear();   /* 关键词面板：锁定即清空并不可编辑 */
     renderAll();
+    applyUiLang(true);        /* 重新锁定 / 401 失效：整页切回英文锁定界面 */
   }
 
   function applyUnlockUI() {
+    applyUiLang(false);       /* 解锁成功：先按记录还原中文，再用原有中文渲染重画 */
     AUTH.unlocked = true;
     PRIV_STATE = "ready";
     setPrivateData(true);
@@ -5160,6 +5442,7 @@
     renderAssets();
 
     wire();
+    applyUiLang(true);            /* 默认锁定态：整页 UI 英文；解锁后由 applyUnlockUI 还原中文 */
     loadMacro();
     bootAuth();                 /* 有会话就拉私人数据并解锁，没有就保持锁定 */
     if (state.inline) {
@@ -5449,8 +5732,8 @@
       "</div>" +
       '<div class="lr-side"><span class="lr-time">' + esc(stamp(it.date)) + "</span>" +
         '<span class="lr-ico">' +
-          '<button class="qico" data-qblock="' + esc(it.id) + '" title="加入屏蔽词" aria-label="加入屏蔽词">🚫</button>' +
-          '<button class="qico" data-qhide="' + esc(it.id) + '" title="不想看 / 隐藏这条" aria-label="隐藏这条">🙈</button>' +
+          (AUTH.unlocked ? '<button class="qico" data-qblock="' + esc(it.id) + '" title="加入屏蔽词" aria-label="加入屏蔽词">🚫</button>' +
+          '<button class="qico" data-qhide="' + esc(it.id) + '" title="不想看 / 隐藏这条" aria-label="隐藏这条">🙈</button>' : '') +
           (u ? '<a class="qico qlink" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" data-read="' + esc(it.id) + '" title="新标签打开原帖" aria-label="在新标签页打开原帖">↗</a>' : "") +
         "</span>" +
       "</div></article>";
@@ -5466,8 +5749,8 @@
       (it.price && it.price.unit ? '<span class="badge ghost">' + esc(it.price.unit) + "</span>" : "") +
       tierBadge(it) +
       '<span class="qacts">' +
-        '<button class="qico" data-qblock="' + esc(it.id) + '" title="加入屏蔽词" aria-label="加入屏蔽词">🚫</button>' +
-        '<button class="qico" data-qhide="' + esc(it.id) + '" title="不想看 / 隐藏这条" aria-label="隐藏这条">🙈</button>' +
+        (AUTH.unlocked ? '<button class="qico" data-qblock="' + esc(it.id) + '" title="加入屏蔽词" aria-label="加入屏蔽词">🚫</button>' +
+        '<button class="qico" data-qhide="' + esc(it.id) + '" title="不想看 / 隐藏这条" aria-label="隐藏这条">🙈</button>' : '') +
         (u ? '<a class="qico qlink" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" data-read="' + esc(it.id) + '" title="新标签打开原帖" aria-label="在新标签页打开原帖">↗</a>' : "") +
       '</span>' +
       '<span class="badge ghost">' + esc(stamp(it.date)) + "</span></div>" +
@@ -5647,8 +5930,8 @@
           : '<span class="dr-open off">这条没有原帖链接</span>') +
         '<div class="dr-tools">' +
           '<button class="nz-btn" data-dr-read>' + (isRead ? "○ 标为未读" : "✓ 标为已读") + "</button>" +
-          '<button class="nz-btn" data-dr-hide>🙈 隐藏</button>' +
-          '<button class="nz-btn" data-dr-block>🚫 屏蔽</button>' +
+          (AUTH.unlocked ? '<button class="nz-btn" data-dr-hide>🙈 隐藏</button>' +
+          '<button class="nz-btn" data-dr-block>🚫 屏蔽</button>' : '') +
         "</div>" +
         '<div class="dr-nav">' +
           '<button class="nz-btn" data-dr-prev' + (hasPrev ? "" : " disabled") + ' title="上一条（↑）">↑ 上一条</button>' +
@@ -5675,6 +5958,7 @@
         closeDetail(); hideItem(hId); return;
       }
       if (t.closest("[data-dr-block]")) {
+        if (lockGuardEdit()) return;
         var it = itemById(state.detailId);
         closeDetail();
         openBlockPanel(blockSuggestion(it));
@@ -5716,6 +6000,14 @@
   }
 
   /* ---------------- 屏蔽词 / 隐藏 / 已读 的操作与工具栏 ---------------- */
+  /* 2026-12-19 安全要求：未解锁访客不能打开或修改屏蔽词 / 隐藏条目。
+     所有会改 FILTER 的操作先过这一关：锁定时只弹解锁提示，绝不写 localStorage、不发请求。 */
+  function lockGuardEdit() {
+    if (AUTH.unlocked) return false;
+    openPin();
+    toast("🔒 Unlock first to edit block words or hidden items");
+    return true;
+  }
   function blockSuggestion(it) {
     if (!it) return "";
     var src = String(it.source || "").split(/\s*[\/·|]\s*/)[0].trim();
@@ -5724,6 +6016,7 @@
   }
 
   function addBlockKw(raw) {
+    if (lockGuardEdit()) return 0;
     var parts = String(raw || "").split(/[,，;；\n]/), added = [];
     parts.forEach(function (p) {
       var k = normKw(p);
@@ -5737,6 +6030,7 @@
   }
 
   function removeBlockKw(k) {
+    if (lockGuardEdit()) return;
     var i = FILTER.keywords.indexOf(k);
     if (i < 0) return;
     FILTER.keywords.splice(i, 1);
@@ -5744,6 +6038,7 @@
   }
 
   function hideItem(id) {
+    if (lockGuardEdit()) return;
     if (!id) return;
     if (FILTER.hidden.indexOf(id) < 0) FILTER.hidden.push(id);
     if (state.detailId === id) closeDetail();
@@ -5753,6 +6048,7 @@
   }
 
   function restoreHidden(id) {
+    if (lockGuardEdit()) return;
     var i = FILTER.hidden.indexOf(id);
     if (i >= 0) FILTER.hidden.splice(i, 1);
     feedSave(); renderFeed();
@@ -5802,9 +6098,14 @@
 
     var hiddenAll = HIDE_STAT.blocked + HIDE_STAT.hidden;
 
-    /* 屏蔽词按钮：有词或隐藏时高亮，数字是命中的条目数 */
+    /* 屏蔽词按钮：有词或隐藏时高亮，数字是命中的条目数；未解锁时整块入口不向访客开放 */
     var bb = document.getElementById("blockBtn");
     if (bb) {
+      bb.hidden = !AUTH.unlocked;
+      if (!AUTH.unlocked) {
+        var bp0 = document.getElementById("blockPanel"); if (bp0) bp0.hidden = true;
+        bb.setAttribute("aria-expanded", "false");
+      }
       killChildren(bb);
       var lbl = document.createElement("span");
       lbl.textContent = (hiddenAll ? "🚫 已屏蔽 " + hiddenAll + " 条" : "🚫 屏蔽词") + " ";
@@ -5814,6 +6115,8 @@
       bb.classList.toggle("on", hiddenAll > 0 || FILTER.keywords.length > 0 || REVEAL);
       bb.setAttribute("aria-expanded", document.getElementById("blockPanel") && !document.getElementById("blockPanel").hidden ? "true" : "false");
     }
+
+    var mmb = document.getElementById("mmBlockBtn"); if (mmb) mmb.hidden = !AUTH.unlocked;
 
     var stat = document.getElementById("blockStat");
     if (stat) stat.textContent = FILTER.keywords.length + " 个词 · 已屏蔽 " + hiddenAll + " 条";
@@ -5882,6 +6185,7 @@
   }
 
   function openBlockPanel(prefill) {
+    if (lockGuardEdit()) return;
     var p = document.getElementById("blockPanel"); if (!p) return;
     p.hidden = false;
     var bb = document.getElementById("blockBtn"); if (bb) bb.setAttribute("aria-expanded", "true");
@@ -8709,6 +9013,7 @@
       var qb = t.closest("[data-qblock]");
       if (qb) {
         e.preventDefault(); e.stopPropagation();
+        if (lockGuardEdit()) return;
         var it = itemById(qb.getAttribute("data-qblock"));
         openBlockPanel(blockSuggestion(it));
         if (it) toast("可把「" + (blockSuggestion(it) || "关键词") + "」加入屏蔽词，回车确定");
@@ -9198,6 +9503,7 @@
     setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) { } }, 0);
   }
   function kwSave(oldW) {
+    if (lockGuardEdit()) return;
     var inp = document.querySelector("[data-kw-edit-input]");
     if (!inp) { KW_EDIT = null; renderKw(); return; }
     var v = kwNorm(inp.value);
@@ -9276,6 +9582,7 @@
     }
   }
   function kwAdd() {
+    if (lockGuardEdit()) return;
     var inp = document.getElementById("kwInput");
     if (!inp) return;
     var v = (inp.value || "").replace(/\s+/g, " ").trim();
@@ -9288,6 +9595,17 @@
     inp.value = "";
     renderKw();
     toast("已添加关键词「" + v + "」（本地模拟，未同步后端）");
+  }
+
+  /* 锁定时把关键词面板的可见 DOM 清干净（不渲染、不响应、不留在页面里） */
+  function kwClear() {
+    KW_EDIT = null;
+    var box = document.getElementById("kwChips"); if (box) box.textContent = "";
+    var hits = document.getElementById("kwHits"); if (hits) hits.textContent = "";
+    var stat = document.getElementById("kwStat"); if (stat) stat.textContent = "";
+    var hh = document.getElementById("kwHitHint"); if (hh) hh.textContent = "";
+    var inp = document.getElementById("kwInput"); if (inp) inp.value = "";
+    var seg = document.getElementById("kwChips"); if (seg) {}
   }
 
   /* ---------------- 3. 🌐 全网中英文热词云 ---------------- */
@@ -9744,6 +10062,7 @@
     /* 关键词 */
     var kwBox = document.getElementById("kwChips");
     if (kwBox) kwBox.addEventListener("click", function (e) {
+      if (!AUTH.unlocked) { lockGuardEdit(); return; }
       var ed = e.target.closest("[data-kw-edit]");
       if (ed) {
         var we = ed.getAttribute("data-kw-edit");
@@ -9772,6 +10091,7 @@
       }
     });
     if (kwBox) kwBox.addEventListener("keydown", function (e) {
+      if (!AUTH.unlocked) { lockGuardEdit(); return; }
       var inp = e.target.closest("[data-kw-edit-input]");
       if (!inp) return;
       if (e.key === "Enter") { e.preventDefault(); kwSave(inp.getAttribute("data-kw-edit-input")); }
