@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T18:11:00+08:00",
+  "generated_at": "2026-12-21T14:09:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -2319,6 +2319,123 @@
       "source": "中国新闻网",
       "tags": [
         "前沿科学"
+      ]
+    },
+    {
+      "id": "hot-192",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-21T08:31:39+08:00",
+      "title": "移动云 MoMA 新用户免费领 2500 万 Tokens",
+      "summary": "移动云账号实名后在 MoMA 控制台模型广场新用户入口领取 2500 万 Tokens 免费体验额度，同一身份仅可领一次，限流 3000 Tokens/分钟，领取后 30 天有效，活动期至 2026-12-31。",
+      "url": "https://taofai.com/en/resources/mobile-cloud-moma",
+      "source": "领了么",
+      "tags": [
+        "免费额度"
+      ]
+    },
+    {
+      "id": "hot-193",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-21T08:31:39+08:00",
+      "title": "腾讯云 OpenClaw 云服务器免费领 30 天，完成迁移再续 3 个月",
+      "summary": "腾讯云国内站实名账号可在活动页免费领取 1 台 AI 型 2核4G3M 云服务器 30 天（每日限量 100 个），30 天内完成 Agent 数据迁移还可再领 3 个月免费续费，截止 2026-12-24 23:59（北京时间）。",
+      "url": "https://yangmaogo.cloud/leads/offer-9bdd525edd73f7e8",
+      "source": "羊毛Go",
+      "tags": [
+        "云服务器福利"
+      ]
+    },
+    {
+      "id": "hot-194",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-21T09:31:00+08:00",
+      "title": "Qoder CN 新用户任务奖励最后一天：免费咖啡卡或超市卡",
+      "summary": "2026-12-21 23:59（北京时间）前首次注册 Qoder CN 个人用户，在桌面端 Rewards center 完成任务可领 18 元咖啡/奶茶卡或 10 元天猫超市卡，完成全部三项任务自动进入 iPhone 抽奖。",
+      "url": "https://docs.qoder.cn/en/events/task-rewards",
+      "source": "Qoder 官方文档",
+      "tags": [
+        "限时福利"
+      ]
+    },
+    {
+      "id": "hot-195",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-21T11:48:56+08:00",
+      "title": "英伟达回应 Anthropic 限制预训练研究：试图限制研究让我们困惑",
+      "summary": "Anthropic 宣布下一代 Claude Opus 将拦截外部用户的 LLM 预训练相关研究请求后，英伟达官方账号发文“试图限制研究让我们困惑”并附黄仁勋访谈，马斯克在相关帖文下表态，开发者社区推出排除 Anthropic 的“MIT + NO CLAUDE”授权反制。",
+      "url": "https://www.163.com/dy/article/LELVRBMS0531PW97.html",
+      "source": "网易",
+      "tags": [
+        "大模型"
+      ]
+    },
+    {
+      "id": "hot-196",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-21T11:26:53+08:00",
+      "title": "字节 Seedance 2.6 即梦首发上线，年末视频模型混战升级",
+      "summary": "字节新一代视频生成模型 Seedance 2.6 已在即梦上线，主打参考素材与导演级控制；同期阿里 HappyWan、快手可灵 4.5 Preview、爱诗 PixVerse V7 轮番发布，国内 AI 视频赛道进入最密集发布期。",
+      "url": "https://www.163.com/dy/article/LELUHAOH0556C0UB.html",
+      "source": "网易",
+      "tags": [
+        "AI视频"
+      ]
+    },
+    {
+      "id": "hot-197",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-20T09:41:45+08:00",
+      "title": "苹果 Siri 团队招兵买马，研发可在 iPhone 本地运行的新一代智能体",
+      "summary": "苹果发布“机器学习研究工程师：Siri 智能体建模”招聘，称正在构建下一代智能体并计划面向全球十亿级用户部署，职责包括训练 LLM 完成任务推理，同时优化模型效率以支持设备端运行。",
+      "url": "https://www.163.com/dy/article/LEJ50IO0055680UT.html",
+      "source": "网易",
+      "tags": [
+        "苹果AI"
+      ]
+    },
+    {
+      "id": "hot-198",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-21T07:09:00+08:00",
+      "title": "“大睡理论”火到国外，登顶热搜第一",
+      "summary": "Anthropic 联合创始人杰克·克拉克建议圣诞节多睡的观点走红，折射 AI 行业高强度竞争下的集体疲惫；同期快手、爱诗、字节三天连发三个视频模型，字节公布 500 亿元年化收入、阿里报 300 亿元，话题热度超 1560 万。",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzIwNTI4NDQ3OQ==&mid=2247483829&idx=1&sn=f4213a61909452257e4f2424c0d89645&chksm=96b1a44e15839ee3de9adf9e7a5ddf9735a99aae5cf1dd6aea9ec8c7bb72438f6c4abd79702c&scene=27",
+      "source": "今日热搜Top10",
+      "tags": [
+        "热搜话题"
+      ]
+    },
+    {
+      "id": "hot-199",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-21T14:09:00+08:00",
+      "title": "“80后死亡人数”刷屏辟谣，AI 幻觉成伪信息推手",
+      "summary": "“80后死亡超千万”等已被辟谣的说法再次翻炒，专家溯源指出网传数字实为人口普查存活人数而非出生数，“死亡1000万”大概率是 AI 大模型推算幻觉；辟谣+科普类选题热度达 743 万，适合做反谣科普内容。",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzI3NzQwNjczMQ==&mid=2247488350&idx=2&sn=742771043844aea95dfbb7242b52770e&chksm=ea72bc40e79565b635fb39604e143f03b5600b9ec2e1ebe03dff49e02ea1f2c21a71fa627ba8&scene=27",
+      "source": "百度每日热搜",
+      "tags": [
+        "热点辟谣"
+      ]
+    },
+    {
+      "id": "hot-200",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-21T11:30:00+08:00",
+      "title": "冬至将至：南北饺子汤圆之争开打，节日流量选题窗口就在明天",
+      "summary": "12 月 22 日冬至，#北方人吃饺子南方人吃汤圆# 等话题常年霸榜；已有白皮书称超 63% 家庭“双拼操作”，各地特色吃法（台州擂圆、广东腊味糯米饭等）自带反差与地域梗，是明日节点营销与互动投票类内容的现成选题。",
+      "url": "https://www.sohu.com/a/1117697011_122066679",
+      "source": "搜狐",
+      "tags": [
+        "节气营销"
       ]
     }
   ]
