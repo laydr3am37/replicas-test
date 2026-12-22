@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T14:09:00+08:00",
+  "generated_at": "2026-12-22T12:32:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -2436,6 +2436,123 @@
       "source": "搜狐",
       "tags": [
         "节气营销"
+      ]
+    },
+    {
+      "id": "hot-201",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-22T09:32:00+08:00",
+      "title": "Anthropic 假期活动：Claude Pro/Max 用量 2 倍计入，另有一次免费用量重置",
+      "summary": "2026-12-21 11:00 PT 至 2027-01-03 16:00 PT，Pro/Max/Ultra/Team 等付费计划用量按一半计入 5 小时与周限额，自动生效；12-21 前创建的账号另可在设置中领取一次免费用量重置（截止 12-24 23:59 PT）。适合假期集中赶活的重度用户。",
+      "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion",
+      "source": "Claude 帮助中心",
+      "tags": [
+        "Claude"
+      ]
+    },
+    {
+      "id": "hot-202",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-22T12:32:00+08:00",
+      "title": "Amazon Quick 新账号 30 天 Plus 免费试用，无需 AWS 账号",
+      "summary": "Amazon Quick（AI 办公助手）新账号自动获得 30 天 Plus 免费试用，另有 0 美元免费档；邮箱或社交账号注册即可，无需 AWS 账号，适合个人与小团队先试再决定。",
+      "url": "https://aws.amazon.com/cn/quick/pricing/",
+      "source": "AWS 官方定价页",
+      "tags": [
+        "免费试用"
+      ]
+    },
+    {
+      "id": "hot-203",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-22T12:32:00+08:00",
+      "title": "Gitee AI 模力方舟 MoArk：每账号每天 100 次免费模型调用",
+      "summary": "Gitee AI 模力方舟每账号每天提供 100 次免费模型调用（精选模型合计），用系统默认免费体验访问令牌即可，OpenAI 兼容接口，Gitee 账号登录领取，适合开发者低成本试用开源模型。",
+      "url": "https://moark.ai/docs/appendix/qa",
+      "source": "MoArk 官方 FAQ",
+      "tags": [
+        "免费API"
+      ]
+    },
+    {
+      "id": "hot-204",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-22T09:07:00+08:00",
+      "title": "多名百万粉吃播网红遭禁言，视频清空：探店带货变现链条被摆上台面",
+      "summary": "12 月 21 日起，吴半饱、猪猪七分饱、邓炫疯疯等多名百万级粉丝吃播账号在抖音、小红书集中被禁言，吃播视频清空；平台客服称违反社区公约，报道同时披露头部账号直播报价高达 10 万元/小时，畸形吃播的流量生意正被收紧。",
+      "url": "https://www.thepaper.cn/newsDetail_forward_34753084",
+      "source": "澎湃新闻",
+      "tags": [
+        "平台治理"
+      ]
+    },
+    {
+      "id": "hot-205",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-21T08:03:00+08:00",
+      "title": "报价上千元的探店视频被打到 10 元一条，AI 探店席卷餐饮商家",
+      "summary": "AI 生成的探店视频正快速渗透本地生活：代运营单条核销成本约 1.35 元，商家自购 10 元算力做 AI 视频平均每单只要 0.27 元；真人探店报价上千元的生意被击穿，真实与信任成为新的稀缺品。做本地生活内容的人需要重新评估选题与变现路径。",
+      "url": "https://www.thepaper.cn/newsDetail_forward_34747539",
+      "source": "澎湃新闻·吴晓波频道",
+      "tags": [
+        "AI探店"
+      ]
+    },
+    {
+      "id": "hot-206",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-22T11:55:00+08:00",
+      "title": "小红书即将上线众筹功能，首期面向科技硬件、独立游戏等征集项目",
+      "summary": "小红书众筹预计 2027 年 1 月正式推出，官方账号「众筹薯」已上线，首期活动面向科技硬件、文创衍生、独立游戏、家居设计四个方向公开征集项目，报名至 2027 年 1 月 5 日；众筹将与社区笔记打通，用户浏览笔记可直接进项目详情页。",
+      "url": "https://finance.sina.cn/2026-12-22/detail-inkeypiy2678286.d.html",
+      "source": "新浪财经",
+      "tags": [
+        "小红书"
+      ]
+    },
+    {
+      "id": "hot-207",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-22T07:40:00+08:00",
+      "title": "Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6，新增 3D Builds 功能",
+      "summary": "Anthropic 发布新一代 Claude Opus 5.6 和 Sonnet 5.6，重点提升编程、视觉理解与空间感知，定价与前代持平（Opus：输入 4 美元/输出 20 美元每百万 Token）；同步推出可按指令创建和修改 3D 模型的 Claude 3D Builds，Sonnet 5.6 成为免费版默认模型。",
+      "url": "https://m.nbd.com.cn/articles/2026-12-22/4683955.html",
+      "source": "每日经济新闻",
+      "tags": [
+        "大模型"
+      ]
+    },
+    {
+      "id": "hot-208",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-22T10:30:00+08:00",
+      "title": "月之暗面发布首款 Flash 模型 Kimi K3.2 Flash：百万上下文，价格约为 K3 的十分之一",
+      "summary": "Kimi K3.2 Flash 拥有 100 万 Token 上下文，原生支持图片、视频输入，已完成对昇腾、平头哥等国产芯片的优化适配；API 定价每百万 Token 输入 2 元、输出 8 元，约为 K3 的十分之一，将陆续覆盖 Kimi 全端产品，未来几周开放 API 与权重。",
+      "url": "https://m.nbd.com.cn/articles/2026-12-22/4684098.html",
+      "source": "每日经济新闻",
+      "tags": [
+        "Kimi"
+      ]
+    },
+    {
+      "id": "hot-209",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-21T14:17:00+08:00",
+      "title": "绕开矩阵乘法：英特尔类脑芯片把 AI 推理能耗降低逾 96%",
+      "summary": "加州大学圣克鲁兹分校团队将「无矩阵乘法语言建模」与三值权重方案部署在英特尔 Loihi 2 神经形态芯片上，推理能耗较同等规模 GPU Transformer 降低 96% 以上，六项基准平均准确率仅差 0.8 个百分点；生成 1000 个词元约耗电 25 焦耳，为端侧本地跑大模型提供新路线。",
+      "url": "https://m.sohu.com/coo/zmtq/1117772560_362225",
+      "source": "搜狐科技",
+      "tags": [
+        "类脑芯片"
       ]
     }
   ]
