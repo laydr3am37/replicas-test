@@ -2554,6 +2554,118 @@
       "tags": [
         "类脑芯片"
       ]
+    },
+    {
+      "id": "hot-210",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-22",
+      "title": "Figma 免费 Starter 档每月最高 500 AI credits",
+      "summary": "Figma 免费 Starter 档含 150 AI credits/天、每月上限 500，草稿数量不限，免费注册即可使用，适合想低成本体验 Figma AI 的设计与办公用户；官方定价页未标注截止时间。",
+      "url": "https://biegao.ai/figma-ai-price-free-how-to-check-plans/",
+      "source": "biegao.ai（对照 Figma 官方定价页）",
+      "tags": [
+        "Figma",
+        "免费额度"
+      ]
+    },
+    {
+      "id": "hot-211",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-22",
+      "title": "TRAE 中国版 Seed-2.2-Turbo 限时折扣：普通用户 5 折、会员 2.5 折",
+      "summary": "TRAE 中国版上线 Seed-2.2-Turbo 模型并给出限时价格：普通用户 5 折、会员用户 2.5 折，在模型列表中选用该模型后按调用计费自动生效，活动截至 12 月 30 日。",
+      "url": "https://forum.trae.cn/t/topic/613705",
+      "source": "TRAE 官方中文社区（Exskill wool 板）",
+      "tags": [
+        "TRAE",
+        "模型折扣"
+      ]
+    },
+    {
+      "id": "hot-212",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-22",
+      "title": "41 名员工替公司背贷 5000 万，公司资金链断裂后被银行追债",
+      "summary": "西安一集团 2021 年以每辆车每月 2000 元“辛苦费”动员 41 名员工以个人名义办理购车贷款，共贷出 5000 万元，款项到账即被转至汽车销售公司；公司资金链断裂、负责人失联后员工被银行追债，有人名下债务已超 500 万元，该话题登上微博热搜。",
+      "url": "https://finance.sina.cn/2026-12-22/detail-inkeyxxp7213537.d.html",
+      "source": "新浪网",
+      "tags": [
+        "职场",
+        "绑定贷款"
+      ]
+    },
+    {
+      "id": "hot-213",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-22",
+      "title": "成都市民捞鱼捞出唐代“开元通宝”，官方请 12 月 31 日前上交",
+      "summary": "成都华阳锦江河道疏浚后河滩裸露，有市民下河捞鱼时捡到刻有“开元通宝”的铜钱并上网分享，引来大批市民“寻宝”；经鉴定为唐代铜钱、属一般文物，当地文物局与公安联合公告请捡拾者于 12 月 31 日前主动上交，将逐枚登记并发放荣誉证书。",
+      "url": "https://news.southcn.com/node_08203b6b14/cbd2d3a76a.shtml",
+      "source": "南方网",
+      "tags": [
+        "文物",
+        "城市话题"
+      ]
+    },
+    {
+      "id": "hot-214",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-22",
+      "title": "远航 Y6 方向盘加热仅剩 2 次试用引热议，车企称属选配订阅",
+      "summary": "网传车机画面显示方向盘加热“剩余 2 次试用机会，每次 30 分钟，锁车后试用时间清零”，下方即为“立即购买”；远航汽车确认画面属实，称方向盘加热、座椅加热属选配功能，部分车型采用订阅制收费，该话题两度登上热搜。",
+      "url": "https://tech.ifeng.com/c/8z44zyS8oeB",
+      "source": "凤凰网科技",
+      "tags": [
+        "汽车",
+        "订阅制争议"
+      ]
+    },
+    {
+      "id": "hot-215",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-21",
+      "title": "DeepSeek 拟首次向普通用户收费，采用按量计费",
+      "summary": "据《晚点 LatePost》，DeepSeek 将在网页端与 App 端上线付费功能：默认免费，免费额度用完后用户可自行开启付费并在两种模式间切换，收费标准参考现有 API 价格，不采用包月订阅，付费用户后续另有权益。",
+      "url": "https://tech.ifeng.com/c/8z2how8tPZW",
+      "source": "凤凰网科技",
+      "tags": [
+        "DeepSeek",
+        "商业化"
+      ]
+    },
+    {
+      "id": "hot-216",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-22",
+      "title": "OpenAI 推出 Voyager 计划，首款模型 GPT-Ada 可设计芯片、控机器人",
+      "summary": "当地时间 12 月 21 日，OpenAI 发布面向企业与研究机构的邀请制项目 Voyager，首款开放模型 GPT-Ada 已用于芯片设计、GPU 软件优化、机器人控制、物理工程与软件开发等任务；官方称其可重写底层计算内核大幅降低推理成本，目前不向公众开放、未公布 API 价格。",
+      "url": "https://m.thepaper.cn/newsDetail_forward_34758672",
+      "source": "澎湃新闻",
+      "tags": [
+        "OpenAI",
+        "前沿模型"
+      ]
+    },
+    {
+      "id": "hot-217",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-22",
+      "title": "全球首个面向物理 AI 的实体数据商店在北京亦庄启用",
+      "summary": "恺望数据 AI 数据商店近日在北京亦庄启用，面向物理 AI 市场开放交易，现场可查看各行业真实场景数据实时价格并采购数据产品，贯通采集、加工、模型训练到场景应用全流程；北京亦庄已获批国家数据产业集聚区试点。",
+      "url": "https://www.ithome.com/1/045/778.htm",
+      "source": "IT之家",
+      "tags": [
+        "具身智能",
+        "数据要素"
+      ]
     }
   ]
 }
