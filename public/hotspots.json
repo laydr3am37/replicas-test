@@ -2991,6 +2991,97 @@
       "tags": [
         "行业数据"
       ]
+    },
+    {
+      "id": "hot-243",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-23",
+      "title": "Contextual AI 按量计划送25美元免费额度",
+      "summary": "官网按量（On-demand）计划注册可领25美元额度，可用于 Parse、Rerank、Generate 等组件 API，来源页面未标注到期时间。",
+      "url": "https://cybereggs.net/en/stations/contextual-ai-credits-20261222/",
+      "source": "CyberEggs / Exskill wool板",
+      "tags": [
+        "免费API额度"
+      ]
+    },
+    {
+      "id": "hot-244",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-24",
+      "title": "央视起底社保挂靠代缴黑灰链条",
+      "summary": "央视调查发现，中介在平台明码标价招揽“社保代缴”，替客户挂靠单位、伪造工资流水甚至代办营业执照；虚构劳动关系参保属违法。",
+      "url": "https://news.china.com/socialgd/10000169/20261224/50082981.html",
+      "source": "中华网",
+      "tags": [
+        "社会热点"
+      ]
+    },
+    {
+      "id": "hot-245",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-24",
+      "title": "高考状元被父母改志愿后失踪26年",
+      "summary": "1999年山东济阳理科第一名张来玉，因父母坚持让他改报南京大学而非北京邮电大学，入学约8个月后离校，至今26年下落不明，旧闻再登热搜。",
+      "url": "https://news.china.com/socialgd/10000169/20261224/50083030.html",
+      "source": "中华网",
+      "tags": [
+        "教育情感"
+      ]
+    },
+    {
+      "id": "hot-246",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-24",
+      "title": "孩子戳开47套餐具 家长买单40元",
+      "summary": "河南商丘一家长带孩子吃饭时，孩子用筷子戳开47套消毒餐具塑封，商家按每套1元计费、优惠7元后家长实付40元，引发监护与赔偿讨论。",
+      "url": "https://k.sina.com.cn/article_1887344341_m707e96d503301z9ps.html",
+      "source": "新浪新闻",
+      "tags": [
+        "育儿消费"
+      ]
+    },
+    {
+      "id": "hot-247",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-24",
+      "title": "腾讯混元发布并开源 Hy4.1 flash",
+      "summary": "腾讯混元12月24日发布并开源 flash 模型 Hy4.1 flash，在办公、前端、电脑操作等场景较上代提升；API 定价不变，输入每百万 tokens 0.5元、输出2元。",
+      "url": "http://finance.sina.com.cn/jjxw/2026-12-24/doc-inkfffwp7623951.shtml",
+      "source": "新浪财经",
+      "tags": [
+        "开源模型"
+      ]
+    },
+    {
+      "id": "hot-248",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-24",
+      "title": "奥特曼长文预警：超级智能已来，OpenAI 主动减速",
+      "summary": "奥特曼发文称在某些重要方面 AI 已比人类更聪明，呼吁美国设立专门机构监管前沿 AI，并承认 OpenAI 已大幅放缓能力提升速度。",
+      "url": "http://finance.sina.com.cn/wm/2026-12-24/doc-inkfffwe7442988.shtml",
+      "source": "新浪财经",
+      "tags": [
+        "AI治理"
+      ]
+    },
+    {
+      "id": "hot-249",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-24",
+      "title": "Qwen4 开源操盘电脑比 OpenAI SkyDive 快130%",
+      "summary": "CMU 团队发布开源技术栈 FlashCUA，无需额外训练，用单张英伟达 B300 显卡把 Qwen4-35B 变成实时电脑操作智能体，端到端延迟约100毫秒。",
+      "url": "http://k.sina.com.cn/article_5953466437_162dab0450670bkcp3.html",
+      "source": "IT之家 / 新浪新闻",
+      "tags": [
+        "AI智能体"
+      ]
     }
   ]
 }
