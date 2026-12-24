@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T19:30:00+08:00",
+  "generated_at": "2026-12-24T00:00:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -2886,6 +2886,110 @@
       "source": "上观新闻/解放网",
       "tags": [
         "科研突破"
+      ]
+    },
+    {
+      "id": "hot-235",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-23",
+      "title": "E2B Hobby 新账号送 100 美元沙箱额度，免绑卡",
+      "summary": "Exskill wool 板抓取：注册免绑卡创建 API Key 即得一次性 100 美元用量，10 并发沙箱、单次最长 1 小时，适合跑 AI Agent 代码执行；截止未注明，以官方页为准。",
+      "url": "https://drydock.si/guides/is-e2b-sandbox-free",
+      "source": "Drydock",
+      "tags": [
+        "免费额度"
+      ]
+    },
+    {
+      "id": "hot-236",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-23",
+      "title": "IPRoyal Web Scraping API 免费 500 credits，无需审批",
+      "summary": "登录账号后台 Scraping products 直接领取，领取后 14 天有效，适合做数据抓取的开发者；活动截至 2026-12-31。",
+      "url": "https://iproyal.com/web-scraping-api/",
+      "source": "IPRoyal",
+      "tags": [
+        "免费额度"
+      ]
+    },
+    {
+      "id": "hot-237",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2026-12-23",
+      "title": "开源维护者可领 6 个月 Claude Ultra，上限 1 万人",
+      "summary": "面向符合门槛的开源维护者/贡献者，经 Anthropic 官方页用 GitHub 账号申请，获批后 90 天内激活；截止未注明，先到先得。",
+      "url": "https://appfor.ai/guides/how-to-get-claude-ultra-free-claude-for-open-source",
+      "source": "AppFor.ai",
+      "tags": [
+        "开源福利"
+      ]
+    },
+    {
+      "id": "hot-238",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-24",
+      "title": "上海网约车新规落地首周：司机日流水千元，乘客排队数百位",
+      "summary": "新修订《上海市出租汽车条例》12月20日施行，12月20日至22日全市网约车在线车辆较上周同期分别下降11.1%、14.4%、11.6%；合规司机晒日流水翻倍，乘客反映高峰打车难、费用上涨，强对比话题持续发酵。",
+      "url": "https://www.163.com/dy/article/LESVC2P705527PMU.html",
+      "source": "网易",
+      "tags": [
+        "民生热议"
+      ]
+    },
+    {
+      "id": "hot-239",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-23",
+      "title": "雷军旧访谈再刷屏：“中国手机市场最离谱”",
+      "summary": "话题登微博热搜，原话出自 2025 年 9 月小米年度演讲后采访：六个主要厂商份额平均在 15%、16%，这个月第一、两三个月后可能掉到第六，竞争复杂度远超汽车行业。",
+      "url": "https://tech.ifeng.com/c/8z6GhWPxxaq",
+      "source": "凤凰网科技",
+      "tags": [
+        "大佬发言"
+      ]
+    },
+    {
+      "id": "hot-240",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2026-12-24",
+      "title": "珍爱网因虚假宣传被罚 109.5 万元",
+      "summary": "深圳市市场监管局南山监管局 12 月 15 日处罚，认定其对商品作虚假或引人误解的商业宣传、组织虚假交易与虚假评价等不正当竞争行为；此前曾因虚构“理想对象”被罚 170 万。",
+      "url": "https://finance.china.com/TMT/13004688/20261224/50079929.html",
+      "source": "中华网财经",
+      "tags": [
+        "消费维权"
+      ]
+    },
+    {
+      "id": "hot-241",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-24",
+      "title": "奥尔特曼呼吁美国设联邦 AI 监管机构，称已主动放缓模型研发",
+      "summary": "12 月 23 日在 X 发文提出五项原则：监管只覆盖少量头部企业、为最强模型设统一能力上限、限制 AI 相对人类的智能水平等；同时透露 OpenAI 已刻意放慢能力提升速度，把重心转向安全。",
+      "url": "http://finance.sina.com.cn/stock/usstock/c/2026-12-24/doc-inkfffwp7644933.shtml",
+      "source": "新浪财经",
+      "tags": [
+        "AI 监管"
+      ]
+    },
+    {
+      "id": "hot-242",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2026-12-23",
+      "title": "CNNIC：生成式 AI 用户 7.11 亿，普及率首次过半",
+      "summary": "第 58 次《中国互联网络发展状况统计报告》12 月 23 日发布：截至 2026 年 9 月网民 11.34 亿、互联网普及率 80.7%；生成式 AI 用户 7.11 亿，较 2025 年 12 月增 1.09 亿（+18.1%），普及率 50.6%。",
+      "url": "http://www.ce.cn/cysc/newmain/yc/jsxw/202612/t20261223_3339988.shtml",
+      "source": "中国经济网",
+      "tags": [
+        "行业数据"
       ]
     }
   ]
