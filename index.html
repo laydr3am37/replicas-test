@@ -659,6 +659,7 @@
   .trow.done .p i{background:var(--muted2)}
   .trow.upcoming .p i{background:var(--deal);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
   .trow.open .p i{background:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.15)}
+  .trow.announced .p i{background:var(--deal);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
   .trow .c{font-size:13px;font-weight:600}
   .trow .c small{font-weight:400;color:var(--muted2);font-size:11.5px;margin-left:6px}
   .trow .c em{display:block;font-style:normal;font-size:11.8px;color:var(--muted);font-weight:400;margin-top:1px}
@@ -3412,12 +3413,15 @@
   var DTF = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit" });
   var DTFY = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" });
   var DTFH = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
-  function shortDate(s) { return DTF.format(new Date(toTime(s))); }
-  function fullDate(s) { return DTFY.format(new Date(toTime(s))).replace(/\//g, "-"); }
+  function fmtDate(fmt, s) { var t = toTime(s); return isFinite(t) ? fmt.format(new Date(t)) : ""; }
+  function shortDate(s) { return fmtDate(DTF, s); }
+  function fullDate(s) { return fmtDate(DTFY, s).replace(/\//g, "-"); }
   function stamp(s) {
+    var t = toTime(s);
+    if (!isFinite(t)) return "";
     var raw = String(s || "");
     var hasTime = raw.length > 10;
-    return hasTime ? DTFH.format(new Date(toTime(s))).replace(/\//g, "-") : DTF.format(new Date(toTime(s))).replace(/\//g, "-");
+    return hasTime ? DTFH.format(new Date(t)).replace(/\//g, "-") : DTF.format(new Date(t)).replace(/\//g, "-");
   }
   function dayKey(s) {
     var d = new Date(toTime(s));
@@ -6416,8 +6420,10 @@
     var cs = DATA.concerts || [];
     document.getElementById("concertGrid").innerHTML = cs.map(function (c) {
       var trows = (c.dates || []).map(function (d) {
-        var range = d.date === d.end ? fullDate(d.date) : (shortDate(d.date) + " – " + shortDate(d.end));
-        var label = { done: "已结束", upcoming: "已定档", open: "档期待官宣" }[d.status] || "";
+        d = d || {};
+        var dEnd = d.end || d.date;   /* 单日场（如新官宣拼盘）没有 end：按单日渲染，绝不把 undefined 交给日期格式化 */
+        var range = d.date === dEnd ? fullDate(d.date) : (shortDate(d.date) + " – " + shortDate(dEnd));
+        var label = { done: "已结束", upcoming: "已定档", open: "档期待官宣", announced: "已官宣" }[d.status] || "";
         return '<div class="trow ' + esc(d.status) + '"><div class="d">' + range + '</div><div class="p"><i></i><s></s></div>' +
           '<div class="c">' + esc(d.city) + "<small>" + esc(label) + "</small><em>" + esc(d.venue) + "</em></div></div>";
       }).join("");
@@ -6584,7 +6590,7 @@
     ((DATA && DATA.calendar_promo) || []).forEach(function (p) { add(p.from, p.to, p.label || "档期"); });
     ((DATA && DATA.concerts) || []).forEach(function (c) {
       (c.dates || []).forEach(function (d) {
-        if (d.status === "done") return;
+        if (!d || d.status === "done") return;
         var who = String(c.title || "").split(/[\s&]/)[0] || "";
         add(d.date, d.end, who + (d.city ? " · " + d.city : ""));
       });
