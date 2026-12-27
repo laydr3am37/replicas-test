@@ -99,17 +99,18 @@
 | `orig.html` | 242,033 B | `5f3642533de133f4` | 线上现版只读基准 |
 | `room_wide.patch` | 505 B | `c447f27c3adc47b1` | 纯补丁（1 hunk / −1 +1 行） |
 | `index.html` | 242,117 B | `21813f4b90e6e241` | 线上现版 + 单行补丁的完整预览页（真实页面，不含 mock） |
-| `demo.html` | 134,515 B | `cb04c0b55af26674` | 纯静态 mock 快照（无 `<script>`、无外链，窗口缩放即看自适应） |
-| `shot_desktop_1920_before.png` | 262,583 B | `9b17b5ea0a80e0bf` | 1920×1032 改前（1180 居中，左右黑边 740px） |
-| `shot_desktop_1920.png` | 269,666 B | `f80c9c151ad355ba` | 1920×1032 **改后**（1900 铺满，左右 10px） |
-| `shot_desktop_1920_mine_before.png` | 283,595 B | `3086fbe1b467ab94` | 1920 改前 ·「我的」日历 760px |
-| `shot_desktop_1920_mine.png` | 310,410 B | `191f311f421e1c26` | 1920 改后 ·「我的」日历仍 760px |
-| `shot_mobile_390_before.png` | 112,969 B | `7ed748f4a1a79cad` | 390×844 改前 |
-| `shot_mobile_390.png` | 112,884 B | `f0381771bdd6fe1c` | 390×844 **改后**（与改前布局一致） |
+| `demo.html` | 134,515 B | `d154d2091ce57537` | 纯静态 mock 快照（无 `<script>`、无外链，窗口缩放即看自适应） |
+| `shot_desktop_1920_before.png` | 263,195 B | `f62dc7db8f9290c9` | 1920×1032 改前（1180 居中，左右黑边 740px） |
+| `shot_desktop_1920.png` | 269,908 B | `fa55ab4832e19984` | 1920×1032 **改后**（1900 铺满，左右 10px） |
+| `shot_desktop_1920_mine_before.png` | 283,769 B | `097bfcb240f1ebc0` | 1920 改前 ·「我的」日历 760px |
+| `shot_desktop_1920_mine.png` | 310,697 B | `fb86d8a4c0e6d2d9` | 1920 改后 ·「我的」日历仍 760px |
+| `shot_mobile_390_before.png` | 113,068 B | `b4ef6319b6b97336` | 390×844 改前 |
+| `shot_mobile_390.png` | 112,988 B | `04c7f18d05158d76` | 390×844 **改后**（与改前布局一致） |
 | `evidence/optional_bubble_cap_980_1920.png` / `1120` | — | — | 可选气泡限宽效果（未纳入主补丁） |
 | `tests/verify_patch.py` + `tests/logs/verify_patch.log` | — | — | 静态校验 **34/34** |
 | `tests/assert_layout.py` + `tests/logs/ui_layout_assert.log` | — | — | Playwright 布局断言 **23/23** |
-| `tests/measure_and_shoot.py` + `tests/logs/measure.json` | — | — | 量测 + 截图（可复跑） |
+| `tests/measure_and_shoot.py` + `tests/logs/measure.json` | — | — | 量测 + 截图（可复跑；mock 时钟固定 2026-12-27 18:30 CST） |
+| `tests/build_demo.py` | — | — | 从 `index.html` + mock 渲染导出静态 `demo.html`（去 script） |
 | `headers_room8ai7.txt` | — | — | 线上抓取响应头存档 |
 
 复跑（Chromium 需带系统库路径）：
@@ -119,6 +120,7 @@ export LD_LIBRARY_PATH=/workspace/.libs/root/usr/lib/x86_64-linux-gnu:/workspace
 python3 room-wide-preview/tests/verify_patch.py        # 34/34
 python3 room-wide-preview/tests/assert_layout.py       # 23/23
 python3 room-wide-preview/tests/measure_and_shoot.py   # 重出 measure.json 与 6 张截图
+python3 room-wide-preview/tests/build_demo.py          # 重出 demo.html 静态快照
 ```
 
 ## 6. 预览链接
