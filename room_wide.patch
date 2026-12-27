@@ -1,0 +1,11 @@
+--- a/room_index.html
++++ b/room_index.html
+@@ -768,7 +768,7 @@
+ 
+ /* 10.0 布局：聊天列（左）+ 三合一面板（右） */
+ .app{flex-direction:row}
+-@media (min-width:1120px){ .app{max-width:1180px} }
++@media (min-width:1120px){ .app{max-width:none;width:calc(100% - 20px)} } /* 宽屏自适应：去 1180px 上限，左右各留 10px */
+ .chatcol{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column}
+ .side{
+   display:none;flex-direction:column;min-width:0;min-height:0;

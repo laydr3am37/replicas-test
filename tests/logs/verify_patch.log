@@ -1,0 +1,36 @@
+ok   1.1 线上基准 orig.html 字节数 = 242,033  [242033]
+ok   1.2 orig.html sha256 = 5f364253…3e7a  [5f3642533de133f4]
+ok   2.1 基准页恰好 1 处原规则 max-width:1180px
+ok   2.2 预览页恰好 1 处新规则（原规则已替换）
+ok   2.3 预览页把新规则换回旧规则后与基准页逐字节一致（只改 1 行）
+ok   2.4 行数不变  [4539]
+ok   2.5 字节增量 +84 B  [84]
+ok   3.1 patch = 1 hunk / 1 删 1 增  [hunk=1 del=1 add=1]
+ok   3.2 patch 内容 = 旧规则 → 新规则
+ok   3.3 git apply --check 对基准副本通过
+ok   3.4 打补丁后的文件与 index.html 逐字节一致  [21813f4b90e6e241]
+ok   3.5 本机无 GNU patch 二进制，以 git apply --check 通过为准
+ok   4.1 关键规则原样保留 ×1: .side{display:flex;flex:0 0 322px;width:322px}
+ok   4.2 关键规则原样保留 ×1: .app[data-side-tab="mine"] .side{flex:0 0 760px;width:760px;max-
+ok   4.3 关键规则原样保留 ×1: @media (min-width:900px){   .app{height:calc(100dvh - 66px);marg
+ok   4.4 关键规则原样保留 ×1: @media (min-width:900px){.app{height:calc(100dvh - 20px);margin:
+ok   4.5 关键规则原样保留 ×2: @container chat (min-width:900px){
+ok   4.6 关键规则原样保留 ×1: @container chat (max-width:899px){
+ok   4.7 关键规则原样保留 ×1: @container chat (max-width:1049px){
+ok   4.8 关键规则原样保留 ×4: @container chat (max-width:480px){
+ok   4.9 关键规则原样保留 ×1: @media (max-width:899px){
+ok   4.10 关键规则原样保留 ×1: @media (max-width:600px){
+ok   4.11 关键规则原样保留 ×1: @media (max-width:480px){
+ok   4.12 改动仅在 @media (min-width:1120px) 内（<900px 无任何 CSS 改动）
+ok   5.1 demo.html 无 <script>（纯静态快照，零请求）
+ok   5.2 demo.html 无外链 http(s)
+ok   5.3 demo.html 含新宽屏规则（宽屏自适应随窗口生效）
+ok   5.4 demo.html 含已渲染的 #app 界面
+ok   6.1 脱敏扫描（PIN/Token/邮箱/手机号/密钥）0 命中
+ok   6.2 预览页不含敏感字样: PIN_HASHES
+ok   6.2 预览页不含敏感字样: CUE_WEBHOOK_URL
+ok   6.2 预览页不含敏感字样: CUE2_WEBHOOK_URL
+ok   6.2 预览页不含敏感字样: write_token
+ok   6.2 预览页不含敏感字样: Authorization: Bearer 
+
+SUMMARY pass=34 fail=0

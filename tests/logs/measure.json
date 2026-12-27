@@ -1,0 +1,558 @@
+{
+  "desktop_1920": {
+    "before": {
+      "vw": 1920,
+      "vh": 1032,
+      "docClientW": 1920,
+      "docScrollW": 1920,
+      "overflowX": false,
+      "app": {
+        "x": 370,
+        "y": 10,
+        "w": 1180,
+        "h": 1012,
+        "right": 1550,
+        "bottom": 1022
+      },
+      "appMaxW": "1180px",
+      "appMarginL": "370px",
+      "appMarginR": "370px",
+      "appMarginLpx": 370,
+      "appMarginRpx": 370,
+      "chat": {
+        "x": 371,
+        "y": 11,
+        "w": 856,
+        "h": 1010,
+        "right": 1227,
+        "bottom": 1021
+      },
+      "side": {
+        "x": 1227,
+        "y": 11,
+        "w": 322,
+        "h": 1010,
+        "right": 1549,
+        "bottom": 1021
+      },
+      "sideDisplay": "flex",
+      "sideFlexBasis": "322px",
+      "sideMaxW": "none",
+      "sideTab": "",
+      "stream": {
+        "x": 371,
+        "y": 139.59,
+        "w": 856,
+        "h": 792.41,
+        "right": 1227,
+        "bottom": 932
+      },
+      "topbar": {
+        "x": 371,
+        "y": 11,
+        "w": 856,
+        "h": 128.59,
+        "right": 1227,
+        "bottom": 139.59
+      },
+      "composer": {
+        "x": 371,
+        "y": 974,
+        "w": 856,
+        "h": 47,
+        "right": 1227,
+        "bottom": 1021
+      },
+      "msgCount": 11,
+      "bubbleWMin": 367,
+      "bubbleWMax": 796,
+      "bubbleFontPx": "14px",
+      "lastBubble": {
+        "w": 796,
+        "h": 101.02
+      },
+      "label": "before",
+      "jsErrors": 0,
+      "unknownApi": [],
+      "externalReqs": 0
+    },
+    "after": {
+      "vw": 1920,
+      "vh": 1032,
+      "docClientW": 1920,
+      "docScrollW": 1920,
+      "overflowX": false,
+      "app": {
+        "x": 10,
+        "y": 10,
+        "w": 1900,
+        "h": 1012,
+        "right": 1910,
+        "bottom": 1022
+      },
+      "appMaxW": "none",
+      "appMarginL": "10px",
+      "appMarginR": "10px",
+      "appMarginLpx": 10,
+      "appMarginRpx": 10,
+      "chat": {
+        "x": 11,
+        "y": 11,
+        "w": 1576,
+        "h": 1010,
+        "right": 1587,
+        "bottom": 1021
+      },
+      "side": {
+        "x": 1587,
+        "y": 11,
+        "w": 322,
+        "h": 1010,
+        "right": 1909,
+        "bottom": 1021
+      },
+      "sideDisplay": "flex",
+      "sideFlexBasis": "322px",
+      "sideMaxW": "none",
+      "sideTab": "",
+      "stream": {
+        "x": 11,
+        "y": 139.59,
+        "w": 1576,
+        "h": 792.41,
+        "right": 1587,
+        "bottom": 932
+      },
+      "topbar": {
+        "x": 11,
+        "y": 11,
+        "w": 1576,
+        "h": 128.59,
+        "right": 1587,
+        "bottom": 139.59
+      },
+      "composer": {
+        "x": 11,
+        "y": 974,
+        "w": 1576,
+        "h": 47,
+        "right": 1587,
+        "bottom": 1021
+      },
+      "msgCount": 11,
+      "bubbleWMin": 367,
+      "bubbleWMax": 1516,
+      "bubbleFontPx": "14px",
+      "lastBubble": {
+        "w": 1516,
+        "h": 101.02
+      },
+      "label": "after",
+      "jsErrors": 0,
+      "unknownApi": [],
+      "externalReqs": 0
+    },
+    "mine_before": {
+      "vw": 1920,
+      "vh": 1032,
+      "docClientW": 1920,
+      "docScrollW": 1920,
+      "overflowX": false,
+      "app": {
+        "x": 370,
+        "y": 10,
+        "w": 1180,
+        "h": 1012,
+        "right": 1550,
+        "bottom": 1022
+      },
+      "appMaxW": "1180px",
+      "appMarginL": "370px",
+      "appMarginR": "370px",
+      "appMarginLpx": 370,
+      "appMarginRpx": 370,
+      "chat": {
+        "x": 371,
+        "y": 11,
+        "w": 418,
+        "h": 1010,
+        "right": 789,
+        "bottom": 1021
+      },
+      "side": {
+        "x": 789,
+        "y": 11,
+        "w": 760,
+        "h": 1010,
+        "right": 1549,
+        "bottom": 1021
+      },
+      "sideDisplay": "flex",
+      "sideFlexBasis": "760px",
+      "sideMaxW": "68%",
+      "sideTab": "mine",
+      "stream": {
+        "x": 371,
+        "y": 175.59,
+        "w": 418,
+        "h": 756.41,
+        "right": 789,
+        "bottom": 932
+      },
+      "topbar": {
+        "x": 371,
+        "y": 11,
+        "w": 418,
+        "h": 164.59,
+        "right": 789,
+        "bottom": 175.59
+      },
+      "composer": {
+        "x": 371,
+        "y": 974,
+        "w": 418,
+        "h": 47,
+        "right": 789,
+        "bottom": 1021
+      },
+      "msgCount": 11,
+      "bubbleWMin": 358,
+      "bubbleWMax": 358,
+      "bubbleFontPx": "14px",
+      "lastBubble": {
+        "w": 358,
+        "h": 120.39
+      },
+      "label": "before · 我的"
+    },
+    "mine_after": {
+      "vw": 1920,
+      "vh": 1032,
+      "docClientW": 1920,
+      "docScrollW": 1920,
+      "overflowX": false,
+      "app": {
+        "x": 10,
+        "y": 10,
+        "w": 1900,
+        "h": 1012,
+        "right": 1910,
+        "bottom": 1022
+      },
+      "appMaxW": "none",
+      "appMarginL": "10px",
+      "appMarginR": "10px",
+      "appMarginLpx": 10,
+      "appMarginRpx": 10,
+      "chat": {
+        "x": 11,
+        "y": 11,
+        "w": 1138,
+        "h": 1010,
+        "right": 1149,
+        "bottom": 1021
+      },
+      "side": {
+        "x": 1149,
+        "y": 11,
+        "w": 760,
+        "h": 1010,
+        "right": 1909,
+        "bottom": 1021
+      },
+      "sideDisplay": "flex",
+      "sideFlexBasis": "760px",
+      "sideMaxW": "68%",
+      "sideTab": "mine",
+      "stream": {
+        "x": 11,
+        "y": 139.59,
+        "w": 1138,
+        "h": 792.41,
+        "right": 1149,
+        "bottom": 932
+      },
+      "topbar": {
+        "x": 11,
+        "y": 11,
+        "w": 1138,
+        "h": 128.59,
+        "right": 1149,
+        "bottom": 139.59
+      },
+      "composer": {
+        "x": 11,
+        "y": 974,
+        "w": 1138,
+        "h": 47,
+        "right": 1149,
+        "bottom": 1021
+      },
+      "msgCount": 11,
+      "bubbleWMin": 367,
+      "bubbleWMax": 1078,
+      "bubbleFontPx": "14px",
+      "lastBubble": {
+        "w": 1078,
+        "h": 101.02
+      },
+      "label": "after · 我的"
+    }
+  },
+  "mobile_390": {
+    "before": {
+      "vw": 390,
+      "vh": 844,
+      "docClientW": 390,
+      "docScrollW": 390,
+      "overflowX": false,
+      "app": {
+        "x": 0,
+        "y": 8,
+        "w": 390,
+        "h": 828,
+        "right": 390,
+        "bottom": 836
+      },
+      "appMaxW": "880px",
+      "appMarginL": "0px",
+      "appMarginR": "0px",
+      "appMarginLpx": 0,
+      "appMarginRpx": 0,
+      "chat": {
+        "x": 1,
+        "y": 9,
+        "w": 388,
+        "h": 826,
+        "right": 389,
+        "bottom": 835
+      },
+      "side": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "sideDisplay": "none",
+      "sideFlexBasis": "auto",
+      "sideMaxW": "none",
+      "sideTab": "",
+      "stream": {
+        "x": 1,
+        "y": 165.81,
+        "w": 388,
+        "h": 564.14,
+        "right": 389,
+        "bottom": 729.95
+      },
+      "topbar": {
+        "x": 1,
+        "y": 9,
+        "w": 388,
+        "h": 156.81,
+        "right": 389,
+        "bottom": 165.81
+      },
+      "composer": {
+        "x": 1,
+        "y": 769,
+        "w": 388,
+        "h": 66,
+        "right": 389,
+        "bottom": 835
+      },
+      "msgCount": 11,
+      "bubbleWMin": 332,
+      "bubbleWMax": 332,
+      "bubbleFontPx": "13.5px",
+      "lastBubble": {
+        "w": 332,
+        "h": 120.39
+      },
+      "label": "before",
+      "jsErrors": 0,
+      "unknownApi": [],
+      "externalReqs": 0
+    },
+    "after": {
+      "vw": 390,
+      "vh": 844,
+      "docClientW": 390,
+      "docScrollW": 390,
+      "overflowX": false,
+      "app": {
+        "x": 0,
+        "y": 8,
+        "w": 390,
+        "h": 828,
+        "right": 390,
+        "bottom": 836
+      },
+      "appMaxW": "880px",
+      "appMarginL": "0px",
+      "appMarginR": "0px",
+      "appMarginLpx": 0,
+      "appMarginRpx": 0,
+      "chat": {
+        "x": 1,
+        "y": 9,
+        "w": 388,
+        "h": 826,
+        "right": 389,
+        "bottom": 835
+      },
+      "side": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "sideDisplay": "none",
+      "sideFlexBasis": "auto",
+      "sideMaxW": "none",
+      "sideTab": "",
+      "stream": {
+        "x": 1,
+        "y": 165.81,
+        "w": 388,
+        "h": 564.14,
+        "right": 389,
+        "bottom": 729.95
+      },
+      "topbar": {
+        "x": 1,
+        "y": 9,
+        "w": 388,
+        "h": 156.81,
+        "right": 389,
+        "bottom": 165.81
+      },
+      "composer": {
+        "x": 1,
+        "y": 769,
+        "w": 388,
+        "h": 66,
+        "right": 389,
+        "bottom": 835
+      },
+      "msgCount": 11,
+      "bubbleWMin": 332,
+      "bubbleWMax": 332,
+      "bubbleFontPx": "13.5px",
+      "lastBubble": {
+        "w": 332,
+        "h": 120.39
+      },
+      "label": "after",
+      "jsErrors": 0,
+      "unknownApi": [],
+      "externalReqs": 0
+    }
+  },
+  "matrix": {
+    "1440x900": {
+      "before": {
+        "appW": 1180,
+        "chatW": 856,
+        "sideW": 322,
+        "sideDisplay": "flex",
+        "marginL": 130,
+        "marginR": 130,
+        "overflowX": false
+      },
+      "after": {
+        "appW": 1420,
+        "chatW": 1096,
+        "sideW": 322,
+        "sideDisplay": "flex",
+        "marginL": 10,
+        "marginR": 10,
+        "overflowX": false
+      }
+    },
+    "1120x900": {
+      "before": {
+        "appW": 1120,
+        "chatW": 796,
+        "sideW": 322,
+        "sideDisplay": "flex",
+        "marginL": 0,
+        "marginR": 0,
+        "overflowX": false
+      },
+      "after": {
+        "appW": 1100,
+        "chatW": 776,
+        "sideW": 322,
+        "sideDisplay": "flex",
+        "marginL": 10,
+        "marginR": 10,
+        "overflowX": false
+      }
+    },
+    "1119x900": {
+      "before": {
+        "appW": 880,
+        "chatW": 878,
+        "sideW": 0,
+        "sideDisplay": "none",
+        "marginL": 119.5,
+        "marginR": 119.5,
+        "overflowX": false
+      },
+      "after": {
+        "appW": 880,
+        "chatW": 878,
+        "sideW": 0,
+        "sideDisplay": "none",
+        "marginL": 119.5,
+        "marginR": 119.5,
+        "overflowX": false
+      }
+    },
+    "900x900": {
+      "before": {
+        "appW": 880,
+        "chatW": 878,
+        "sideW": 0,
+        "sideDisplay": "none",
+        "marginL": 10,
+        "marginR": 10,
+        "overflowX": false
+      },
+      "after": {
+        "appW": 880,
+        "chatW": 878,
+        "sideW": 0,
+        "sideDisplay": "none",
+        "marginL": 10,
+        "marginR": 10,
+        "overflowX": false
+      }
+    },
+    "768x1024": {
+      "before": {
+        "appW": 768,
+        "chatW": 766,
+        "sideW": 0,
+        "sideDisplay": "none",
+        "marginL": 0,
+        "marginR": 0,
+        "overflowX": false
+      },
+      "after": {
+        "appW": 768,
+        "chatW": 766,
+        "sideW": 0,
+        "sideDisplay": "none",
+        "marginL": 0,
+        "marginR": 0,
+        "overflowX": false
+      }
+    }
+  }
+}
