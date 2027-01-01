@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T00:00:00+08:00",
+  "generated_at": "2027-01-01T16:19:00+08:00",
   "source": "dashboard/data.json",
   "items": [
     {
@@ -4641,6 +4641,110 @@
       "source": "科技先生",
       "tags": [
         "标准落地"
+      ]
+    },
+    {
+      "id": "hot-370",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2027-01-01T07:50:00+08:00",
+      "title": "Grok 5 Beta 发布：1.8 万亿参数，重点转向真实工程任务",
+      "summary": "xAI 推出 Grok 5 Beta，官方称模型为 1.8 万亿参数、训练用 100 万亿 Token，标准 API 定价每百万 Token 输入 2 美元、输出 6 美元，测试期五折，目前采用申请制开放。同日特斯拉公布第三代 Optimus 演示，可自主踢球、协作搬运沙发。",
+      "url": "https://finance.sina.com.cn/tech/roll/2027-01-01/doc-inkhawap9998768.shtml",
+      "source": "新浪科技（爱范儿）",
+      "tags": [
+        "AI模型"
+      ]
+    },
+    {
+      "id": "hot-371",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2027-01-01T00:00:00+08:00",
+      "title": "River AI 开放 River-1-Base 权重：2.66 万亿参数基座模型",
+      "summary": "River AI 发布开源权重基座模型 River-1-Base，每 Token 激活 528 亿参数，原生支持 100 万 Token 上下文，许可允许商用；官方称 4 人团队约 60 天完成。Hugging Face 模型卡注明其为预训练基座，需再微调才能当对话助手，评测与成本数据均为公司自述。",
+      "url": "https://timesof.ai/2027/01/river-ai-releases-river-1-base-open-weight-model",
+      "source": "Times of AI",
+      "tags": [
+        "开源模型"
+      ]
+    },
+    {
+      "id": "hot-372",
+      "cat": "hot",
+      "topic": "AI工具",
+      "date": "2027-01-01T02:00:00+08:00",
+      "title": "ChatGPT 把 Chat 与 Work 合成一个入口：一句话到建站、做幻灯片",
+      "summary": "OpenAI 官方帮助中心更新：Chat 与 Work 两个标签页合并，在同一对话里可从简单提问直接进入建站、制作幻灯片、云端编辑文件和内置浏览器操作。该体验面向 Pro、Business、Enterprise 测试版及逐步开放的 Plus，高阶推理可自动调用并可在设置中关闭。",
+      "url": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+      "source": "OpenAI Help Center",
+      "tags": [
+        "办公效率"
+      ]
+    },
+    {
+      "id": "hot-373",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2027-01-01T16:19:00+08:00",
+      "title": "“主持人演员观众都是 AI” 刷屏：安徽卫视转播 AI 跨年晚会引热议",
+      "summary": "2027 年 1 月 1 日，“安徽卫视跨年主持人演员观众都是 AI”登上微博热搜。经媒体核实，该场实为安徽卫视转播爱奇艺制作的《纳逗Pro 2026-2027爱奇艺跨年晚会》，片头标注“本节目由AI生成制作”，并非安徽卫视自制主晚会；网友评价两极，有人认为新颖像看短剧，也有人觉得不如真人亲切。",
+      "url": "https://www.thepaper.cn/newsDetail_forward_34833552",
+      "source": "澎湃新闻",
+      "tags": [
+        "跨年热点"
+      ]
+    },
+    {
+      "id": "hot-374",
+      "cat": "hot",
+      "topic": "爆款选题",
+      "date": "2027-01-01T12:48:00+08:00",
+      "title": "跨年演唱会收视出炉：央视断层领跑，湖南卫视居省级卫视第一",
+      "summary": "各平台跨年收视数据陆续公布，口径不同结果有差异：酷云口径下央视峰值 6.40%，湖南卫视平均 1.7848% 居省级卫视第一，江苏 0.9502%、浙江 0.7689% 次之；欢网口径下湖南卫视约 2.54%。热搜话题包括“跨年演唱会各卫视收视率”“湖南卫视30年母带”，适合做怀旧与数据对比选题。",
+      "url": "https://ent.sina.cn/2027-01-01/detail-inkhchsp5543258.d.html",
+      "source": "新浪娱乐",
+      "tags": [
+        "文娱榜单"
+      ]
+    },
+    {
+      "id": "hot-375",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2027-01-01T00:00:00+08:00",
+      "title": "纽约 RAISE 法案生效：六大 AI 开发商完成注册，重大事故须 72 小时内上报",
+      "summary": "纽约州《负责任人工智能安全与教育法案》1 月 1 日生效，Anthropic、谷歌、Meta、微软、OpenAI 等六家大型前沿开发商已提交披露文件。训练算力超 10^26 次操作即受约束，大型开发商须公开安全框架，关键安全事件 72 小时内报告、涉及死亡或重伤风险 24 小时内通报，违规民事罚款最高 300 万美元。",
+      "url": "https://www.unite.ai/new-yorks-raise-act-takes-effect-with-six-ai-developers-registered/",
+      "source": "Unite.AI",
+      "tags": [
+        "AI监管"
+      ]
+    },
+    {
+      "id": "hot-376",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2027-01-01T11:28:00+08:00",
+      "title": "美国 FCC 批准第二座太空数据中心：Starcloud 最多运营 8.8 万颗算力卫星",
+      "summary": "FCC 于 12 月 31 日公告批准英伟达投资的 Starcloud 建设太空数据中心，最多 8.8 万颗卫星，部署窗口为 2033 年底至 2040 年底。这是继 SpaceX 之后第二个获批的太空数据中心网络；Starcloud-1 卫星此前已搭载 H100 上天。",
+      "url": "https://finance.sina.com.cn/tech/digi/2027-01-01/doc-inkhcakr5632501.shtml",
+      "source": "新浪科技（IT之家）",
+      "tags": [
+        "算力前沿"
+      ]
+    },
+    {
+      "id": "hot-377",
+      "cat": "hot",
+      "topic": "科技热点",
+      "date": "2027-01-01T10:19:00+08:00",
+      "title": "谷歌 AI 通知摘要或首次进入非 Pixel 手机：小米 18 Pro 固件现身适配",
+      "summary": "科技媒体在小米 18 Pro 的澎湃 OS 4 固件中发现谷歌 AI 通知摘要功能适配，若落地，小米 18 Pro 可能成为首款支持该功能的第三方品牌机型。该功能用端侧 Gemini Nano 提炼聊天消息要点，数据不上云；小米与谷歌均未公布上线时间。",
+      "url": "https://finance.sina.com.cn/tech/roll/2027-01-01/doc-inkhcakq0541592.shtml",
+      "source": "新浪科技（快科技）",
+      "tags": [
+        "端侧AI"
       ]
     }
   ]
